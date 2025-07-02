@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { Room } from '../../pages/admin/Rooms';
 
 type Props = {
   onClose: () => void;
+  onSave: (newRoom: Room) => void;
 };
 
 export default function AddRoomForm({ onClose }: Props) {

@@ -14,7 +14,7 @@ export default function Sidebar() {
 
   return (
     <aside className="bg-white h-full p-6 font-medium">
-      <div className="mb-8">
+      <div className="mb-6">
         <img src={logo} alt="Logo" className="h-10" />
       </div>
       <nav className="space-y-3">
@@ -25,8 +25,8 @@ export default function Sidebar() {
             className={({ isActive }) =>
               `flex items-center gap-3 p-2 rounded-md
               ${isActive 
-                  ? 'bg-blue-50 text-blue-600 font-medium' 
-                  : 'text-gray-700 hover:text-blue-600'}`
+                  ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 font-medium' 
+                  : 'text-adminLayout-grey-700 hover:text-adminLayout-primary-600'}`
             }
           >
             <Icon className="w-5 h-5" />
