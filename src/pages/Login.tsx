@@ -32,6 +32,8 @@ export default function LoginForm() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [generalError, setGeneralError] = useState("");
+  const [success, setSuccess] = useState(false);
+
 
   const onSubmit = async (data: FormValues) => {
   try {
@@ -42,14 +44,17 @@ export default function LoginForm() {
 
     localStorage.setItem("token", res.token);
     localStorage.setItem("user", JSON.stringify(res.user));
+    setSuccess(true); 
 
-    if (res.user.role === UserRole.ADMIN) {
-      navigate("/admin/dashboard");
-    } else if (res.user.role === UserRole.USER) {
-      navigate("/user/home");
-    } else {
-      navigate("/");
-    }
+    setTimeout(() => {
+      if (res.user.role === UserRole.ADMIN) {
+        navigate("/admin/dashboard");
+      } else if (res.user.role === UserRole.USER) {
+        navigate("/user/home");
+      } else {
+        navigate("/");
+      }
+    }, 2000);
   } catch (error: any) {
     setGeneralError(error?.response?.data?.message || "Email or password invalid");
   } finally {
@@ -87,7 +92,7 @@ export default function LoginForm() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your email" type="email" {...field} className="w-400 p-12" />
+                      <Input placeholder="Enter your email" type="email" {...field} className="w-400 p-24" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -101,7 +106,7 @@ export default function LoginForm() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input placeholder="******" type="password" {...field} className="w-400 p-12"/>
+                      <Input placeholder="******" type="password" {...field} className="w-400 p-24"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -110,7 +115,7 @@ export default function LoginForm() {
 
               <div className="flex justify-between text-sm text-gray-500 w-400">
                 <FormLabel className="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700">
-                  <div><Input type="checkbox" className="accent-blue-600 w-24 h-24" /></div>
+                  <div><Input type="checkbox" className="accent-blue-600 w-24  h-24" /></div>
                   <span >Remember me</span>
                 </FormLabel>
 
@@ -119,16 +124,21 @@ export default function LoginForm() {
                 </a>
               </div>
 
-              <Button type="submit" disabled={loading} className="w-400 p-12">
+              <Button type="submit" disabled={loading} className="w-400 p-24">
                 {loading ? "Logging in..." : "Login"}
               </Button>
 
               <p className="text-center text-sm text-black-500 w-400 p-12">
                 Don't have an account in EasySet24 {' '}
-                <a href="#" className="text-root-primary-500 hover:underline">
+                <a href="/register" className="text-root-primary-500 hover:underline">
                    Register!
                 </a>
               </p>
+              {success && (
+                <div className="text-green-600 text-sm animate-pulse">
+                    Login successful! Redirecting to login page...
+                </div>
+                )}
             </div>
           </div>
         </div>
