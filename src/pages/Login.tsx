@@ -1,122 +1,135 @@
-import React, { useState } from 'react';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import axios from "axios";
-import loginImg from '../assets/images/login-img.png';
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import loginImg from "@/assets/images/login-img.png";
 
-import {login} from '@/services/api'
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { login } from "@/services/api";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+
+const formSchema = z.object({
+  email: z.string().email("Invalid email"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
-  const [loading, setLoading] = useState(false);
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [generalError, setGeneralError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newErrors: typeof errors = {};
-
-    if (!email.trim()) newErrors.email = "Email is required";
-    if (!password.trim()) newErrors.password = "Password is required";
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
+  const onSubmit = async (data: FormValues) => {
     try {
       setLoading(true);
-      setErrors({});
+      setGeneralError("");
 
-      const res = await login({ email, password });
+      const res = await login(data);
 
       localStorage.setItem("token", res.token);
       localStorage.setItem("role", res.user.role);
 
       if (res.user.role === "admin") {
         navigate("/admin/dashboard");
-        } else if (res.user.role === "user") {
-          navigate("/user/home");
-        } else {
-          navigate("/");
-      } 
-
-    } catch (error: any) {
-      if (axios.isAxiosError(error)) {
-        const message = error.response?.data?.message || "Login failed";
-        setErrors({ general: message });
+      } else if (res.user.role === "user") {
+        navigate("/user/home");
       } else {
-        setErrors({ general: "Something went wrong" });
+        navigate("/");
       }
+    } catch (error: any) {
+      setGeneralError(error?.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className="my-10 mx-4 md:my-[100px] md:mx-[180px] p-6 md:p-8 rounded-xl bg-gray-200 border-2 space-y-4">
-        <div className="flex flex-col lg:flex-row justify-center items-center gap-10 lg:gap-[70px] py-10 md:p-[70px]">
-          
-          <div className="w-full lg:w-1/2 flex justify-center">
-            <img src={loginImg} alt="Login illustration" className="w-[80%] max-w-[400px]" />
-          </div>
-
-          <div className="pt-6 lg:pt-[70px] w-full lg:w-[500px] space-y-6">
-            <h1 className="text-2xl md:text-[30px] font-bold">Login</h1>
-            <p className="text-sm text-gray-500">
-              Login to access your Easyset24 account
-            </p>
-
-            {errors.general && (
-              <div className="text-red-500 text-sm">{errors.general}</div>
-            )}
-
-            <Input
-              label="Email"
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
-            />
-
-            <Input
-              label="Password"
-              id="password"
-              type="password"
-              placeholder="******"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-            />
-
-            <div className="flex justify-between text-sm text-gray-500">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" />
-                Remember me
-              </label>
-              <a href="#" className="hover:underline text-blue-500">Forgot Password?</a>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="my-104 mx-180 p-12 rounded-xl bg-gray-200 border-2 space-y-6 ">
+          <div className="flex flex-col lg:flex-row justify-center items-center gap-20 p-32">
+            <div className="w-full lg:w-1/2 flex justify-center">
+              <img
+                src={loginImg}
+                alt="Login illustration"
+                className="w-400 max-w-400 py-32"
+              />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition disabled:bg-gray-400"
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
+            <div className=" w-full lg:w-[500px] space-y-16">
+              <h1 className="text-3xl font-bold">Login</h1>
+              <p className="text-sm text-gray-500">
+                Login to access your Easyset24 account
+              </p>
 
-            <p className="text-center text-xs text-gray-500">
-              Don't have an account in <span className="font-semibold">EasySet24</span> yet?{" "}
-              <a href="#" className="text-blue-500 hover:underline">Register !</a>
-            </p>
+              {generalError && (
+                <div className="text-red-500 text-sm">{generalError}</div>
+              )}
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your email" type="email" {...field} className="w-400 p-12" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input placeholder="******" type="password" {...field} className="w-400 p-12"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-between text-sm text-gray-500 w-400 p-12">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" className="accent-blue-600" />
+                  Remember me
+                </label>
+                <a href="#" className="hover:underline text-primary-500">
+                  Forgot Password?
+                </a>
+              </div>
+
+              <Button type="submit" disabled={loading} className="w-400 p-12">
+                {loading ? "Logging in..." : "Login"}
+              </Button>
+
+              <p className="text-center text-sm text-black-500 w-400 p-12">
+                Don't have an account in <span className="font-semibold">EasySet24</span>?{" "}
+                <a href="#" className="text-primany-500 hover:underline">
+                  Register!
+                </a>
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </Form>
   );
 }
