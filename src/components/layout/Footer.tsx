@@ -17,9 +17,10 @@ import {
   MapPinHouse,
   PhoneCall,
 } from 'lucide-react';
+import { Input } from '../ui/input';
 
 const SocialIcons = () => (
-  <div className="flex space-x-4 text-root-primary-500 text-2xl gap-4">
+  <div className="flex space-x-4 text-root-primary-500 text-2xl gap-3">
     <NavLink to="https://linkedin.com" target="_blank">
       <Linkedin />
     </NavLink>
@@ -110,8 +111,8 @@ const Footer = () => {
             {/* <span className="text-sm font-semibold">Email</span> */}
             <div className="flex items-center gap-2 bg-white p-2 rounded-sm text-neutral-400 mt-1 border border-gray-300 border-solid">
               <Mail />
-              <input
-                className="w-full sm:w-300 text-black"
+              <Input
+                className="w-full sm:w-300 text-black border-none"
                 type="text"
                 placeholder="Enter your email"
               />
