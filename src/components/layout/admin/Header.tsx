@@ -1,4 +1,4 @@
-import { Search, Bell } from 'lucide-react';
+import { Search} from 'lucide-react';
 import avatarAdmin from '../../../assets/images/avatar-admin.png';
 import { Input } from '@/components/ui/input';
 
