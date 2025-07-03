@@ -1,18 +1,15 @@
 // src/components/ui/input.tsx
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { InputLabel } from "./input-label"
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string
   error?: string
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type = "text", label, error, id, ...props }, ref) => {
+  ({ className, type = "text", error, id, ...props }, ref) => {
     return (
       <div className="space-y-1 w-full">
-        {label && <InputLabel htmlFor={id}>{label}</InputLabel>}
         <input
           type={type}
           id={id}

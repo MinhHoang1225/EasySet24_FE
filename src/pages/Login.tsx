@@ -7,9 +7,11 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { login } from "@/services/api";
+import { login } from "@/services/auth";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+
+import { UserRole } from "@/constants/role";
 
 const formSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -32,28 +34,28 @@ export default function LoginForm() {
   const [generalError, setGeneralError] = useState("");
 
   const onSubmit = async (data: FormValues) => {
-    try {
-      setLoading(true);
-      setGeneralError("");
+  try {
+    setLoading(true);
+    setGeneralError("");
 
-      const res = await login(data);
+    const res = await login(data);
 
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("role", res.user.role);
+    localStorage.setItem("token", res.token);
+    localStorage.setItem("user", JSON.stringify(res.user));
 
-      if (res.user.role === "admin") {
-        navigate("/admin/dashboard");
-      } else if (res.user.role === "user") {
-        navigate("/user/home");
-      } else {
-        navigate("/");
-      }
-    } catch (error: any) {
-      setGeneralError(error?.response?.data?.message || "Login failed");
-    } finally {
-      setLoading(false);
+    if (res.user.role === UserRole.ADMIN) {
+      navigate("/admin/dashboard");
+    } else if (res.user.role === UserRole.USER) {
+      navigate("/user/home");
+    } else {
+      navigate("/");
     }
-  };
+  } catch (error: any) {
+    setGeneralError(error?.response?.data?.message || "Email or password invalid");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <Form {...form}>
@@ -68,7 +70,7 @@ export default function LoginForm() {
               />
             </div>
 
-            <div className=" w-full lg:w-[500px] space-y-16">
+            <div className="  lg:w-[500px] space-y-16">
               <h1 className="text-3xl font-bold">Login</h1>
               <p className="text-sm text-gray-500">
                 Login to access your Easyset24 account
@@ -106,12 +108,13 @@ export default function LoginForm() {
                 )}
               />
 
-              <div className="flex justify-between text-sm text-gray-500 w-400 p-12">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="accent-blue-600" />
-                  Remember me
-                </label>
-                <a href="#" className="hover:underline text-primary-500">
+              <div className="flex justify-between text-sm text-gray-500 w-400">
+                <FormLabel className="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-700">
+                  <div><Input type="checkbox" className="accent-blue-600 w-24 h-24" /></div>
+                  <span >Remember me</span>
+                </FormLabel>
+
+                <a href="#" className="hover:underline text-root-primary-500">
                   Forgot Password?
                 </a>
               </div>
@@ -121,9 +124,9 @@ export default function LoginForm() {
               </Button>
 
               <p className="text-center text-sm text-black-500 w-400 p-12">
-                Don't have an account in <span className="font-semibold">EasySet24</span>?{" "}
-                <a href="#" className="text-primany-500 hover:underline">
-                  Register!
+                Don't have an account in EasySet24 {' '}
+                <a href="#" className="text-root-primary-500 hover:underline">
+                   Register!
                 </a>
               </p>
             </div>

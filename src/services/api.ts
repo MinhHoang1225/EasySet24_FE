@@ -1,5 +1,5 @@
 import axios from "axios";
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from "@/constants/api";
 
 const api = axios.create({
   baseURL: API_URL,
@@ -8,9 +8,4 @@ const api = axios.create({
   },
 });
 
-
-export const login = async (data: LoginPayload): Promise<LoginResponse> => {
-  const res = await api.post("/api/login", data);
-  return res.data;
-};
-
+export default api;
