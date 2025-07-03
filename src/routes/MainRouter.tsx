@@ -8,6 +8,7 @@ import NotFound from '../pages/NotFound';
 import Dashboard from '../pages/admin/Dashboard';
 import Rooms from '../pages/admin/Rooms';
 import App from '../App';
+import LandingPage from '../pages/LandingPage';
 
 const MainRouter = () => {
   return (
@@ -25,7 +26,7 @@ const MainRouter = () => {
       </Route>
 
       <Route path="login" element={<Login />} />
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
