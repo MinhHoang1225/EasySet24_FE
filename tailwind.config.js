@@ -110,7 +110,7 @@ export default {
         root: {
           primary: {
             400: '#2F83B2',
-            500: ' #07689F',
+            500: '#07689F',
             600: '#043E5F',
           },
           gray: {
@@ -136,6 +136,7 @@ export default {
         8: '0.5rem',
         12: '0.75rem',
         16: '1rem',
+        18: '1.125rem',
         20: '1.25rem',
         24: '1.5rem',
         32: '2rem',
@@ -143,12 +144,16 @@ export default {
         48: '3rem',
         56: '3.5rem',
         64: '4rem',
+        66: '4.125rem',
         72: '4.5rem',
         80: '5rem',
         88: '5.5rem',
+        91: '5.6875rem',
         96: '6rem',
         104: '6.5rem',
         124: '7.75rem',
+        140: '8.75rem',
+        300: '18.75rem',
       },
       borderRadius: {
         sm: 'calc(var(--radius) - 4px)',
