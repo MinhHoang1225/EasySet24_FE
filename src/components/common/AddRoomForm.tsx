@@ -1,117 +1,201 @@
-import React, { useState } from 'react';
-import { Room } from '../../pages/admin/Rooms';
+import React, { useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from '@/components/ui/form';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { RoomStatus, BED_TYPES } from '@/constants';
+import { z } from 'zod';
+
+const formSchema = z.object({
+  number: z.string().min(1, 'Required').max(10, 'Max 10 characters'),
+  bed: z.enum(['Single bed', 'Double bed', 'VIP'], {
+    errorMap: () => ({ message: 'Select a valid bed type' }),
+  }),
+  floor: z.string().regex(/^Floor - \d+$/, 'Format: Floor - N'),
+  facilities: z.string().optional(),
+  description: z.string().max(500, 'Max 500 characters').optional(),
+  status: z.nativeEnum(RoomStatus, {
+    errorMap: () => ({ message: 'Select status' }),
+  }),
+});
+
+export type FormValues = z.infer<typeof formSchema>;
 
 type Props = {
+  open: boolean;
   onClose: () => void;
-  onSave: (newRoom: Room) => void;
+  onSave: (room: FormValues) => void;
+  initialValues?: FormValues;
 };
 
-export default function AddRoomForm({ onClose }: Props) {
-  const [form, setForm] = useState({
-    number: '',
-    bed: '',
-    facilities: '',
-    description: '',
-    status: '',
+export default function AddRoomForm({ open, onClose, onSave, initialValues }: Props) {
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      number: '',
+      bed: 'Single bed',
+      floor: '',
+      facilities: '',
+      description: '',
+      status: RoomStatus.AVAILABLE,
+    },
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  useEffect(() => {
+    form.reset(
+      initialValues || {
+        number: '',
+        bed: 'Single bed',
+        floor: '',
+        facilities: '',
+        description: '',
+        status: RoomStatus.AVAILABLE,
+      }
+    );
+  }, [initialValues, form]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Add Room:', form);
+  const onSubmit = (data: FormValues) => {
+    onSave(data);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-      <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
-        <h2 className="text-lg font-semibold mb-4">Add new room</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="text-sm text-gray-600">Room number</label>
-            <input
-              name="number"
-              className="mt-1 w-full border rounded-md px-3 py-2 text-sm"
-              onChange={handleChange}
-              value={form.number}
-              placeholder="Enter room number"
-            />
-          </div>
-          <div>
-            <label className="text-sm text-gray-600">Bed type</label>
-            <select
-              name="bed"
-              className="mt-1 w-full border rounded-md px-3 py-2 text-sm"
-              onChange={handleChange}
-              value={form.bed}
-            >
-              <option value="">Select bed type</option>
-              <option value="Single bed">Single bed</option>
-              <option value="Double bed">Double bed</option>
-              <option value="VIP">VIP</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-sm text-gray-600">Facilities</label>
-            <input
-              name="facilities"
-              className="mt-1 w-full border rounded-md px-3 py-2 text-sm"
-              onChange={handleChange}
-              value={form.facilities}
-              placeholder="Enter facilities..."
-            />
-          </div>
-          <div>
-            <label className="text-sm text-gray-600">Description</label>
-            <textarea
-              name="description"
-              className="mt-1 w-full border rounded-md px-3 py-2 text-sm"
-              rows={3}
-              onChange={handleChange}
-              value={form.description}
-              placeholder="Enter description..."
-            />
-          </div>
-          <div>
-            <label className="text-sm text-gray-600">Status</label>
-            <select
-              name="status"
-              className="mt-1 w-full border rounded-md px-3 py-2 text-sm"
-              onChange={handleChange}
-              value={form.status}
-            >
-              <option value="">Select status</option>
-              <option value="Available">Available</option>
-              <option value="Booked">Booked</option>
-              <option value="Reserved">Reserved</option>
-              <option value="Waitlist">Waitlist</option>
-              <option value="Blocked">Blocked</option>
-            </select>
-          </div>
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{initialValues ? 'Edit Room' : 'Add New Room'}</DialogTitle>
+        </DialogHeader>
 
-          <div className="flex justify-end gap-2 mt-6">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-6 py-2 text-sm text-gray-600 font-medium border border-gray-300 rounded-md hover:bg-gray-100"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2 text-sm bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700"
-            >
-              Save
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Room Number</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. #101" {...field} disabled={!!initialValues} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="floor"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Floor</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Floor - 1" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="bed"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Bed Type</FormLabel>
+                  <FormControl>
+                    <select className="w-full border rounded-md px-3 py-2 text-sm" {...field}>
+                      {BED_TYPES.map((bed) => (
+                        <option key={bed.value} value={bed.value}>
+                          {bed.label}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="facilities"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Facilities</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. AC, TV, WiFi" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Optional description (max 500 chars)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <FormControl>
+                    <select className="w-full border rounded-md px-3 py-2 text-sm" {...field}>
+                      {Object.values(RoomStatus).map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <DialogFooter className="pt-4 gap-2 justify-end">
+              <Button type="button" 
+              className="text-adminLayout-primary-500 hover:text-adminLayout-primary-600 px-6 py-2 rounded-md"
+              variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
+              >
+                {initialValues ? 'Update' : 'Save'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }
