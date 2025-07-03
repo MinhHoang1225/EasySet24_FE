@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import AddRoomForm from '../../components/common/AddRoomForm';
 import { MoreVertical } from 'lucide-react';
+import { RoomStatus } from '../../constants';
+import Pagination from '@/components/ui/pagination';
 
 export type Room = {
   number: string;
   bed: string;
   floor: string;
-  status: 'Available' | 'Booked' | 'Reserved' | 'Waitlist' | 'Blocked';
+  status: RoomStatus;
   facilities: string;
 };
 
@@ -15,56 +17,77 @@ const initialRooms: Room[] = [
     number: '#001',
     bed: 'Double bed',
     floor: 'Floor - 1',
-    status: 'Available',
+    status: RoomStatus.AVAILABLE,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#002',
     bed: 'Single bed',
     floor: 'Floor -2',
-    status: 'Booked',
+    status: RoomStatus.BOOKED,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#003',
     bed: 'VIP',
     floor: 'Floor -1',
-    status: 'Booked',
+    status: RoomStatus.BOOKED,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#004',
     bed: 'VIP',
     floor: 'Floor -1',
-    status: 'Reserved',
+    status: RoomStatus.OCCUPIED,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#005',
     bed: 'Single bed',
     floor: 'Floor -1',
-    status: 'Reserved',
+    status: RoomStatus.OCCUPIED,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#006',
     bed: 'Double bed',
     floor: 'Floor -2',
-    status: 'Waitlist',
+    status: RoomStatus.AVAILABLE,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#007',
     bed: 'Double bed',
     floor: 'Floor -3',
-    status: 'Reserved',
+    status: RoomStatus.OCCUPIED,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
   {
     number: '#008',
     bed: 'Single bed',
     floor: 'Floor -5',
-    status: 'Blocked',
+    status: RoomStatus.MAINTENANCE,
+    facilities: 'AC, shower, Double bed, towel, bathtub, TV',
+  },
+  {
+    number: '#006',
+    bed: 'Double bed',
+    floor: 'Floor -2',
+    status: RoomStatus.MAINTENANCE,
+    facilities: 'AC, shower, Double bed, towel, bathtub, TV',
+  },
+  {
+    number: '#007',
+    bed: 'Double bed',
+    floor: 'Floor -3',
+    status: RoomStatus.OCCUPIED,
+    facilities: 'AC, shower, Double bed, towel, bathtub, TV',
+  },
+  {
+    number: '#008',
+    bed: 'Single bed',
+    floor: 'Floor -5',
+    status: RoomStatus.MAINTENANCE,
     facilities: 'AC, shower, Double bed, towel, bathtub, TV',
   },
 ];
@@ -72,9 +95,8 @@ const initialRooms: Room[] = [
 const statusClasses: Record<Room['status'], string> = {
   Available: 'bg-adminLayout-primary-50 text-adminLayout-primary-400',
   Booked: 'bg-adminLayout-red-50 text-adminLayout-red-400',
-  Reserved: 'bg-adminLayout-success-50 text-adminLayout-success-400',
-  Waitlist: 'bg-adminLayout-warning-50 text-adminLayout-warning-400',
-  Blocked: 'bg-adminLayout-warning-50 text-adminLayout-warning-400',
+  Occupied: 'bg-adminLayout-success-50 text-adminLayout-success-400',
+  Maintenance: 'bg-adminLayout-warning-50 text-adminLayout-warning-400',
 };
 
 const itemsPerPage = 8;
@@ -127,9 +149,8 @@ const Rooms: React.FC = () => {
               }`}
               onClick={() => setFilter(value as Room['status'] | 'All')}
             >
-              {value} ({
-                value === 'All' ? rooms.length : rooms.filter((r) => r.status === value).length
-              })
+              {value} (
+              {value === 'All' ? rooms.length : rooms.filter((r) => r.status === value).length})
             </button>
           ))}
         </div>
@@ -176,37 +197,7 @@ const Rooms: React.FC = () => {
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex justify-between items-center mt-6 text-sm">
-          <button
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-            className="px-6 py-2 rounded-md text-adminLayout-grey-500 hover:text-adminLayout-grey-600 border"
-          >
-            Previous
-          </button>
-          <div className="space-x-2">
-            {[...Array(totalPages)].map((_, i) => (
-              <button
-                key={i + 1}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`px-3 py-1 rounded-md ${
-                  currentPage === i + 1
-                    ? 'text-adminLayout-gray-600 font-semibold border border-adminLayout-primary-500'
-                    : 'hover:text-adminLayout-primary-600 text-adminLayout-grey-500'
-                }`}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-            className="px-6 py-2 rounded-md text-adminLayout-grey-400 hover:text-adminLayout-primary-600 border"
-          >
-            Next
-          </button>
-        </div>
-      )}
+      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
     </div>
   );
 };
