@@ -21,8 +21,10 @@ const MainRouter = () => {
         <Route path="*" element={<NotFound />} />
       </Route>
 
+      <Route path="/" element={<Home />}></Route>
+      
       <Route path="login" element={<Login />} />
-      <Route path="/" element={<Home />} />
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
