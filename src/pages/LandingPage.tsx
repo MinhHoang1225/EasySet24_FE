@@ -10,6 +10,7 @@ import offer6 from '../assets/images/offer-6.png';
 import compareLeft from '../assets/images/compare-left.png';
 import compareRight from '../assets/images/compare-right.png';
 import backReviewCard from '../assets/images/back-review-card.png';
+import { Button } from '@/components/ui/button';
 
 export default function HotelLandingPage() {
   return (
@@ -39,9 +40,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
               Loyalty Discounts ➜
-            </button>
+            </Button>
           </div>
 
           <div className="col-span-12 md:col-span-6 relative">
@@ -51,9 +52,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
               Early Booking Discounts ➜
-            </button>
+            </Button>
           </div>
 
           <div className="col-span-12 md:col-span-3 relative">
@@ -63,9 +64,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
               Last-Minute Deals ➜
-            </button>
+            </Button>
           </div>
 
           <div className="col-span-12 md:col-span-3 relative">
@@ -75,9 +76,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
               Family Packages ➜
-            </button>
+            </Button>
           </div>
 
           <div className="col-span-12 md:col-span-6 relative">
@@ -87,9 +88,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
               Birthday Or Anniversary Specials ➜
-            </button>
+            </Button>
           </div>
 
           <div className="col-span-12 md:col-span-3 relative">
@@ -99,9 +100,9 @@ export default function HotelLandingPage() {
               className="object-cover w-full h-full"
             />
             <div className="absolute"></div>
-            <button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
               Referral Programs ➜
-            </button>
+            </Button>
           </div>
         </div>
       </section>
