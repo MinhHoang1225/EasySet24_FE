@@ -1,14 +1,55 @@
+//ENUMS
+
+export enum Gender {
+  Male = 'male',
+  Female = 'female',
+  Other = 'other',
+}
+
+export enum UserRole {
+  Admin = 'admin',
+  User = 'user',
+}
+
+export enum RoomStatus {
+  Available = 'available',
+  Booked = 'booked',
+  Occupied = 'occupied',
+  Maintenance = 'maintenance',
+}
+
+export enum BookingStatus {
+  Pending = 'pending',
+  Confirmed = 'confirmed',
+  CheckedOut = 'checked_out',
+  Cancelled = 'cancelled',
+}
+
+export enum PaymentMethod {
+  Card = 'card',
+  Momo = 'momo',
+  Paypal = 'paypal',
+  Cash = 'cash',
+}
+
+export enum PaymentStatus {
+  Success = 'success',
+  Failed = 'failed',
+}
+
+//INTERFACES
+
 export interface User {
   user_id: number;
   name: string;
   date_of_birth: string;
-  gender: 'male' | 'female' | 'other';
+  gender: Gender;
   email: string;
   password: string;
   phone: string;
   address: string;
   avatar_url: string;
-  role: 'admin' | 'user';
+  role: UserRole;
   is_active: boolean;
 }
 
@@ -24,7 +65,7 @@ export interface Room {
   room_id: number;
   name: string;
   room_type_id: number;
-  status: 'available' | 'booked' | 'occupied' | 'maintenance';
+  status: RoomStatus;
   price: number;
   description: string;
 }
@@ -55,7 +96,7 @@ export interface Booking {
   booking_id: number;
   user_id: number;
   room_id: number;
-  status: 'pending' | 'comfirmed' | 'checked_out' | 'cancelled';
+  status: BookingStatus;
 }
 
 export interface BookingDetail {
@@ -87,8 +128,8 @@ export interface Payment {
   payment_id: number;
   booking_id: number;
   amount: number;
-  method: 'card' | 'momo' | 'paypal' | 'cash';
-  status: 'success' | 'failed';
+  method: PaymentMethod;
+  status: PaymentStatus;
   paid_at: string;
 }
 
@@ -102,7 +143,7 @@ export interface FavoriteRoom {
 export interface RegisterPayload {
   name: string;
   date_of_birth: string;
-  gender: 'male' | 'female' | 'other';
+  gender: Gender;
   email: string;
   password: string;
   phone: string;
