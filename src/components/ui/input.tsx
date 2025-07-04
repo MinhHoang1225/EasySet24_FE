@@ -14,7 +14,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputType = isPassword ? (showPassword ? "text" : "password") : type
 
     return (
-      <div className="relative space-y-1 w-full">
+      <div className="relative space-y-1 ">
         <input
           type={inputType}
           id={id}
