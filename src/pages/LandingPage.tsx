@@ -11,6 +11,7 @@ import compareLeft from '../assets/images/compare-left.png';
 import compareRight from '../assets/images/compare-right.png';
 import backReviewCard from '../assets/images/back-review-card.png';
 import { Button } from '@/components/ui/button';
+import specialOffersCards from '../assets/images/special-offers-cards.png'
 
 export default function HotelLandingPage() {
   return (
@@ -27,6 +28,14 @@ export default function HotelLandingPage() {
             Explore More ➜
           </button>
         </div>
+      </section>
+
+      <section className="special-offers-cards px-6 md:px-10">
+        <img
+              src={specialOffersCards}
+              alt="Special Offers Cards"
+              className="object-cover w-full h-full"
+            />
       </section>
 
       <section className="special-offers py-10 px-6 md:px-10">

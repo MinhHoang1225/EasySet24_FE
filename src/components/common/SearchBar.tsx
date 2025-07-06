@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { ChevronDown, Users, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-// import { } from '../../constants/index';
 
 const DEAL_OPTIONS = ['Long Lasting', 'Flash Sale', 'Early Bird', 'Family Deal'];
-const ROOM_TYPES = ['Standard', 'Deluxe', 'Suite'];
+const ROOM_TYPES = ['VIP', 'Deluxe', 'Suite'];
 
 export default function RoomSearchBar() {
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
@@ -30,7 +29,13 @@ export default function RoomSearchBar() {
     const res = await fetch('/api/rooms/available', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ check_in: startDate, check_out: endDate, adults, children, rooms, room_type: roomType }),
+      body: JSON.stringify({
+        check_in: startDate,
+        check_out: endDate,
+        // max_people,
+        rooms,
+        room_type: roomType,
+      }),
     });
 
     const data = await res.json();
@@ -52,22 +57,22 @@ export default function RoomSearchBar() {
         <div className="relative w-[150px]">
           <label className="block text-xs font-semibold mb-1">Deal</label>
           <div
-            className="flex items-center justify-between border border-gray-300 px-3 h-[42px] bg-white text-sm text-gray-700 cursor-pointer"
-            onClick={() => setShowDealDropdown(prev => !prev)}
+            className="flex items-center justify-between border border-root-gray-300 px-3 h-[42px] bg-white text-sm text-root-gray-700 cursor-pointer"
+            onClick={() => setShowDealDropdown((prev) => !prev)}
           >
             <span>{selectedDeal}</span>
-            <ChevronDown className="w-5 h-5 text-gray-500" />
+            <ChevronDown className="w-5 h-5 text-root-gray-500" />
           </div>
           {showDealDropdown && (
             <ul className="absolute z-10 w-full bg-white border mt-1 text-sm shadow">
-              {DEAL_OPTIONS.map(deal => (
+              {DEAL_OPTIONS.map((deal) => (
                 <li
                   key={deal}
                   onClick={() => {
                     setSelectedDeal(deal);
                     setShowDealDropdown(false);
                   }}
-                  className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                  className="px-3 py-2 hover:bg-root-gray-100 cursor-pointer"
                 >
                   {deal}
                 </li>
@@ -79,55 +84,47 @@ export default function RoomSearchBar() {
         <div className="flex flex-wrap md:flex-nowrap items-end ml-auto relative mt-4 md:mt-0">
           <div className="relative">
             <label className="block text-xs font-semibold mb-1">Passengers – Room Condition</label>
-            <div
-              className="flex items-center w-[300px] h-[42px] border border-gray-300 px-3 bg-white text-sm text-gray-700 cursor-pointer"
-              onClick={() => setShowPeopleDropdown(prev => !prev)}
-            >
-              <Users className="w-5 h-5 text-gray-500 mr-2" />
-              <span>{adults} Adults – {children} Children</span>
-              <div className="ml-auto flex items-center gap-1">
-                <span>{rooms} Room(s)</span>
-                <ChevronDown className="w-5 h-5 text-gray-500" />
+
+            <div className="flex items-center w-[300px] h-[42px] border border-root-gray-300 bg-white text-sm text-root-gray-700">
+              <div className="flex items-center gap-2 px-3 border-r border-root-gray-300 w-1/2">
+                <Users className="w-5 h-5 text-root-gray-500" />
+                <input
+                  type="number"
+                  min={1}
+                  value={adults}
+                  onChange={(e) => setAdults(+e.target.value)}
+                  placeholder="People"
+                  className="w-full outline-none text-sm bg-transparent placeholder:text-root-gray-500"
+                />
+              </div>
+
+              <div className="relative w-1/2 h-full px-3 flex items-center justify-between">
+                <select
+                  value={roomType}
+                  onChange={(e) => setRoomType(e.target.value)}
+                  className="w-full bg-transparent text-sm appearance-none outline-none pr-5 text-root-gray-700"
+                >
+                  <option disabled hidden value="">
+                    Room Type
+                  </option>
+                  <option value="Standard">Standard</option>
+                  <option value="Deluxe">Deluxe</option>
+                  <option value="Suite">Suite</option>
+                </select>
+                <ChevronDown className="absolute right-2 w-5 h-5 text-root-gray-500 pointer-events-none" />
               </div>
             </div>
-
-            {showPeopleDropdown && (
-              <div className="absolute z-20 mt-1 bg-white border shadow p-4 text-sm w-[300px] space-y-2">
-                {[{ label: 'Adults', value: adults, set: setAdults },
-                  { label: 'Children', value: children, set: setChildren },
-                  { label: 'Rooms', value: rooms, set: setRooms }]
-                  .map(({ label, value, set }) => (
-                    <div key={label} className="flex justify-between">
-                      <span>{label}</span>
-                      <select value={value} onChange={e => set(+e.target.value)} className="border rounded px-2">
-                        {[...Array(6).keys()].map(n => (
-                          <option key={n}>{n + (label === 'Adults' ? 1 : 0)}</option>
-                        ))}
-                      </select>
-                    </div>
-                  ))}
-
-                <div className="flex justify-between">
-                  <span>Room Type</span>
-                  <select
-                    value={roomType}
-                    onChange={(e) => setRoomType(e.target.value)}
-                    className="border rounded px-2"
-                  >
-                    {ROOM_TYPES.map(type => <option key={type}>{type}</option>)}
-                  </select>
-                </div>
-              </div>
-            )}
           </div>
 
-          <div className="relative ml-4">
+          <div className="relative">
             <label className="block text-xs font-semibold mb-1">Check In – Check Out</label>
             <div
-              className="flex items-center w-[250px] h-[42px] border border-gray-300 px-3 bg-white text-sm text-gray-700 cursor-pointer"
-              onClick={() => setShowDatePicker(prev => !prev)}
+              className="flex items-center w-[250px] h-[42px] border border-root-gray-300 px-3 bg-white text-sm text-root-gray-700 cursor-pointer"
+              onClick={() => setShowDatePicker((prev) => !prev)}
             >
-              <CalendarDays className={`w-5 h-5 mr-2 ${showDatePicker ? 'text-blue-600' : 'text-gray-500'} transition-colors`} />
+              <CalendarDays
+                className={`w-5 h-5 mr-2 ${showDatePicker ? 'text-root-primary-600' : 'text-root-gray-500'} transition-colors`}
+              />
               <span>
                 {startDate && endDate
                   ? `${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`
@@ -147,10 +144,10 @@ export default function RoomSearchBar() {
             )}
           </div>
 
-          <div className="h-[42px] ml-4">
+          <div className="h-[42px]">
             <Button
               onClick={handleSearch}
-              className="bg-root-primary-500 hover:bg-root-primary-600 text-white text-sm font-semibold px-6 h-full rounded-tr-md rounded-br-md"
+              className="bg-root-primary-500 hover:bg-root-primary-600 text-white text-sm font-semibold px-6 h-full rounded-tr-md rounded-br-md rounded-tl-none rounded-bl-none"
             >
               Search
             </Button>
