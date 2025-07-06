@@ -7,6 +7,8 @@ import Profile from '../pages/user/Profile';
 import NotFound from '../pages/NotFound';
 import Dashboard from '../pages/admin/Dashboard';
 import App from '../App';
+  import RoomDetailPage from '@/pages/user/RoomDetailPage';
+import BookingCheckoutPage from '@/pages/user/BookingCheckout';
 
 const MainRouter = () => {
   return (
@@ -18,6 +20,9 @@ const MainRouter = () => {
 
       <Route path="user" element={<UserLayout />}>
         <Route path="profile" element={<Profile />} />
+        <Route path="rooms/:id" element={<RoomDetailPage />} />
+        <Route path="bookingcheckout" element={<BookingCheckoutPage/>} />
+
         <Route path="*" element={<NotFound />} />
       </Route>
 

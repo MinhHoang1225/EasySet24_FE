@@ -1,6 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import avatar from '@/assets/images/avatar.png';
 import {
   User,
@@ -17,13 +16,20 @@ interface MenuItemProps {
   label: string;
 }
 
+const menuItems: MenuItemProps[] = [
+  { icon: User, label: 'My account' },
+  { icon: CreditCard, label: 'Payment' },
+  { icon: Settings, label: 'Setting' },
+  { icon: HelpCircle, label: 'Help' },
+];
+
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label }) => (
-  <Button variant="profile">
-    <div className="grid grid-cols-3">
-      <Icon className="h-18 w-18" />
-      <span>{label}</span>
-      <ChevronRight className="h-4 w-4 text-muted-foreground mx-7" />
-    </div>
+  <Button variant="profile" className="flex w-full items-center justify-between px-4 py-3">
+    <span className="flex items-center gap-3">
+      <Icon className="h-5 w-5" />
+      {label}
+      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+    </span>
   </Button>
 );
 
@@ -37,26 +43,18 @@ export default function CustomerProfile() {
         </CardContent>
       </Card>
 
-      <Separator className="my-4 h-px bg-gray-300" />
-
-      <div className="flex flex-col self-start">
-        <MenuItem icon={User} label="My account" />
-        <Separator className="my-4 h-px bg-gray-200" />
-
-        <MenuItem icon={CreditCard} label="Payment" />
-        <Separator className="my-4 h-px bg-gray-200" />
-
-        <MenuItem icon={Settings} label="Setting" />
-        <Separator className="my-4 h-px bg-gray-200" />
-
-        <MenuItem icon={HelpCircle} label="Help" />
-        <Separator className="my-4 h-px bg-gray-200" />
+      <div className="mt-4 flex flex-col divide-y divide-gray-200">
+        {menuItems.map((item) => (
+          <MenuItem key={item.label} {...item} />
+        ))}
       </div>
-      <Button variant="profile">
-        <div className="grid grid-cols-4 text-root-primary-500 hover:text-white ">
-          <LogOut className="mr-3 h-5 w-5" />
-          <span className="font-semibold">Sign Out</span>
-        </div>
+
+      <Button variant="profile" className="text-root-primary-500 hover:text-white" type="button">
+        <span className="font-semibold flex gap-3">
+          <LogOut className="h-5 w-5" />
+
+          <label htmlFor="">Sign out</label>
+        </span>
       </Button>
     </div>
   );

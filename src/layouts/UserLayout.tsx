@@ -7,7 +7,7 @@ const UserLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-neutral-100">
       <Header></Header>
-      <main className="p-10 flex-grow">
+      <main className="p-9 flex-grow">
         <Outlet />
       </main>
       <Footer></Footer>

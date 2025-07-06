@@ -1,3 +1,5 @@
+// AppHeader.tsx
+
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -10,14 +12,14 @@ import logo from '@/assets/images/logo.png';
 import avatarImg from '@/assets/images/avatar.png';
 import CustomerProfile from '@/components/layout/CustomerProfile';
 
+// -------------------- Header Component --------------------
 interface UserProps {
   name: string;
   email: string;
   avatarUrl?: string;
 }
 
-// -------------------- Header Component --------------------
-const Header: React.FC<{ user: UserProps; children?: React.ReactNode }> = ({ user, children }) => (
+const Header: React.FC<{ user: UserProps }> = ({ user }) => (
   <header className="bg-neutral-100 shadow">
     <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-66 md:px-10">
       <NavLink to="/" aria-label="Home">
@@ -40,14 +42,15 @@ const Header: React.FC<{ user: UserProps; children?: React.ReactNode }> = ({ use
             </div>
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="mt-2 w-100 p-0 me-10">{children}</DropdownMenuContent>
-      </DropdownMenu>
 
+        <DropdownMenuContent className="mt-2 w-100 p-0 me-10">
+          <CustomerProfile />
+        </DropdownMenuContent>
+      </DropdownMenu>
     </nav>
   </header>
 );
 
-//  This is default data
 const user = {
   name: 'Anna Carinna',
   email: 'annacarinna@gmail.com',
@@ -55,11 +58,7 @@ const user = {
 };
 
 const AppHeader: React.FC = () => {
-  return (
-    <Header user={user}>
-      <CustomerProfile />
-    </Header>
-  );
+  return <Header user={user} />;
 };
 
 export default AppHeader;

@@ -1,10 +1,15 @@
+// Footer.tsx
+
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import America from '../../assets/images/american-express.png';
-import Paypal from '../../assets/images/paypal.png';
-import Visa from '../../assets/images/visa-card.png';
-import Master from '../../assets/images/master-card.png';
+import { Input } from '@/components/ui/input';
+
+import America from '@/assets/images/american-express.png';
+import Paypal from '@/assets/images/paypal.png';
+import Visa from '@/assets/images/visa-card.png';
+import Master from '@/assets/images/master-card.png';
+
 import {
   Facebook,
   Twitter,
@@ -16,137 +21,119 @@ import {
   Copyright,
   MapPinHouse,
   PhoneCall,
+  type LucideIcon,
 } from 'lucide-react';
-import { Input } from '../ui/input';
+
+type FooterSection = { title: string; items: string[] };
+export const footerSections: FooterSection[] = [
+  {
+    title: 'About Us',
+    items: ['Our Story', 'Work with us', 'Press & Media', 'Privacy & Security'],
+  },
+  {
+    title: 'We Offer',
+    items: ['Trip Sponsorship', 'Best Deals', 'Last Minutes Flights', 'AI-Driven Search'],
+  },
+  { title: 'Headquarters', items: ['England', 'France', 'Canada', 'Iceland'] },
+  {
+    title: 'Travel Blogs',
+    items: ['Bali Travel Guide', 'Sri Travel Guide', 'Peru Travel Guide', 'Swiss Travel Guide'],
+  },
+  { title: 'Activities', items: ['Tour Leading', 'Cruising & Sailing', 'Camping', 'Kayaking'] },
+  { title: 'Service', items: ['Report Error', 'Ask Online', 'Travel Insurance'] },
+];
+
+export const socialLinks: { icon: LucideIcon; href: string }[] = [
+  { icon: Linkedin, href: '#' },
+  { icon: Send, href: '#' },
+  { icon: Twitter, href: '#' },
+  { icon: Facebook, href: '#' },
+  { icon: Instagram, href: '#' },
+];
+
+export const paymentLogos: { src: string; alt: string }[] = [
+  { src: Visa, alt: 'Visa card' },
+  { src: America, alt: 'American Express' },
+  { src: Master, alt: 'MasterCard' },
+  { src: Paypal, alt: 'PayPal' },
+];
+
+export const bottomInfos: { icon: LucideIcon; text: string }[] = [
+  { icon: Copyright, text: 'Copyright EasySet24' },
+  { icon: MailOpen, text: 'easyset24@gmail.com' },
+  { icon: MapPinHouse, text: '123 Oxford Street, London' },
+  { icon: PhoneCall, text: '+44 20 7123 4567' },
+];
 
 const SocialIcons = () => (
-  <div className="flex space-x-4 text-root-primary-500 text-2xl gap-3">
-    <NavLink to="https://linkedin.com" target="_blank">
-      <Linkedin />
-    </NavLink>
-    <NavLink to="https://gmail.com" target="_blank">
-      <Send />
-    </NavLink>
-    <NavLink to="https://twitter.com" target="_blank">
-      <Twitter />
-    </NavLink>
-    <NavLink to="https://facebook.com" target="_blank">
-      <Facebook />
-    </NavLink>
-    <NavLink to="https://instagram.com" target="_blank">
-      <Instagram />
-    </NavLink>
+  <div className="flex gap-3 text-root-primary-500 text-2xl">
+    {socialLinks.map(({ icon: Icon, href }) => (
+      <NavLink key={href} to={href} target="_blank" rel="noopener noreferrer">
+        <Icon />
+      </NavLink>
+    ))}
   </div>
 );
 
 const Footer = () => {
   return (
-    <footer className="bg-neutral-100 w-full max-w-7xl mx-auto">
-      <div className="px-4 md:px-10">
-        <div className="flex flex-wrap justify-between gap-6 mt-12">
-          {[
-            {
-              title: 'About Us',
-              items: ['Our Story', 'Work with us', 'Press & Media', 'Privacy & Security'],
-            },
-            {
-              title: 'We Offer',
-              items: ['Trip Sponsorship', 'Best Deals', 'Last Minutes Flights', 'AI-Driven Search'],
-            },
-            {
-              title: 'Headquarters',
-              items: ['EngLand', 'France', 'Canada', 'Iceland'],
-            },
-            {
-              title: 'Travel Blogs',
-              items: [
-                'Bali Travel Guide',
-                'Sri Travel Guide',
-                'Peru Travel Guide',
-                'Swiss Travel Guide',
-              ],
-            },
-            {
-              title: 'Activities',
-              items: ['Tour Leading', 'Cruising & Sailing', 'Camping', 'Kayaking'],
-            },
-            {
-              title: 'Service',
-              items: ['Report Error', 'Ask Online', 'Travel Insurance'],
-            },
-          ].map((section, index) => (
-            <ul key={index} className="flex flex-col gap-2 min-w-140">
-              <p className="font-bold">{section.title}</p>
-              {section.items.map((item, i) => (
-                <NavLink to="" key={i}>
+    <footer className="w-full bg-neutral-100">
+      <div className="mx-auto max-w-7xl px-4 md:px-10">
+        <div className="mt-12 flex flex-wrap justify-between gap-6">
+          {footerSections.map(({ title, items }) => (
+            <ul key={title} className="flex min-w-140 flex-col gap-2">
+              <p className="font-bold">{title}</p>
+              {items.map((item) => (
+                <NavLink key={item} to="#">
                   {item}
                 </NavLink>
               ))}
             </ul>
           ))}
         </div>
-
-        <div className="flex flex-col lg:flex-row justify-between items-center mt-10">
-          <div className="flex gap-4 flex-wrap justify-center">
-            <NavLink to="https://visa.com">
-              {' '}
-              <img src={Visa} alt="visa Card" className="w-88 h-48" />
-            </NavLink>
-            <NavLink to="https://america express.com">
-              <img src={America} alt="america express" className="w-88 h-48" />
-            </NavLink>
-            <NavLink to="https://master.com">
-              <img src={Master} alt="master card" className="w-88 h-48" />
-            </NavLink>
-            <NavLink to="https://paypal.com">
-              <img src={Paypal} alt="paypal" className="w-88 h-48" />
-            </NavLink>
+        <div className="mt-10 flex flex-col items-center justify-between gap-6 lg:flex-row">
+          <div className="flex flex-wrap justify-center gap-4">
+            {paymentLogos.map(({ src, alt }) => (
+              <NavLink key={alt} to="#">
+                <img src={src} alt={alt} className="h-48 w-88" />
+              </NavLink>
+            ))}
           </div>
 
-          <div>
-            <SocialIcons />
-          </div>
+          <SocialIcons />
 
-          <div className=" flex flex-col justify-center">
-            {/* <span className="text-sm font-semibold">Email</span> */}
-            <div className="flex items-center gap-2 bg-white p-2 rounded-sm text-neutral-400 mt-1 border border-gray-300 border-solid">
+          <div className="flex flex-col">
+            <div className="mt-1 flex items-center gap-2 rounded-sm border border-gray-300 bg-white p-2 text-neutral-400">
               <Mail />
               <Input
-                className="w-full sm:w-300 text-black border-none"
-                type="text"
+                className="w-full text-black sm:w-300 border-none"
+                type="email"
                 placeholder="Enter your email"
               />
-              <Button>Subscribe</Button>
+              <Button type="button">Subscribe</Button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="bg-neutral-300 flex flex-col md:flex-row md:flex-wrap items-center justify-between text-sm mt-3 p-5 px-9 gap-4">
-        <div className="flex items-center gap-1">
-          <Copyright className="w-5 h-5 text-root-primary-500" />
-          <p>Copyright EasySet24</p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <MailOpen className="w-5 h-5 text-root-primary-500" />
-          <p>easyset24@gmail.com</p>
-        </div>
+      <div className="mt-3 flex flex-col items-center gap-4 bg-neutral-300 p-5 px-9 text-sm md:flex-row md:flex-wrap md:justify-between">
+        {bottomInfos.slice(0, 1).map(({ icon: Icon, text }) => (
+          <div key={text} className="flex items-center gap-1">
+            <Icon className="h-5 w-5 text-root-primary-500" />
+            <p>{text}</p>
+          </div>
+        ))}
 
         <div className="text-center font-bold">
           "EasySet24: Seamless Journeys, Unrivalled Travel Wisdom!"
         </div>
 
-        <div className="flex items-center gap-1">
-          <MapPinHouse className="w-5 h-5 text-root-primary-500" />
-          <p>123 Oxford Street, London</p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <PhoneCall className="w-5 h-5 text-root-primary-500" />
-          <p>+44 20 7123 4567</p>
-        </div>
+        {bottomInfos.slice(1).map(({ icon: Icon, text }) => (
+          <div key={text} className="flex items-center gap-1">
+            <Icon className="h-5 w-5 text-root-primary-500" />
+            <p>{text}</p>
+          </div>
+        ))}
       </div>
     </footer>
   );
