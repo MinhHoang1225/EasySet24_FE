@@ -90,10 +90,6 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{initialValues ? 'Edit Room' : 'Add New Room'}</DialogTitle>
-        </DialogHeader>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
