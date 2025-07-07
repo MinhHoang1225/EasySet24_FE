@@ -86,32 +86,30 @@ export default function RoomSearchBar() {
             <label className="block text-xs font-semibold mb-1">Passengers – Room Condition</label>
 
             <div className="flex items-center w-[300px] h-[42px] border border-root-gray-300 bg-white text-sm text-root-gray-700">
-              <div className="flex items-center gap-2 px-3 border-r border-root-gray-300 w-1/2">
+              <div className="flex items-center px-3 w-2/5">
                 <Users className="w-5 h-5 text-root-gray-500" />
                 <input
                   type="number"
                   min={1}
-                  value={adults}
                   onChange={(e) => setAdults(+e.target.value)}
                   placeholder="People"
-                  className="w-full outline-none text-sm bg-transparent placeholder:text-root-gray-500"
+                  className="w-full outline-none text-sm bg-transparent placeholder:text-root-gray-500 m-3"
                 />
               </div>
 
-              <div className="relative w-1/2 h-full px-3 flex items-center justify-between">
+              <div className="relative w-3/5 h-full px-3 flex items-center justify-between">
                 <select
                   value={roomType}
                   onChange={(e) => setRoomType(e.target.value)}
-                  className="w-full bg-transparent text-sm appearance-none outline-none pr-5 text-root-gray-700"
+                  className="w-full outline-none"
                 >
-                  <option disabled hidden value="">
-                    Room Type
-                  </option>
-                  <option value="Standard">Standard</option>
-                  <option value="Deluxe">Deluxe</option>
-                  <option value="Suite">Suite</option>
+                  <option value="" hidden>Room Type</option>
+                  {ROOM_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
                 </select>
-                <ChevronDown className="absolute right-2 w-5 h-5 text-root-gray-500 pointer-events-none" />
               </div>
             </div>
           </div>

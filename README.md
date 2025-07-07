@@ -49,3 +49,44 @@ This project uses ESLint, Prettier, and (optional) Husky for clean and consisten
         ✔️ Variables & functions: camelCase
         ✔️ Components & types: PascalCase
 ```
+
+# 📦 Commit Message Guidelines
+To ensure consistency and clean version history, **all commits in this project must follow the convention below**.  
+⚠️ Commits not following the correct format will be blocked by Husky + Commitlint.
+## ✅ Commit Format
+- `type`: the type of change
+- `message`: a brief summary of what was done
+---
+## 🔖 Allowed Commit Types
+| Type       | Description                                           | Example commit message                        |
+|------------|-------------------------------------------------------|------------------------------------------------|
+| `feat`     | Adding a new feature                                  | `feat: Add login functionality`               |
+| `fix`      | Fixing a bug                                          | `fix: Resolve token expiration issue`         |
+| `refactor` | Code improvements without changing behavior           | `refactor: Optimize login API call`           |
+| `style`    | UI, styles, CSS, layout (no logic changes)            | `style: Update button hover effect`           |
+| `docs`     | Documentation changes (README, comments, etc.)        | `docs: Add commit guidelines to README`       |
+| `update`   | General updates or enhancements                       | `update: Modify user role management`         |
+| `remove`   | Removing code, features, or files                     | `remove: Delete old auth service`             |
+---
+## 🚀 Branch Naming Convention
+Please name your branches like this:
+| Branch Type | Description                        | Example                    |
+|-------------|------------------------------------|----------------------------|
+| `feature/`  | Developing a new feature           | `feature/login-page`       |
+| `fix/`      | Fixing bugs                        | `fix/navbar-toggle`        |
+| `refactor/` | Code cleanup or optimization       | `refactor/form-handler`    |
+| `chore/`    | Misc tasks (e.g. config updates)   | `chore/cleanup-imports`    |
+| `test/`     | Test-related changes               | `test/user-service`        |
+| `docs/`     | Documentation changes              | `docs/update-readme`       |
+| `release/`  | Preparing a release version        | `release/v1.0.0`           |
+---
+## 💡 Quick Reference
+| Action               | Command                                             |
+|----------------------|-----------------------------------------------------|
+| Create a branch      | `git checkout -b feature/login-page`               |
+| Commit new feature   | `git commit -m "feat: Implement login UI"`         |
+| Commit a bug fix     | `git commit -m "fix: Fix crash on invalid token"`  |
+| Commit refactor      | `git commit -m "refactor: Clean up auth flow"`     |
+| Commit documentation | `git commit -m "docs: Add setup instructions"`     |
+You don’t need to configure anything manually. Just use the correct format when committing.
+---
