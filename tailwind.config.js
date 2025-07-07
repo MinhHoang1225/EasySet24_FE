@@ -203,11 +203,17 @@ export default {
         400: '25rem',
         500: '31.25rem',
         720: '45rem',
+        800: '50rem',
+        960: '60rem',
+        1000: '62.5rem',
       },
       borderRadius: {
         sm: 'calc(var(--radius) - 4px)',
         md: 'calc(var(--radius) - 2px)',
         lg: 'var(--radius)',
+      },
+      fontFamily: {
+        poppins: ['Poppins', 'sans-serif'],
       },
     },
   },

@@ -77,7 +77,7 @@ export default function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   {...field}
-                  className="w-400"
+                  className="w-400 "
                 />
               </FormControl>
               <FormMessage />
