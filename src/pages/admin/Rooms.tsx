@@ -14,7 +14,7 @@ const statusClasses: Record<Room['status'], string> = {
   maintenance: 'bg-adminLayout-warning-50 text-adminLayout-warning-400',
 };
 
-const itemsPerPage = 5;
+const itemsPerPage = 8;
 
 export default function Rooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -92,6 +92,7 @@ export default function Rooms() {
     facilities: '',
     description: room.description,
     status: room.status,
+    price: 0,
     images: null,
   });
 
@@ -116,8 +117,8 @@ export default function Rooms() {
               variant="outline"
               className={
                 filter === value
-                  ? 'bg-blue-50 text-blue-600 border-blue-500 font-semibold rounded-full px-6 py-2'
-                  : 'bg-white text-gray-500 border border-gray-300 hover:text-blue-600 hover:border-blue-500 rounded-full px-6 py-2'
+                  ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 border-adminLayout-primary-500 font-semibold rounded-full px-6 py-2'
+                  : 'bg-white text-adminLayout-grey-500 border border-adminLayout-grey-300 hover:text-adminLayout-primary-600 hover:border-adminLayout-primary-500 rounded-full px-6 py-2'
               }
               onClick={() => setFilter(value as any)}
             >
