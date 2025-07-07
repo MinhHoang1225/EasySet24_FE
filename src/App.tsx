@@ -1,11 +1,14 @@
 import React from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import './index.css';
+import MainRouter from './routes/MainRouter';
 
-function App() {
+const App: React.FC = () => {
   return (
-    <div>
-      <h1>Hello from App</h1>
-    </div>
+      <BrowserRouter>
+        <MainRouter />
+      </BrowserRouter>
   );
-}
+};
 
 export default App;

@@ -5,6 +5,7 @@ export interface Amenity {
 
 export interface RoomData {
   room_id: number;
+  name?:string;
   description: string;
   price: string;
   images: string[];

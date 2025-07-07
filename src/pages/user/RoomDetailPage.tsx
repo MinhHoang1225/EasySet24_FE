@@ -31,19 +31,19 @@ const iconMap: Record<string, React.ElementType> = {
   Home,
 };
 
-const RoomDetailPage: React.FC = () => {
+export default function RoomDetailPage() {
+  /* id luôn là string */
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
-  const [summary, setSummary] = useState<any>(null);
 
-  // Giả lập check-in/check-out để test booking (cần thay bằng date-picker)
-  const checkInDate = '2025-07-10';
-  const checkOutDate = '2025-07-12';
+  /* TODO: nhận từ Date‑Picker */
+  const checkInDate = '2025-08-25';
+  const checkOutDate = '2025-08-27';
 
+  /* tải phòng */
   useEffect(() => {
     if (!id) return;
     getRoomById(id)
@@ -52,27 +52,22 @@ const RoomDetailPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
+  /* tạo booking */
   const handleBooking = async () => {
     if (!room) return;
     try {
-      const res = await createBooking({
+      const booking_id = await createBooking({
         roomId: room.room_id,
         checkInDate,
         checkOutDate,
         totalGuests: 1,
       });
-      setSummary({
-        ...res.summary,
-        booking_id: res.booking_id,
-      });
-      setOpen(true);
-      setTimeout(() => navigate(res.redirect), 3000);
+      navigate(`/bookings/${booking_id}`);
     } catch (err: any) {
       alert(err.response?.data?.errors?.[0] || err.message);
-      console.log(err.message);
+      console.error(err);
     }
   };
-
   if (loading) return <div className="p-4">Loading...</div>;
   if (!room) return <div className="p-4">Room not found.</div>;
 
@@ -125,12 +120,14 @@ const RoomDetailPage: React.FC = () => {
                 </ul>
               </div>
 
-              <div className="flex flex-col items-end justify-center border-t pt-4 md:border-t-0">
+              <div className="flex flex-col items-end justify-center border-t pt-4 md:border-t-0 pb-3">
                 <div>
-                  <span className="text-xl font-bold text-root-state-Success_Dark">${room.price}</span>
+                  <span className="text-xl font-bold text-root-state-Success_Dark">
+                    ${room.price}
+                  </span>
                   <span className="ml-1 font-bold">/ night</span>
                 </div>
-                <Button onClick={handleBooking} className="mt-2 w-140 h-48">
+                <Button onClick={handleBooking} className="mt-2 w-140 h-48" type="button">
                   Book Now
                 </Button>
               </div>
@@ -138,33 +135,7 @@ const RoomDetailPage: React.FC = () => {
           </section>
         </CardContent>
       </Card>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>Booking Summary</DialogHeader>
-          {summary ? (
-            <div className="space-y-2 text-sm">
-              <p>
-                <strong>Nights:</strong> {summary.nights}
-              </p>
-              <p>
-                <strong>Total:</strong> ${summary.total.toFixed(2)}
-              </p>
-              <Button
-                className="w-full mt-4"
-                onClick={() => navigate(`/payment/${summary.booking_id}`)}
-              >
-                Go to Payment
-              </Button>
-            </div>
-          ) : (
-            <p>Creating booking…</p>
-          )}
-        </DialogContent>
-      </Dialog>
     </>
   );
 };
-
-export default RoomDetailPage;
 

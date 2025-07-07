@@ -5,11 +5,22 @@ export interface CreateBookingPayload {
   totalGuests: number;
 }
 
-export interface BookingResponse {
+interface BookingResponse {
   booking_id: number;
-  summary: {
-    total: number;
-    nights: number;
-  };
-  redirect: string;      // "/payment/123"
+}
+
+export interface BookingDetail {
+  booking_id: number;
+  user_id: number | null;
+  total_price: string;
+  status: string;
+  payment_status: string;
+  details: {
+    room_id: number;
+    room_type_id: number;
+    price_per_unit: string;
+    status: string;
+    check_in_date: string;
+    check_out_date: string;
+  }[];
 }
