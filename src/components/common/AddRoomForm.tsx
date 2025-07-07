@@ -23,6 +23,7 @@ import { RoomStatus, BED_TYPES } from '@/constants';
 import { z } from 'zod';
 
 const formSchema = z.object({
+  room_id: z.number().optional(), 
   number: z.string().min(1, 'Required').max(10, 'Max 10 characters'),
   bed: z.enum(['Single bed', 'Double bed', 'VIP'], {
     errorMap: () => ({ message: 'Select a valid bed type' }),
@@ -33,7 +34,7 @@ const formSchema = z.object({
   status: z.nativeEnum(RoomStatus, {
     errorMap: () => ({ message: 'Select status' }),
   }),
-  images: z.any().optional(), // Thêm field cho images (không validate file cụ thể ở đây)
+  images: z.any().optional(),
 });
 
 export type FormValues = z.infer<typeof formSchema>;
@@ -49,6 +50,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      room_id: undefined,
       number: '',
       bed: 'Single bed',
       floor: '',
@@ -62,6 +64,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   useEffect(() => {
     form.reset(
       initialValues || {
+        room_id: undefined,
         number: '',
         bed: 'Single bed',
         floor: '',
@@ -109,7 +112,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormItem>
                     <FormLabel>Amenities</FormLabel>
                     <FormControl>
-                      <Input placeholder="Select amenities" {...field} />
+                      <Input placeholder="Enter amenities" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -163,7 +166,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormItem>
                     <FormLabel>Floor</FormLabel>
                     <FormControl>
-                      <Input placeholder="Select a floor" {...field} />
+                      <Input placeholder="e.g. Floor - 2" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

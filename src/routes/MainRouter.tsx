@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
+import Regiser from '../pages/Register'
 import AdminLayout from '../layouts/AdminLayout';
 import UserLayout from '../layouts/UserLayout';
 import Profile from '../pages/user/Profile';
@@ -27,6 +28,7 @@ const MainRouter = () => {
       <Route path="/" element={<Home />}></Route>
       
       <Route path="login" element={<Login />} />
+      <Route path="register" element={<Regiser/>}/>
 
       <Route path="*" element={<NotFound />} />
     </Routes>
