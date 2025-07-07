@@ -7,13 +7,16 @@ import UserLayout from '../layouts/UserLayout';
 import Profile from '../pages/user/Profile';
 import NotFound from '../pages/NotFound';
 import Dashboard from '../pages/admin/Dashboard';
+import Rooms from '../pages/admin/Rooms';
 import App from '../App';
 
 const MainRouter = () => {
   return (
     <Routes>
       <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="rooms" element={<Rooms />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
