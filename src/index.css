@@ -3,6 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  @apply font-poppins;
+}
 @layer base {
   :root {
     --background: 0 0% 100%;

@@ -176,6 +176,9 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         lg: 'var(--radius)',
       },
+      fontFamily: {
+        poppins: ['Poppins', 'sans-serif'],
+      },
     },
   },
   plugins: [animate],
