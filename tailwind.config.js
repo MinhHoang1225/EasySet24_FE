@@ -6,6 +6,9 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        poppins: ['Poppins', 'sans-serif'],
+      },
       colors: {
         adminLayout: {
           grey: {
@@ -26,8 +29,8 @@ export default {
             200: '#A0D2FF',
             300: '#75BFFF',
             400: '#4AAEFF',
-            500: '#07689F',
-            600: '#043E5F',
+            500: '#1570EF',
+            600: '#1366D9',
             700: '#1976D2',
             800: '#1565C0',
             900: '#0D47A1',

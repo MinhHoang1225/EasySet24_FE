@@ -5,8 +5,14 @@ export interface CreateBookingPayload {
   totalGuests: number;
 }
 
-interface BookingResponse {
+export interface BookingData {
   booking_id: number;
+}
+
+export interface BookingResponse {
+  status: string;
+  message: string;
+  data: BookingData;
 }
 
 export interface BookingDetail {

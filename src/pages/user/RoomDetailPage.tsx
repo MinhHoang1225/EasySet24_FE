@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getRoomById } from '@/services/api';
-import { createBooking } from '@/services/api';
+import { getRoomById } from '@/services/bookingService';
+import { createBooking } from '@/services/bookingService';
 import { RoomData } from '@/types/room';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,6 @@ import {
   Home,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog';
 
 const iconMap: Record<string, React.ElementType> = {
   Wifi,
@@ -32,18 +31,16 @@ const iconMap: Record<string, React.ElementType> = {
 };
 
 export default function RoomDetailPage() {
-  /* id luôn là string */
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  /* TODO: nhận từ Date‑Picker */
-  const checkInDate = '2025-08-25';
-  const checkOutDate = '2025-08-27';
+//  fake data during waiting for BE
+  const checkInDate = '2025-08-27';
+  const checkOutDate = '2025-08-29';
 
-  /* tải phòng */
   useEffect(() => {
     if (!id) return;
     getRoomById(id)
@@ -52,7 +49,6 @@ export default function RoomDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  /* tạo booking */
   const handleBooking = async () => {
     if (!room) return;
     try {
@@ -63,6 +59,7 @@ export default function RoomDetailPage() {
         totalGuests: 1,
       });
       navigate(`/bookings/${booking_id}`);
+      alert ("booking successfully!")
     } catch (err: any) {
       alert(err.response?.data?.errors?.[0] || err.message);
       console.error(err);
