@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="my-104 mx-180 p-12 rounded-xl sm:bg-gray-200 sm:border-2 space-y-6">
-  <div className="font-poppins flex flex-col lg:flex-row justify-center items-center gap-20 p-32">
+  <div className="flex flex-col lg:flex-row justify-center items-center gap-20 p-32">
     <div className="lg:w-1/2 flex justify-center">
       <img
         src={loginImg}
