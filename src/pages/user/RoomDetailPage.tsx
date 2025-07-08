@@ -1,12 +1,10 @@
-// RoomDetailPage.tsx
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-/* 👉 đổi lại đường dẫn service cho đúng */
 import { getRoomById,createBooking } from '@/services/bookingService';
 
 import { RoomData } from '@/types/room';
-
+import { API_URL } from '@/constants/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -86,7 +84,6 @@ useEffect(() => {
     }
   };
 
-  /* ─────────────── RENDER ─────────────── */
   if (loading) return <div className="p-4">Loading...</div>;
   if (!room)   return <div className="p-4">Room not found.</div>;
 
@@ -104,7 +101,7 @@ useEffect(() => {
               transition={{ type: 'spring', stiffness: 200 }}
             >
               <img
-                src={`http://localhost:8000${src}`}
+                src={`${API_URL}${src}`}
                 alt={`room-img-${idx}`}
                 className="object-cover w-full h-full rounded-md"
               />
