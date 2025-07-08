@@ -95,7 +95,7 @@ const Footer = () => {
           <div className="flex flex-wrap justify-center gap-4">
             {paymentLogos.map(({ src, alt }) => (
               <NavLink key={alt} to="#">
-                <img src={src} alt={alt} className="h-48 w-88" />
+                <img src={src} alt={alt} className="h-12 w-26" />
               </NavLink>
             ))}
           </div>

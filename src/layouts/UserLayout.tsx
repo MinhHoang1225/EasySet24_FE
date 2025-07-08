@@ -5,7 +5,7 @@ import Footer from '../components/layout/Footer';
 
 const UserLayout: React.FC = () => {
   return (
-    <div className="font-poppins min-h-screen flex flex-col bg-neutral-100">
+    <div className="min-h-screen flex flex-col bg-neutral-100">
       <Header></Header>
       <main className="p-9 flex-grow">
         <Outlet />

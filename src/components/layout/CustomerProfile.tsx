@@ -35,8 +35,8 @@ const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label }) => (
 
 export default function CustomerProfile() {
   return (
-    <div className="w-full max-w-md rounded-xl p-4">
-      <Card className="flex items-center gap-4 p-4">
+    <div className="w-full max-w-md p-0">
+      <Card className="flex items-center gap-4">
         <img src={avatar} alt="avatar" className="h-10 w-10 rounded-full object-cover" />
         <CardContent className="p-0">
           <p className="text-sm text-muted-foreground">annacarinna@gmail.com</p>
