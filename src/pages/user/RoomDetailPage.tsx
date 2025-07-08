@@ -20,17 +20,16 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-/* mapping icon */
 const iconMap: Record<string, React.ElementType> = {
-  Wifi,
-  Car,
-  BedDouble,
-  AirVent,
-  Utensils,
-  Coffee,
-  Dumbbell,
-  Bath,
-  Home,
+  wifi: Wifi,
+  car: Car,
+  bed: BedDouble,
+  ac: AirVent,
+  kitchen: Utensils,
+  coffee: Coffee,
+  gym: Dumbbell,
+  bath: Bath,
+  home: Home, 
 };
 
 export default function RoomDetailPage() {
