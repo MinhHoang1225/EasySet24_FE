@@ -20,12 +20,21 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={id}
           ref={ref}
           className={cn(
-            "flex h-10 w-full rounded-md bg-white border-2 px-3 py-2 pr-10 text-base transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-            error ? "border-red-500 focus-visible:ring-red-500" : "border-input focus-visible:ring-ring",
-            className
-          )}
-          {...props}
-        />
+          "w-full ", 
+          "rounded-md border-2 bg-white px-3 py-2",
+          "text-sm sm:text-base",
+          "transition-colors placeholder:text-muted-foreground",
+          "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          error ? "border-red-500 focus-visible:ring-red-500" : "border-input focus-visible:ring-ring",
+          className
+        )}
+
+        {...props}
+      />
+
+
+
         {isPassword && (
           <button
             type="button"
@@ -34,9 +43,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             tabIndex={-1}
           >
             {showPassword ? (
-              <Eye className="w-5 h-5 mb-3 mr-104" />
+              <Eye className="w-5 h-5 mb-3 xl:mr-104 lg:mr-104" />
             ) : (
-              <EyeOff className="w-5 h-5 mb-3 mr-104  " />
+              <EyeOff className="w-5 h-5 mb-3 xl:mr-104 lg:mr-104 " />
             )}
           </button>
 
