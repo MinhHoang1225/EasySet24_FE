@@ -3,7 +3,7 @@ import { RoomData } from '@/types/room';
 import api from './api';
 
 export const getRoomById = async (id: string): Promise<RoomData> => {
-  const res = await api.get(`http://localhost:8000/api/rooms/${id}`);
+  const res = await api.get(`/api/rooms/${id}`);
   return res.data.data;
 };
 
