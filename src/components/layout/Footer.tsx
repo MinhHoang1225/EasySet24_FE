@@ -82,11 +82,11 @@ const Footer = () => {
         <div className="mt-12 flex flex-wrap justify-between gap-6">
           {footerSections.map(({ title, items }) => (
             <ul key={title} className="flex min-w-140 flex-col gap-2">
-              <p className="font-bold">{title}</p>
+              <li className="font-bold">{title}</li>
               {items.map((item) => (
-                <NavLink key={item} to="#">
-                  {item}
-                </NavLink>
+                <li key={item}>
+                  <NavLink to="#">{item}</NavLink>
+                </li>
               ))}
             </ul>
           ))}

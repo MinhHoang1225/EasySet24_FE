@@ -3,7 +3,7 @@ import React from 'react'
 const BookingCheckout = () => {
   return (
     <div>
-      Đây là trang Payment Detail
+     This is Homepage
     </div>
   )
 }

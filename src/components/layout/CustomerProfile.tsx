@@ -10,6 +10,7 @@ import {
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react';
+import { getCurrentUser } from '@/lib/auth';
 
 interface MenuItemProps {
   icon: LucideIcon;
@@ -34,12 +35,15 @@ const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label }) => (
 );
 
 export default function CustomerProfile() {
+  const user = getCurrentUser();
   return (
     <div className="w-full max-w-md p-0">
       <Card className="flex items-center gap-4">
         <img src={avatar} alt="avatar" className="h-10 w-10 rounded-full object-cover" />
         <CardContent className="p-0">
-          <p className="text-sm text-muted-foreground">annacarinna@gmail.com</p>
+          <p className="text-sm text-muted-foreground">
+            {user?.email ? user.email.slice(0, 12) + (user.email.length > 12 ? '...' : '') : ''}
+          </p>
         </CardContent>
       </Card>
 
