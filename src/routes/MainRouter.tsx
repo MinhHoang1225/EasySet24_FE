@@ -9,6 +9,8 @@ import NotFound from '../pages/NotFound';
 import Dashboard from '../pages/admin/Dashboard';
 import Rooms from '../pages/admin/Rooms';
 import App from '../App';
+import RoomDetailPage from '@/pages/user/RoomDetailPage';
+import BookingCheckout from '@/pages/user/BookingCheckout';
 
 const MainRouter = () => {
   return (
@@ -19,14 +21,14 @@ const MainRouter = () => {
         <Route path="rooms" element={<Rooms />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-
       <Route path="user" element={<UserLayout />}>
         <Route path="profile" element={<Profile />} />
+        <Route path="rooms/:id" element={<RoomDetailPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
+      <Route path="/bookings" element={<BookingCheckout />} /> 
 
       <Route path="/" element={<Home />}></Route>
-      
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Regiser/>}/>
 
