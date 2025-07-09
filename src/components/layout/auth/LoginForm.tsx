@@ -34,27 +34,37 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [generalError, setGeneralError] = useState("");
   const navigate = useNavigate();
-
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
-    try {
-      setLoading(true);
-      setGeneralError("");
+  try {
+    setLoading(true);
+    setGeneralError("");
 
-      const res = await login(data);
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("user", JSON.stringify(res.user));
+    const res = await login(data);
+    const user = res.data.user;
+    const token = res.data.accessToken;
+    
 
-      if (res.user.role === UserRole.ADMIN) {
-        navigate("/admin/dashboard");
-      } else {
-        navigate("/user/home");
-      }
-    } catch (error: any) {
-      setGeneralError(error?.response?.data?.message || "Invalid credentials");
-    } finally {
-      setLoading(false);
+    if (!user || !token) {
+      throw new Error("Invalid login response from server");
     }
-  };
+
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+
+    if (user.role === UserRole.ADMIN) {
+      navigate("/admin/dashboard");
+    } else {
+      navigate("/user/home");
+    }
+  } catch (error: any) {
+    console.log("❌ Error:", error);
+    setGeneralError(
+      error?.response?.data?.message || error?.message || "Invalid credentials"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <Form {...form}>
@@ -77,7 +87,7 @@ export default function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   {...field}
-                  className="w-400"
+                  className="w-400 "
                 />
               </FormControl>
               <FormMessage />

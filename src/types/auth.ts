@@ -18,10 +18,23 @@ type User = {
 };
 
 export type LoginResponse = {
-  token: string;
-  user: User;
-  accessToken: string;
-  refreshToken: string;
+  status: string;
+  message: string;
+  data: {
+    user: {
+      id: number;
+      name: string;
+      email: string;
+      role: string;
+      gender: string | null;
+      phone: string | null;
+      address: string | null;
+      is_active: boolean;
+      avatar: string | null;
+    };
+    accessToken: string;
+    refreshToken: string;
+  };
 };
 
 export type RegisterPayload = {

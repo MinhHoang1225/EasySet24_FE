@@ -2,21 +2,15 @@ import React, { useState } from 'react';
 import { ChevronDown, Users, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-
-const DEAL_OPTIONS = ['Long Lasting', 'Flash Sale', 'Early Bird', 'Family Deal'];
-const ROOM_TYPES = ['VIP', 'Deluxe', 'Suite'];
+import { DealOption, RoomType } from '@/constants';
 
 export default function RoomSearchBar() {
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showPeopleDropdown, setShowPeopleDropdown] = useState(false);
   const [showDealDropdown, setShowDealDropdown] = useState(false);
 
   const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
-  const [rooms, setRooms] = useState(1);
-  const [roomType, setRoomType] = useState('Standard');
-  const [selectedDeal, setSelectedDeal] = useState('Long Lasting');
+  const [selectedDeal, setSelectedDeal] = useState<DealOption>(DealOption.LongLasting);
 
   const [availableRooms, setAvailableRooms] = useState([]);
   const [startDate, endDate] = dateRange;
@@ -32,9 +26,9 @@ export default function RoomSearchBar() {
       body: JSON.stringify({
         check_in: startDate,
         check_out: endDate,
-        // max_people,
-        rooms,
-        room_type: roomType,
+        adults,
+        room_type: RoomType,
+        deal: selectedDeal,
       }),
     });
 
@@ -65,7 +59,7 @@ export default function RoomSearchBar() {
           </div>
           {showDealDropdown && (
             <ul className="absolute z-10 w-full bg-white border mt-1 text-sm shadow">
-              {DEAL_OPTIONS.map((deal) => (
+              {Object.values(DealOption).map((deal) => (
                 <li
                   key={deal}
                   onClick={() => {
@@ -84,7 +78,6 @@ export default function RoomSearchBar() {
         <div className="flex flex-wrap md:flex-nowrap items-end ml-auto relative mt-4 md:mt-0">
           <div className="relative">
             <label className="block text-xs font-semibold mb-1">Passengers – Room Condition</label>
-
             <div className="flex items-center w-[300px] h-[42px] border border-root-gray-300 bg-white text-sm text-root-gray-700">
               <div className="flex items-center px-3 w-2/5">
                 <Users className="w-5 h-5 text-root-gray-500" />
@@ -93,18 +86,16 @@ export default function RoomSearchBar() {
                   min={1}
                   onChange={(e) => setAdults(+e.target.value)}
                   placeholder="People"
-                  className="w-full outline-none text-sm bg-transparent placeholder:text-root-gray-500 m-3"
+                  className="w-full outline-none text-sm bg-transparent placeholder:text-root-gray-500 ml-2"
                 />
               </div>
 
               <div className="relative w-3/5 h-full px-3 flex items-center justify-between">
-                <select
-                  value={roomType}
-                  onChange={(e) => setRoomType(e.target.value)}
-                  className="w-full outline-none"
-                >
-                  <option value="" hidden>Room Type</option>
-                  {ROOM_TYPES.map((type) => (
+                <select className="w-full outline-none bg-white text-root-gray-700">
+                  <option value="" hidden>
+                    Select Room
+                  </option>
+                  {Object.values(RoomType).map((type) => (
                     <option key={type} value={type}>
                       {type}
                     </option>
