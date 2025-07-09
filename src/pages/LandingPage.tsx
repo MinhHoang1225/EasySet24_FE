@@ -1,17 +1,12 @@
 import React from 'react';
 import SearchBar from '../components/common/SearchBar';
 import bannerLandingPage from '../assets/images/banner-hotel-search.png';
-import offer1 from '../assets/images/offer-1.png';
-import offer2 from '../assets/images/offer-2.png';
-import offer3 from '../assets/images/offer-3.png';
-import offer4 from '../assets/images/offer-4.png';
-import offer5 from '../assets/images/offer-5.png';
-import offer6 from '../assets/images/offer-6.png';
 import compareLeft from '../assets/images/compare-left.png';
 import compareRight from '../assets/images/compare-right.png';
 import backReviewCard from '../assets/images/back-review-card.png';
 import { Button } from '@/components/ui/button';
 import specialOffersCards from '../assets/images/special-offers-cards.png'
+import { specialOffers } from '../constants/index';
 
 export default function HotelLandingPage() {
   return (
@@ -39,84 +34,27 @@ export default function HotelLandingPage() {
       </section>
 
       <section className="special-offers py-10 px-6 md:px-10">
-        <h3 className="text-xl font-semibold mb-6">Special Offers</h3>
-
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 md:col-span-3 relative group overflow-hidden">
+      <h3 className="text-xl font-semibold mb-6">Special Offers</h3>
+      <div className="grid grid-cols-12 gap-6">
+        {specialOffers.map((offer, idx) => (
+          <div
+            key={idx}
+            className={`col-span-12 md:col-span-${offer.colSpan} relative group overflow-hidden`}
+          >
             <img
-              src={offer1}
-              alt="Loyalty Discounts"
+              src={offer.img}
+              alt={offer.label}
               className="object-cover w-full h-full"
             />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
-              Loyalty Discounts ➜
+            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-root-primary-500 text-white rounded hover:bg-root-primary-600 transition">
+              {offer.label} ➜
             </Button>
           </div>
+        ))}
+      </div>
+    </section>
 
-          <div className="col-span-12 md:col-span-6 relative">
-            <img
-              src={offer2}
-              alt="Early Booking Discounts"
-              className="object-cover w-full h-full"
-            />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
-              Early Booking Discounts ➜
-            </Button>
-          </div>
-
-          <div className="col-span-12 md:col-span-3 relative">
-            <img
-              src={offer3}
-              alt="Last-Minute Deals"
-              className="object-cover w-full h-full"
-            />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 transition">
-              Last-Minute Deals ➜
-            </Button>
-          </div>
-
-          <div className="col-span-12 md:col-span-3 relative">
-            <img
-              src={offer4}
-              alt="Family Packages"
-              className="object-cover w-full h-full"
-            />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
-              Family Packages ➜
-            </Button>
-          </div>
-
-          <div className="col-span-12 md:col-span-6 relative">
-            <img
-              src={offer5}
-              alt="Birthday Or Anniversary Specials"
-              className="object-cover w-full h-full"
-            />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
-              Birthday Or Anniversary Specials ➜
-            </Button>
-          </div>
-
-          <div className="col-span-12 md:col-span-3 relative">
-            <img
-              src={offer6}
-              alt="Referral Programs"
-              className="object-cover w-full h-full"
-            />
-            <div className="absolute"></div>
-            <Button className="absolute bottom-3 left-3 text-sm px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800">
-              Referral Programs ➜
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <section className="make-a-comprasion py-10 px-6 md:px-10">
+      <section className="make-a-comparison py-10 px-6 md:px-10">
         <h3 className="text-xl font-semibold mb-6">Make A Comparison</h3>
 
         <div className="grid md:grid-cols-2 gap-6">
