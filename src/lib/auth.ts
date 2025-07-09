@@ -7,3 +7,11 @@ export function getCurrentUser() {
     return null;
   }
 }
+export function getAccessToken() {
+  return localStorage.getItem('token');
+}
+
+export function resetSession() {
+  localStorage.clear();
+
+}

@@ -26,7 +26,7 @@ const MainRouter = () => {
         <Route path="rooms/:id" element={<RoomDetailPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="/bookings/:id" element={<BookingCheckout />} /> 
+      <Route path="/bookings" element={<BookingCheckout />} /> 
 
       <Route path="/" element={<Home />}></Route>
       <Route path="login" element={<Login />} />

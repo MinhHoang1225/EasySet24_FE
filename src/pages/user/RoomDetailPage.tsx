@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import { getRoomById,createBooking } from '@/services/bookingService';
+import { getRoomById, createBooking } from '@/services/bookingService';
 
 import { RoomData } from '@/types/room';
 import { API_URL } from '@/constants/api';
@@ -29,7 +29,7 @@ const iconMap: Record<string, React.ElementType> = {
   coffee: Coffee,
   gym: Dumbbell,
   bath: Bath,
-  home: Home, 
+  home: Home,
 };
 
 export default function RoomDetailPage() {
@@ -40,36 +40,34 @@ export default function RoomDetailPage() {
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
 
-
   /* Fake data (waiting for get */
   const checkInDate = '2025-08-27';
   const checkOutDate = '2025-08-29';
 
-useEffect(() => {
-  if (!id) return;
+  useEffect(() => {
+    if (!id) return;
 
-  const loadRoom = async () => {
-    try {
-      const room = await getRoomById(id);
-      setRoom(room);
-      console.log(room);                      
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const loadRoom = async () => {
+      try {
+        const room = await getRoomById(id);
+        setRoom(room);
+        console.log(room);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  loadRoom();
-}, [id]);
-
+    loadRoom();
+  }, [id]);
 
   const handleBooking = async () => {
     if (!room) return;
 
     try {
       const bookingId = await createBooking({
-        roomId: room.room_id,         
+        roomId: room.room_id,
         checkInDate: checkInDate,
         checkOutDate: checkOutDate,
         totalGuests: 1,
@@ -84,40 +82,41 @@ useEffect(() => {
   };
 
   if (loading) return <div className="p-4">Loading...</div>;
-  if (!room)   return <div className="p-4">Room not found.</div>;
+  if (!room) return <div className="p-4">Room not found.</div>;
 
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   return (
     <Card className="w-full max-w-6xl mx-auto mt-6 rounded-md shadow-sm border-none overflow-hidden relative">
       <CardContent className="p-0">
-        <section className="grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
-          {imagesToShow.map((src, idx) => (
-            <motion.div
-              key={idx}
-              className={idx === 0 ? 'col-span-2 row-span-2 overflow-hidden' : 'overflow-hidden'}
-              whileHover={{ scale: 1.05 }}
-              transition={{ type: 'spring', stiffness: 200 }}
+        <div className='relative'>
+          <section className="relative grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
+            {imagesToShow.map((src, idx) => (
+              <motion.div
+                key={idx}
+                className={idx === 0 ? 'col-span-2 row-span-2 overflow-hidden' : 'overflow-hidden'}
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 200 }}
+              >
+                <img
+                  src={`${API_URL}${src}`}
+                  alt={`room-img-${idx}`}
+                  className="object-cover w-full h-full rounded-md"
+                />
+              </motion.div>
+            ))}
+          </section>
+
+          {room.images.length > 5 && (
+            <Button
+              onClick={() => setShowAll((prev) => !prev)}
+              className="absolute bottom-2 right-2 z-10 bg-black/60 text-white px-3 py-1 text-sm rounded-md backdrop-blur-sm hover:bg-black/80 transition"
+              type="button"
             >
-              <img
-                src={`${API_URL}${src}`}
-                alt={`room-img-${idx}`}
-                className="object-cover w-full h-full rounded-md"
-              />
-            </motion.div>
-          ))}
-        </section>
-
-        {room.images.length > 5 && (
-          <Button
-            onClick={() => setShowAll((prev) => !prev)}
-            className="absolute bottom-2 right-2 z-10 bg-black/60 text-white px-3 py-1 text-sm rounded-md backdrop-blur-sm hover:bg-black/80 transition"
-            type="button"
-          >
-            {showAll ? 'Show Less ↑' : 'See More Photos →'}
-          </Button>
-        )}
-
+              {showAll ? 'Show Less ↑' : 'See More Photos →'}
+            </Button>
+          )}
+        </div>
         <section className="px-6 grid md:grid-rows-2 gap-6 mt-4">
           <div className="space-y-4 text-sm leading-relaxed">
             <h3 className="text-base md:text-lg font-semibold text-primary">Room Details</h3>
