@@ -80,7 +80,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>First Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="First name" {...field} className=""/>
+                  <Input placeholder="First name" {...field}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -93,7 +93,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>Last Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Last name" {...field} className=""/>
+                  <Input placeholder="Last name" {...field}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>

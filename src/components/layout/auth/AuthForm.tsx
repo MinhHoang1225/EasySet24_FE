@@ -3,8 +3,7 @@ import { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="bg-gray-100">
-      <div className="py-24 px-44 ">
+      <div className="py-24 px-44 bg-gray-100">
         <div className="flex lg:flex-row lg:p-16 md:p-12 p-8 gap-28 bg-gray-200 rounded-xl border border-gray-400">
           <div className="pl-12">
             <img
@@ -16,6 +15,5 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full md:w-1/2">{children}</div>
         </div>
       </div>
-    </div>
   );
 }
