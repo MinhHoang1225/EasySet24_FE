@@ -40,8 +40,7 @@ export default function LoginForm() {
     setGeneralError("");
 
     const res = await login(data);
-    const user = res.data.user;
-    const token = res.data.accessToken;
+    const { user, accessToken: token } = res;
     
 
     if (!user || !token) {
@@ -57,6 +56,7 @@ export default function LoginForm() {
       navigate("/user/home");
     }
   } catch (error: any) {
+    
     console.log("❌ Error:", error);
     setGeneralError(
       error?.response?.data?.message || error?.message || "Invalid credentials"
@@ -65,10 +65,10 @@ export default function LoginForm() {
     setLoading(false);
   }
 };
-
+ 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-96 pt-16">
         <h1 className="text-3xl font-bold">Login</h1>
         <p className="text-sm text-gray-500">
           Login to access your EasySet24 account
@@ -87,7 +87,7 @@ export default function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   {...field}
-                  className="w-400 "
+                  className="w-full"
                 />
               </FormControl>
               <FormMessage />
@@ -105,7 +105,7 @@ export default function LoginForm() {
                   type="password"
                   placeholder="Enter your password"
                   {...field}
-                  className="w-400"
+                  className="w-full"
                 />
               </FormControl>
               <FormMessage />
@@ -115,15 +115,15 @@ export default function LoginForm() {
 
         <div className="flex justify-between items-center text-sm text-gray-500 w-400">
           <label className="flex items-center gap-2">
-            <Input type="checkbox" className="w-16 h-16   " />
+            <Input type="checkbox" className="w-5 h-5" />
             Remember me
           </label>
-          <a href="#" className="text-blue-500 hover:underline">
+          <a href="#" className="text-root-primary-500 hover:underline">
             Forgot Password?
           </a>
         </div>
 
-        <Button type="submit" className="w-400" disabled={loading}>
+        <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </Button>
 
