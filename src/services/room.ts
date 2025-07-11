@@ -1,10 +1,22 @@
-// 📁 src/services/room.ts
 import axios from 'axios';
+import { Room } from '@/types';
 
-const BASE_URL = 'http://localhost:8000/api/rooms';
+const api = axios.create({
+  baseURL: 'http://localhost:8000',
+});
 
-export const getAllRooms = () => axios.get(BASE_URL);
-export const getRoomById = (id: string) => axios.get(`${BASE_URL}/${id}`);
-export const createRoom = (room: any) => axios.post(BASE_URL, room);
-export const updateRoom = (id: string, room: any) => axios.put(`${BASE_URL}/${id}`, room);
-export const deleteRoom = (id: string) => axios.delete(`${BASE_URL}/${id}`);
+// CRUD API cho Room
+export const getAllRooms = (page = 1, perPage = 12) =>
+  api.get<{ data: Room[] }>('/api/rooms', {
+    params: { page, perPage },
+  });
+
+export const getRoomById = (id: string) => api.get<{ data: Room }>(`/api/rooms/${id}`);
+
+export const createRoom = (room: Room) => api.post('/api/rooms', room);
+
+export const updateRoom = (id: string, room: Room) => api.put(`/api/rooms/${id}`, room);
+
+export const deleteRoom = (id: string) => api.delete(`/api/rooms/${id}`);
+
+export default api;

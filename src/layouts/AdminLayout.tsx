@@ -5,11 +5,11 @@ import Header from '../components/layout/admin/Header';
 
 const AdminLayout: React.FC = () => {
   return (
-    <div className="flex h-screen flex-auto">
+    <div className="flex flex-auto h-screen">
       <Sidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="flex flex-col flex-1">
         <Header />
-        <main className="p-6 bg-white flex-1 overflow-auto">
+        <main className="flex-1 p-6 overflow-auto bg-white">
           <Outlet />
         </main>
       </div>

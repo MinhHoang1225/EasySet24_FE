@@ -66,7 +66,7 @@ export const bottomInfos: { icon: LucideIcon; text: string }[] = [
 ];
 
 const SocialIcons = () => (
-  <div className="flex gap-3 text-root-primary-500 text-2xl">
+  <div className="flex gap-3 text-2xl text-root-primary-500">
     {socialLinks.map(({ icon: Icon, href }) => (
       <NavLink key={href} to={href} target="_blank" rel="noopener noreferrer">
         <Icon />
@@ -78,10 +78,10 @@ const SocialIcons = () => (
 const Footer = () => {
   return (
     <footer className="w-full bg-neutral-100">
-      <div className="mx-auto max-w-7xl px-4 md:px-10">
-        <div className="mt-12 flex flex-wrap justify-between gap-6">
+      <div className="px-4 mx-auto max-w-7xl md:px-10">
+        <div className="flex flex-wrap justify-between gap-6 mt-12">
           {footerSections.map(({ title, items }) => (
-            <ul key={title} className="flex min-w-140 flex-col gap-2">
+            <ul key={title} className="flex flex-col gap-2 min-w-140">
               <li className="font-bold">{title}</li>
               {items.map((item) => (
                 <li key={item}>
@@ -91,7 +91,7 @@ const Footer = () => {
             </ul>
           ))}
         </div>
-        <div className="mt-10 flex flex-col items-center justify-between gap-6 lg:flex-row">
+        <div className="flex flex-col items-center justify-between gap-6 mt-10 lg:flex-row">
           <div className="flex flex-wrap justify-center gap-4">
             {paymentLogos.map(({ src, alt }) => (
               <NavLink key={alt} to="#">
@@ -103,10 +103,10 @@ const Footer = () => {
           <SocialIcons />
 
           <div className="flex flex-col">
-            <div className="mt-1 flex items-center gap-2 rounded-sm border border-gray-300 bg-white p-2 text-neutral-400">
+            <div className="flex items-center gap-2 p-2 mt-1 bg-white border border-gray-300 rounded-sm text-neutral-400">
               <Mail />
               <Input
-                className="w-full text-black sm:w-300 border-none"
+                className="w-full text-black border-none sm:w-300"
                 type="email"
                 placeholder="Enter your email"
               />
@@ -116,21 +116,21 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col items-center gap-4 bg-neutral-300 p-5 px-9 text-sm md:flex-row md:flex-wrap md:justify-between">
+      <div className="flex flex-col items-center gap-4 p-5 mt-3 text-sm bg-neutral-300 px-9 md:flex-row md:flex-wrap md:justify-between">
         {bottomInfos.slice(0, 1).map(({ icon: Icon, text }) => (
           <div key={text} className="flex items-center gap-1">
-            <Icon className="h-5 w-5 text-root-primary-500" />
+            <Icon className="w-5 h-5 text-root-primary-500" />
             <p>{text}</p>
           </div>
         ))}
 
-        <div className="text-center font-bold">
+        <div className="font-bold text-center">
           "EasySet24: Seamless Journeys, Unrivalled Travel Wisdom!"
         </div>
 
         {bottomInfos.slice(1).map(({ icon: Icon, text }) => (
           <div key={text} className="flex items-center gap-1">
-            <Icon className="h-5 w-5 text-root-primary-500" />
+            <Icon className="w-5 h-5 text-root-primary-500" />
             <p>{text}</p>
           </div>
         ))}

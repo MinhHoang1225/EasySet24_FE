@@ -23,7 +23,6 @@ const buttonVariants = cva(
         'icon-blue-dark-outline': 'border border-blue-500 text-blue-800 bg-white hover:bg-blue-100',
         profile: 'w-full px-4 py-4 text-sm hover:bg-root-primary-500 hover:text-white',
       },
-
       size: {
         default: 'h-9 px-4 py-2',
         sm: 'h-[32px] px-[12px] py-[6px] rounded-[4px] text-sm',
@@ -76,16 +75,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, selected, className }))}
+        className={cn(buttonVariants({ variant, size, selected }), className)}
         ref={ref}
         {...props}
       >
-        <span
-          className={contentClassName}
-        >
-          {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
-          {children && <span className="mx-auto">{children}</span>}
-          {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+        <span className="flex items-center justify-center w-full gap-2">
+          <span className={contentClassName}>
+            {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
+            {children && <span className="mx-auto">{children}</span>}
+            {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+          </span>
         </span>
       </Comp>
     );
@@ -93,4 +92,5 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = 'Button';
+
 export { Button, buttonVariants };
