@@ -53,7 +53,7 @@ export default function LoginForm() {
     if (user.role === UserRole.ADMIN) {
       navigate("/admin/dashboard");
     } else {
-      navigate("/user/home");
+      navigate("/");
     }
   } catch (error: any) {
     
