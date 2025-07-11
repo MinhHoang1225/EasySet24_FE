@@ -99,7 +99,7 @@ export default function RoomDetailPage() {
                 transition={{ type: 'spring', stiffness: 200 }}
               >
                 <img
-                  src={`api/url${src}`}
+                  src={`${API_URL}${src}`}
                   alt={`room-img-${idx}`}
                   className="object-cover w-full h-full rounded-md"
                 />
@@ -145,7 +145,7 @@ export default function RoomDetailPage() {
                 <span className="text-xl font-bold text-root-state-Success_Dark">
                   ${room.price}
                 </span>
-                <span className="ml-1 font-bold">/ night</span> 
+                <span className="ml-1 font-bold">/ night</span>
               </div>
               <Button onClick={handleBooking} className="h-10 mt-2 w-36" type="button">
                 Book Now

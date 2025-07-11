@@ -9,7 +9,7 @@ import { getAccessToken } from '@/lib/auth';
 const Home: React.FC = () => {
   const token = getAccessToken();
   const navigate = useNavigate();
-  const { rooms } = useRooms(1, 12); 
+  const { rooms } = useRooms(1, 12);
 
   const handleCardClick = (roomId: number) => {
     navigate(`/rooms/${roomId}`);
@@ -39,10 +39,11 @@ const Home: React.FC = () => {
     <>
       <img src={Banner} alt="Banner" className="block w-full h-auto" />
       <SearchBar />
-      <section className="max-w-[1440px] 2xl:max-w-[1600px] 2xl:max-w-[1800px] mx-auto px-8 xl:px-28 mb-[50px]">
+      <section className="flex-col items-center mx-10 ">
         <h2 className="mb-2 text-3xl font-bold">Explore Stays In Trending Destinations</h2>
         <p className="mb-8 text-lg font-semibold">Find hot Stays!</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-[2rem]">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-[2rem]">
           {rooms.map((room) => (
             <Card
               key={room.room_id}
