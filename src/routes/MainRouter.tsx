@@ -1,13 +1,14 @@
 import { Routes, Route } from 'react-router-dom';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
-import Regiser from '../pages/Register'
+import Regiser from '../pages/Register';
 import AdminLayout from '../layouts/AdminLayout';
 import UserLayout from '../layouts/UserLayout';
 import Profile from '../pages/user/Profile';
 import NotFound from '../pages/NotFound';
 import Dashboard from '../pages/admin/Dashboard';
 import Rooms from '../pages/admin/Rooms';
+import GuestPage from '@/pages/admin/Guest';
 import App from '../App';
 
 const MainRouter = () => {
@@ -17,6 +18,7 @@ const MainRouter = () => {
         <Route index element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
+        <Route path="guests" element={<GuestPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
@@ -26,9 +28,9 @@ const MainRouter = () => {
       </Route>
 
       <Route path="/" element={<Home />}></Route>
-      
+
       <Route path="login" element={<Login />} />
-      <Route path="register" element={<Regiser/>}/>
+      <Route path="register" element={<Regiser />} />
 
       <Route path="*" element={<NotFound />} />
     </Routes>
