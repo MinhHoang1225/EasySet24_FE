@@ -1,37 +1,59 @@
 import { Routes, Route } from 'react-router-dom';
-import Home from '../pages/Home';
-import Login from '../pages/Login';
-import Regiser from '../pages/Register'
-import AdminLayout from '../layouts/AdminLayout';
-import UserLayout from '../layouts/UserLayout';
-import Profile from '../pages/user/Profile';
-import NotFound from '../pages/NotFound';
-import Dashboard from '../pages/admin/Dashboard';
-import Rooms from '../pages/admin/Rooms';
-import App from '../App';
+import UserLayout from '@/layouts/UserLayout';
+import AdminLayout from '@/layouts/AdminLayout';
+import Home from '@/pages/Home';
+import Login from '@/pages/Login';
+import Register from '@/pages/Register';
+import NotFound from '@/pages/NotFound';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
+import Profile from '@/pages/user/Profile';
+import Dashboard from '@/pages/admin/Dashboard';
+import Rooms from '@/pages/admin/Rooms';
+import ProtectedRoute from './ProtectedRoute';
+import { getAccessToken } from '@/lib/auth';
 
 const MainRouter = () => {
+  const isAuthenticated = !!getAccessToken();
+
   return (
     <Routes>
-      <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<Dashboard />} />
+      {/* Public routes with UserLayout */}
+      <Route element={<UserLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/rooms/:id" element={<RoomDetailPage />} />
+        <Route path="/bookings/:id" element={<BookingCheckout />} />
+      </Route>
+
+      {/* Public routes without UserLayout */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      {/* Protected user routes */}
+      <Route
+        element={
+          <ProtectedRoute isAuthenticated={isAuthenticated}>
+            <UserLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/user/profile" element={<Profile />} />
+      </Route>
+
+      {/* Admin routes */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute isAuthenticated={isAuthenticated}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
-        <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="user" element={<UserLayout />}>
-        <Route path="profile" element={<Profile />} />
-        <Route path="rooms/:id" element={<RoomDetailPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-      <Route path="/bookings" element={<BookingCheckout />} /> 
 
-      <Route path="/" element={<Home />}></Route>
-      <Route path="login" element={<Login />} />
-      <Route path="register" element={<Regiser/>}/>
-
+      {/* Catch-all */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

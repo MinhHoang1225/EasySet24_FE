@@ -1,0 +1,36 @@
+export enum Gender {
+  Male = 'male',
+  Female = 'female',
+  Other = 'other',
+}
+
+export enum UserRole {
+  Admin = 'admin',
+  User = 'user',
+}
+
+export enum RoomStatus {
+  Available = 'available',
+  Booked = 'booked',
+  Occupied = 'occupied',
+  Maintenance = 'maintenance',
+}
+
+export enum BookingStatus {
+  Pending = 'pending',
+  Confirmed = 'confirmed',
+  CheckedOut = 'checked_out',
+  Cancelled = 'cancelled',
+}
+
+export enum PaymentMethod {
+  Card = 'card',
+  Momo = 'momo',
+  Paypal = 'paypal',
+  Cash = 'cash',
+}
+
+export enum PaymentStatus {
+  Success = 'success',
+  Failed = 'failed',
+}
