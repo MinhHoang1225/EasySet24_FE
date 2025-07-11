@@ -21,6 +21,7 @@ const buttonVariants = cva(
           'border border-blue-300 text-blue-900 bg-white hover:bg-blue-100',
         'icon-blue-dark-fill': 'bg-blue-800 text-white hover:bg-blue-700',
         'icon-blue-dark-outline': 'border border-blue-500 text-blue-800 bg-white hover:bg-blue-100',
+        profile: 'w-full px-4 py-4 text-sm hover:bg-root-primary-500 hover:text-white',
       },
       size: {
         default: 'h-9 px-4 py-2',
@@ -67,17 +68,23 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const Comp = asChild ? Slot : 'button';
+    const contentClassName = cn(
+      'flex gap-2 w-full',
+      variant === 'profile' ? 'items-start' : 'items-center'
+    );
 
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, selected, className }))}
+        className={cn(buttonVariants({ variant, size, selected }), className)}
         ref={ref}
         {...props}
       >
-        <span className="flex items-center justify-center gap-2 w-full">
-          {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
-          {children && <span className="mx-auto">{children}</span>}
-          {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+        <span className="flex items-center justify-center w-full gap-2">
+          <span className={contentClassName}>
+            {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
+            {children && <span className="mx-auto">{children}</span>}
+            {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+          </span>
         </span>
       </Comp>
     );
@@ -85,4 +92,5 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = 'Button';
+
 export { Button, buttonVariants };
