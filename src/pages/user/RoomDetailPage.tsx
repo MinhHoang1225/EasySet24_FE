@@ -99,7 +99,7 @@ export default function RoomDetailPage() {
                 transition={{ type: 'spring', stiffness: 200 }}
               >
                 <img
-                  src={`http://localhost:8000${src}`}
+                  src={`${API_URL}${src}`}
                   alt={`room-img-${idx}`}
                   className="object-cover w-full h-full rounded-md"
                 />

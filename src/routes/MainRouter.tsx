@@ -10,6 +10,7 @@ import BookingCheckout from '@/pages/user/BookingCheckout';
 import Profile from '@/pages/user/Profile';
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
+import GuestPage from '@/pages/admin/Guest';
 import ProtectedRoute from './ProtectedRoute';
 import { getAccessToken } from '@/lib/auth';
 
@@ -51,6 +52,7 @@ const MainRouter = () => {
       >
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
+        <Route path="guests" element={<GuestPage />} />
       </Route>
 
       {/* Catch-all */}

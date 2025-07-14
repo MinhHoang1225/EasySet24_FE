@@ -68,7 +68,7 @@ export default function RegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-96">
-        <h1 className="text-3xl font-bold">Register</h1>
+        <h1 className="text-xl font-bold">Register</h1>
 
         {generalError && <p className="text-sm text-red-500">{generalError}</p>}
 
@@ -148,18 +148,18 @@ export default function RegisterForm() {
           )}
         />
 
-        <label className="flex content-center items-center gap-2 text-sm">
-          <Input type="checkbox" className="w-5 h-5 items-center content-center pt-4" />
+        <label className="flex content-center items-center gap-2 text-sm text-gray-500">
+          <Input type="checkbox" className="w-6 h-6 items-center content-center pt-4 border border-grey-300" />
           I agree to all the Terms and Privacy Policies
         </label>
 
         
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Registering..." : "Register"}
+        <Button type="submit" className="w-full rounded text-base" disabled={loading}>
+          {loading ? "Registering..." : "Register Now"}
         </Button>
 
-        <p className="text-center text-sm text-black-500 mt-4 w-400">
+        <p className="text-center text-[10px] text-black-500 mt-4 w-400">
           Already have an account?{" "}
           <a href="/login" className="text-root-primary-500 hover:underline">
             Login!
