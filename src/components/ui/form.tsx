@@ -92,7 +92,7 @@ const FormLabel = React.forwardRef<
     <label
       ref={ref}
       className={cn(
-        "",
+        "text-sm text-black",
         error && "text-red-500",
         className
       )}
