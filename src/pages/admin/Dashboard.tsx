@@ -2,23 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Button } from '../../components/ui/button';
 import { Calendar } from "lucide-react";
+import { DashboardStatus, DashboardDeal } from '@/types/admin';
+import { getDashboardStatus, getDashboardDeals} from '@/services/admin';
+import { OverviewType, OverviewTitle, RoomType } from '@/constants/enums';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 
-const overviewData = [
-  { title: "Today's", label: 'Check-in', value: 23 },
-  { title: "Today's", label: 'Check-out', value: 23 },
-  { title: 'Total', label: 'Available room', value: 23 },
-  { title: 'Total', label: 'Occupied room', value: 23 },
-];
 
-const roomBoxData = [
-  { deals: '2 deal', type: 'VIP', current: 2, total: 30, price: 568 },
-  { deals: '2 deal', type: 'VIP', current: 2, total: 30, price: 568 },
-  { deals: '2 deal', type: 'VIP', current: 2, total: 30, price: 568 },
-  { deals: '2 deal', type: 'VIP', current: 2, total: 30, price: 568 },
-];
 
 const data = [
   { name: 'May', value: 40 },
@@ -33,11 +24,7 @@ const data = [
   { name: 'Feb', value: 30 },
 ];
 
-const roomStatusData = [
-  { label: 'Occupied rooms', value: 104 },
-  { label: 'Available rooms', value: 20 },
-  { label: 'Booked rooms', value: 100 },
-];
+
 
 const Dashboard: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -52,6 +39,53 @@ const Dashboard: React.FC = () => {
 
   const formattedDate = format(currentDate, 'EEEE, MMMM d, yyyy');
 
+  const [status, setStatus] = useState<DashboardStatus | null>(null);
+  const [deals, setDeals] = useState<DashboardDeal[]>([]);
+    useEffect(() => {
+      const fetchStatus = async () => {
+        try {
+          const data = await getDashboardStatus();
+          setStatus(data);
+        } catch (error) {
+          console.error('Error fetching dashboard status:', error);
+        }
+      };
+      fetchStatus();
+    }, []);
+
+    useEffect(() => {
+      const fetchDeals = async () => {
+        try {
+          const data = await getDashboardDeals();
+          setDeals(data);
+        } catch (error) {
+          console.error('Error fetching dashboard deals:', error);
+        }
+      };
+      fetchDeals();
+    }, []);
+  
+
+    const overviewData = status ? [
+      { title: OverviewTitle.TODAY, label: OverviewType.CHECK_IN, value: status.check_in_today ?? 0 },
+      { title: OverviewTitle.TODAY, label: OverviewType.CHECK_OUT, value: status.check_out_today ?? 0 },
+      { title: OverviewTitle.TOTAL, label: OverviewType.AVAILABLE_ROOM, value: status.available_room_count ?? 0 },
+      { title: OverviewTitle.TOTAL, label: OverviewType.OCCUPIED_ROOM, value: status.occupied_room_count ?? 0 },
+    ] : [];
+
+    const roomStatusData = status ?[
+      { label: OverviewType.AVAILABLE_ROOM, value: status.available_room_count ?? 0},
+      { label: OverviewType.OCCUPIED_ROOM, value: status.occupied_room_count ?? 0 },
+      { label: OverviewType.BOOKED_ROOM, value: status.booked_room_count ?? 0 },
+    ] : [];
+
+    const roomBoxData = deals.map((item) => ({
+      deals: `${item.total_deals} deal${item.total_deals > 1 ? 's' : ''}`,
+      type: item.room_type_name as RoomType, 
+      current: Number(item.used_rooms),
+      total: Number(item.total_rooms),
+      price: Number(item.default_price),
+    }));
   return (
     <div>
       <div className="px-6 pb-3 flex items-center justify-between w-full bg-white">
@@ -86,7 +120,7 @@ const Dashboard: React.FC = () => {
           <div className='flex justify-between'>
             {roomBoxData.map((room, index) => (
               <div key={index}>
-                <div className='rounded-lg border p-4 w-[250px]'>
+                <div className='rounded-lg border p-4 w-[320px]'>
                   <div className="text-xs bg-adminLayout-dashboard-300 text-adminLayout-dashboard-200 w-12 text-center rounded">{room.deals}</div>
                   <div className="text-adminLayout-dashboard-600 text-base">{room.type}</div>
                   <div><span className='text-2xl font-semibold'>{room.current}</span>/{room.total}</div>
