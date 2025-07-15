@@ -127,8 +127,8 @@ export default function LoginForm() {
           {loading ? "Logging in..." : "Login"}
         </Button>
 
-        <p className="mt-4 text-sm text-center text-black-500 w-400">
-          Don't have an account?{" "}
+        <p className="mt-4 text-center text-black w-400 text-xs">
+          Don't have an account in EasySet24 yet?{" "}
           <a href="/register" className="text-root-primary-500 hover:underline">
             Register!
           </a>

@@ -159,7 +159,7 @@ export default function RegisterForm() {
           {loading ? "Registering..." : "Register"}
         </Button>
 
-        <p className="text-center text-sm text-black-500 mt-4 w-400">
+        <p className="text-center text-xs text-black mt-4 w-400">
           Already have an account?{" "}
           <a href="/login" className="text-root-primary-500 hover:underline">
             Login!
