@@ -13,17 +13,17 @@ type Guest = {
 };
 
 const statusClasses: Record<string, string> = {
-  Clean: 'bg-blue-50 text-blue-500',
-  Dirty: 'bg-red-50 text-red-400',
-  Inspected: 'bg-green-50 text-green-500',
-  'Pick up': 'bg-yellow-50 text-yellow-500',
+  'Check in': 'bg-[#E8F1FD] text-blue-500',
+  'Check out': 'bg-red-50 text-red-400',
+  'No-show': 'bg-green-50 text-green-500',
+  Cancelled: 'bg-yellow-50 text-yellow-500',
 };
 
 const itemsPerPage = 10;
 
 export default function GuestPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [tab, setTab] = useState<'Check in' | 'Check out'>('Check in');
+  const [tab, setTab] = useState<'Check in' | 'Check out' | ''>('');
   const [guests, setGuests] = useState<Guest[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -36,12 +36,14 @@ export default function GuestPage() {
         const guests: Guest[] = [];
         users.forEach((user: any) => {
           (user.bookings || []).forEach((booking: any) => {
-            guests.push({
-              reservationId: booking.booking_id?.toString() || '',
-              name: user.email,
-              roomNumber: '',
-              totalAmount: booking.total_price,
-              status: booking.status,
+            (booking.booking_details || []).forEach((detail: any) => {
+              guests.push({
+                reservationId: booking.booking_id?.toString() || '',
+                name: user.email,
+                roomNumber: detail.room?.name || '',
+                totalAmount: booking.total_price,
+                status: booking.status,
+              });
             });
           });
         });
@@ -141,10 +143,19 @@ export default function GuestPage() {
         <Button
           variant="outline"
           onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
-          className="text-adminLayout-grey-400 border-adminLayout-grey-200 min-w-[90px]"
+          className="text-adminLayout-grey-400 border-adminLayout-grey-200 min-w-[90px] flex items-center gap-2"
           disabled={currentPage === 1}
         >
-          Previous
+          <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
+            <path
+              d="M10 12L6 8L10 4"
+              stroke="#A0AEC0"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Previous</span>
         </Button>
         <div className="space-x-2">
           {[...Array(totalPages)].map((_, i) => {
@@ -168,10 +179,19 @@ export default function GuestPage() {
         <Button
           variant="outline"
           onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
-          className="text-adminLayout-grey-400 border-adminLayout-grey-200 min-w-[90px]"
+          className="text-adminLayout-grey-400 border-adminLayout-grey-200 min-w-[90px] flex items-center gap-1"
           disabled={currentPage === totalPages}
         >
           Next
+          <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
+            <path
+              d="M6 4L10 8L6 12"
+              stroke="#A0AEC0"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </Button>
       </div>
     </div>
