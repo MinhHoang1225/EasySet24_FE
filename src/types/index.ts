@@ -158,6 +158,6 @@ export interface SearchParams {
   check_out: Date;
   room_type: string;
   rooms: number;
-  people: number;
+  max_people: number;
   deal: string;
 }

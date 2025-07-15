@@ -30,7 +30,7 @@ export default function HotelLandingPage() {
   const navigate = useNavigate();
   const buildQueryParams = (params: SearchParams): string => {
     const query = new URLSearchParams({
-      people: params.people.toString(),
+      max_people: params.max_people.toString(),
       room_type: params.room_type,
       deal: params.deal || '',
       check_in: params.check_in.toISOString(),
@@ -58,7 +58,7 @@ const handleSearch = useCallback(
   return (
     <div className="text-gray-800 font-sans">
       <SearchBar onSearch={handleSearch} />
-      
+
       <section
         className="banner-hotel-search relative h-[400px] md:h-[600px] bg-cover bg-center"
         style={{ backgroundImage: `url(${bannerLandingPage})` }}
