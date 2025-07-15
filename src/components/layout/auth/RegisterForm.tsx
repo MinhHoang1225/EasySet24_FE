@@ -67,12 +67,12 @@ export default function RegisterForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-96">
         <h1 className="text-3xl font-bold">Register</h1>
 
         {generalError && <p className="text-sm text-red-500">{generalError}</p>}
 
-        <div className="flex gap-9 w-400">
+        <div className="flex gap-9 w-full">
           <FormField
             control={form.control}
             name="firstName"
@@ -80,7 +80,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>First Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="First name" {...field} className="w-180"/>
+                  <Input placeholder="First name" {...field}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -93,7 +93,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>Last Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Last name" {...field} className="w-180"/>
+                  <Input placeholder="Last name" {...field}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -108,7 +108,7 @@ export default function RegisterForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="Enter your email" {...field} className="w-400" />
+                <Input type="email" placeholder="Enter your email" {...field} className="w-full" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -122,7 +122,7 @@ export default function RegisterForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Enter password" {...field} className="w-400"/>
+                <Input type="password" placeholder="Enter password" {...field} className="w-full"/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -140,7 +140,7 @@ export default function RegisterForm() {
                   type="password"
                   placeholder="Confirm password"
                   {...field}
-                  className="w-400"
+                  className="w-full"
                 />
               </FormControl>
               <FormMessage />
@@ -149,13 +149,13 @@ export default function RegisterForm() {
         />
 
         <label className="flex content-center items-center gap-2 text-sm">
-          <Input type="checkbox" className="w-16 h-16 items-center content-center pt-4" />
+          <Input type="checkbox" className="w-5 h-5 items-center content-center pt-4" />
           I agree to all the Terms and Privacy Policies
         </label>
 
         
 
-        <Button type="submit" className="w-400" disabled={loading}>
+        <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Registering..." : "Register"}
         </Button>
 

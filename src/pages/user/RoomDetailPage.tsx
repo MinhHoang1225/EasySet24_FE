@@ -87,9 +87,9 @@ export default function RoomDetailPage() {
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   return (
-    <Card className="w-full max-w-6xl mx-auto mt-6 rounded-md shadow-sm border-none overflow-hidden relative">
+    <Card className="relative w-full max-w-6xl mx-auto mt-6 overflow-hidden border-none rounded-md shadow-sm">
       <CardContent className="p-0">
-        <div className='relative'>
+        <div className="relative">
           <section className="relative grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
             {imagesToShow.map((src, idx) => (
               <motion.div
@@ -110,23 +110,23 @@ export default function RoomDetailPage() {
           {room.images.length > 5 && (
             <Button
               onClick={() => setShowAll((prev) => !prev)}
-              className="absolute bottom-2 right-2 z-10 bg-black/60 text-white px-3 py-1 text-sm rounded-md backdrop-blur-sm hover:bg-black/80 transition"
+              className="absolute z-10 px-3 py-1 text-sm text-white transition rounded-md bottom-2 right-2 bg-black/60 backdrop-blur-sm hover:bg-black/80"
               type="button"
             >
               {showAll ? 'Show Less ↑' : 'See More Photos →'}
             </Button>
           )}
         </div>
-        <section className="px-6 grid md:grid-rows-2 gap-6 mt-4">
+        <section className="grid gap-6 px-6 mt-4 md:grid-rows-2">
           <div className="space-y-4 text-sm leading-relaxed">
-            <h3 className="text-base md:text-lg font-semibold text-primary">Room Details</h3>
+            <h3 className="text-base font-semibold md:text-lg text-primary">Room Details</h3>
             <p>{room.description}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3">
             {/* Amenities */}
             <div className="md:col-span-2">
-              <h4 className="text-base md:text-lg font-semibold mb-4 text-primary">Amenities</h4>
+              <h4 className="mb-4 text-base font-semibold md:text-lg text-primary">Amenities</h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
                 {room.amenities.map((a) => {
                   const Icon = iconMap[a.icon] || Home;
@@ -140,14 +140,14 @@ export default function RoomDetailPage() {
               </ul>
             </div>
 
-            <div className="flex flex-col items-end justify-center border-t pt-4 md:border-t-0 pb-3">
+            <div className="flex flex-col items-end justify-center pt-4 pb-3 border-t md:border-t-0">
               <div>
                 <span className="text-xl font-bold text-root-state-Success_Dark">
                   ${room.price}
                 </span>
                 <span className="ml-1 font-bold">/ night</span>
               </div>
-              <Button onClick={handleBooking} className="mt-2 w-36 h-10" type="button">
+              <Button onClick={handleBooking} className="h-10 mt-2 w-36" type="button">
                 Book Now
               </Button>
             </div>

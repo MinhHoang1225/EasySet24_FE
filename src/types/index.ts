@@ -1,43 +1,11 @@
-//ENUMS
-
-export enum Gender {
-  Male = 'male',
-  Female = 'female',
-  Other = 'other',
-}
-
-export enum UserRole {
-  Admin = 'admin',
-  User = 'user',
-}
-
-export enum RoomStatus {
-  Available = 'available',
-  Booked = 'booked',
-  Occupied = 'occupied',
-  Maintenance = 'maintenance',
-}
-
-export enum BookingStatus {
-  Pending = 'pending',
-  Confirmed = 'confirmed',
-  CheckedOut = 'checked_out',
-  Cancelled = 'cancelled',
-}
-
-export enum PaymentMethod {
-  Card = 'card',
-  Momo = 'momo',
-  Paypal = 'paypal',
-  Cash = 'cash',
-}
-
-export enum PaymentStatus {
-  Success = 'success',
-  Failed = 'failed',
-}
-
-//INTERFACES
+import {
+  Gender,
+  UserRole,
+  RoomStatus,
+  BookingStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from '@/constants/enums';
 
 export interface User {
   user_id: number;
@@ -51,6 +19,21 @@ export interface User {
   avatar_url: string;
   role: UserRole;
   is_active: boolean;
+}
+
+export interface RegisterPayload {
+  name: string;
+  date_of_birth: string;
+  gender: Gender;
+  email: string;
+  password: string;
+  phone: string;
+  address: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
 }
 
 export interface AuthState {
@@ -68,6 +51,9 @@ export interface Room {
   status: RoomStatus;
   price: number;
   description: string;
+  image_url?: string;
+  room_type_name?: string;
+  room_level_name?: string;
 }
 
 export interface RoomImage {
@@ -83,6 +69,12 @@ export interface RoomType {
   description: string;
   max_people: number;
   default_price: number;
+}
+
+export interface RoomAmenity {
+  room_amenity_id: number;
+  room_id: number;
+  amenity_id: number;
 }
 
 export interface HotelState {
@@ -110,18 +102,23 @@ export interface BookingDetail {
   check_out_date: string;
 }
 
+export interface BookHotelPayload {
+  room_id: number;
+  check_in_date: string;
+  check_out_date: string;
+  service_name?: string;
+  quantity?: number;
+  price_per_unit?: number;
+  note?: string;
+  total_guests: number;
+}
+
 export interface Amenity {
   amenity_id: number;
   name: string;
   icon: string;
   description: string;
   created_at: string;
-}
-
-export interface RoomAmenity {
-  room_amenity_id: number;
-  room_id: number;
-  amenity_id: number;
 }
 
 export interface Payment {
@@ -140,34 +137,27 @@ export interface FavoriteRoom {
   created_at: string;
 }
 
-export interface RegisterPayload {
-  name: string;
-  date_of_birth: string;
-  gender: Gender;
-  email: string;
-  password: string;
-  phone: string;
-  address: string;
-}
-
-export interface LoginPayload {
-  email: string;
-  password: string;
-}
-
-export interface BookHotelPayload {
-  room_id: number;
-  check_in_date: string;
-  check_out_date: string;
-  service_name?: string;
-  quantity?: number;
-  price_per_unit?: number;
-  note?: string;
-}
-
 type CalendarProps = {
   startDate: Date | null;
   endDate: Date | null;
   onChange: (dateRange: [Date | null, Date | null]) => void;
   minDate?: Date;
 };
+
+type FilterForm = {
+  check_in: string;
+  check_out: string;
+  room_type: string;
+  rooms: number;
+  people: number;
+  deal: string;
+};
+
+export interface SearchParams {
+  check_in: Date;
+  check_out: Date;
+  room_type: string;
+  rooms: number;
+  people: number;
+  deal: string;
+}
