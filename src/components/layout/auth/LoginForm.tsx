@@ -69,8 +69,8 @@ export default function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="pt-16 space-y-6 w-96">
-        <h1 className="text-3xl font-bold">Login</h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="text-xl font-bold">Login</h1>
+        <p className="text-xs text-black">
           Login to access your EasySet24 account
         </p>
 
@@ -115,7 +115,7 @@ export default function LoginForm() {
 
         <div className="flex items-center justify-between text-sm text-gray-500 w-400">
           <label className="flex items-center gap-2">
-            <Input type="checkbox" className="w-5 h-5" />
+            <Input type="checkbox" className="w-6 h-6 border border-grey-300" />
             Remember me
           </label>
           <a href="#" className="text-root-primary-500 hover:underline">
@@ -123,11 +123,11 @@ export default function LoginForm() {
           </a>
         </div>
 
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="w-full rounded text-base" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </Button>
 
-        <p className="mt-4 text-sm text-center text-black-500 w-400">
+        <p className="mt-4 text-[10px] text-center text-black-500 w-400">
           Don't have an account?{" "}
           <a href="/register" className="text-root-primary-500 hover:underline">
             Register!
