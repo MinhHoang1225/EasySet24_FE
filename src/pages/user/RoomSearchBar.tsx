@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SearchBar, { RoomSearchFormValues } from '@/components/common/SearchBar';
+import RoomCard from '@/components/common/RoomCard';
 import axios from 'axios';
 
 export default function LandingPage() {
@@ -13,7 +14,7 @@ export default function LandingPage() {
         max_people: formData.max_people.toString(),
         room_type: formData.room_type,
       });
-
+      console.log('Query Params:', params.toString());
       const res = await axios.get(`/api/rooms/filter?${params.toString()}`);
       setAvailableRooms(res.data.rooms || []);
     } catch (error) {
@@ -27,7 +28,8 @@ export default function LandingPage() {
       <SearchBar onSearch={handleSearch} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {availableRooms.map((room) => ( 
+        {availableRooms.map((room) => (
+          <RoomCard key={room.id} room={room} />
         ))}
       </div>
     </div>
