@@ -14,9 +14,9 @@ type Guest = {
 
 const statusClasses: Record<string, string> = {
   'Check in': 'bg-[#E8F1FD] text-blue-500',
-  'Check out': 'bg-red-50 text-red-400',
-  'No-show': 'bg-green-50 text-green-500',
-  Cancelled: 'bg-yellow-50 text-yellow-500',
+  'Check out': 'bg-[#FEECEB] text-red-400',
+  'No-show': 'bg-[#E7F8F0] text-green-500',
+  Cancelled: 'bg-[#FEF4E6] text-yellow-500',
 };
 
 const itemsPerPage = 10;
@@ -146,16 +146,7 @@ export default function GuestPage() {
           className="text-adminLayout-grey-400 border-adminLayout-grey-200 min-w-[90px] flex items-center gap-2"
           disabled={currentPage === 1}
         >
-          <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
-            <path
-              d="M10 12L6 8L10 4"
-              stroke="#A0AEC0"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>Previous</span>
+          Previous
         </Button>
         <div className="space-x-2">
           {[...Array(totalPages)].map((_, i) => {
@@ -183,15 +174,6 @@ export default function GuestPage() {
           disabled={currentPage === totalPages}
         >
           Next
-          <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
-            <path
-              d="M6 4L10 8L6 12"
-              stroke="#A0AEC0"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
         </Button>
       </div>
     </div>
