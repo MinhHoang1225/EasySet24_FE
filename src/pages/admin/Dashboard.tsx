@@ -1,28 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import { format } from 'date-fns';
 import { Button } from '../../components/ui/button';
 import { Calendar } from "lucide-react";
-import { DashboardStatus, DashboardDeal } from '@/types/admin';
-import { getDashboardStatus, getDashboardDeals} from '@/services/admin';
-import { OverviewType, OverviewTitle, RoomType } from '@/constants/enums';
+import { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChartOccupancy} from '@/types/admin';
+import { getDashboardStatus, getDashboardDeals, getDashboardFeedback, getDashboardChartOccupancy} from '@/services/admin';
+import { OverviewType, OverviewTitle, RoomType, Month} from '@/constants/enums';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 
 
 
-const data = [
-  { name: 'May', value: 40 },
-  { name: 'Jun', value: 60 },
-  { name: 'Jul', value: 80 },
-  { name: 'Aug', value: 50 },
-  { name: 'Sep', value: 100 },
-  { name: 'Oct', value: 85 },
-  { name: 'Nov', value: 90 },
-  { name: 'Dec', value: 80 },
-  { name: 'Jan', value: 90 },
-  { name: 'Feb', value: 30 },
-];
+
 
 
 
@@ -41,6 +30,9 @@ const Dashboard: React.FC = () => {
 
   const [status, setStatus] = useState<DashboardStatus | null>(null);
   const [deals, setDeals] = useState<DashboardDeal[]>([]);
+  const [feedback, setFeedback] = useState<DashboardFeedback[]>([]);
+  const [chartOccupancy, setChartOccupancy] = useState<DashboardChartOccupancy[]>([]);
+
     useEffect(() => {
       const fetchStatus = async () => {
         try {
@@ -64,7 +56,30 @@ const Dashboard: React.FC = () => {
       };
       fetchDeals();
     }, []);
+
+    useEffect(() => {
+      const fetchFeedback = async () => {
+        try {
+          const data = await getDashboardFeedback();
+          setFeedback(data);
+        } catch (error) {
+          console.error('Error fetching dashboard feedback:', error);
+        }
+      };
+      fetchFeedback();
+    }, []);
   
+    useEffect(() => {
+  const fetchChartOccupancy = async () => {
+    try {
+      const data = await getDashboardChartOccupancy(2025);
+      setChartOccupancy(data);
+    } catch (error) {
+      console.error('Error fetching dashboard chart occupancy:', error);
+    }
+  };
+  fetchChartOccupancy();
+}, []);
 
     const overviewData = status ? [
       { title: OverviewTitle.TODAY, label: OverviewType.CHECK_IN, value: status.check_in_today ?? 0 },
@@ -85,6 +100,11 @@ const Dashboard: React.FC = () => {
       current: Number(item.used_rooms),
       total: Number(item.total_rooms),
       price: Number(item.default_price),
+    }));
+
+    const data = chartOccupancy.map(item => ({
+      name: item.month,
+      value: item.value,
     }));
   return (
     <div>
@@ -148,38 +168,33 @@ const Dashboard: React.FC = () => {
             <div className="bg-white p-6 rounded-lg h-[300px] mt-4">
               <div className="flex justify-between">
                 <h2 className="text-adminLayout-dashboard-100 text-xl mb-4">Occupancy Statistics</h2>
-                <Button className='bg-white rounded-lg border border-adminLayout-dashboard-400 text-adminLayout-dashboard-500'>
-                  <div className='flex gap-2 items-center'>
-                    <Calendar />
-                    <span>Monthly</span>
-                  </div>
-                </Button>
               </div>
-
               <ResponsiveContainer width="100%" height="85%">
                 <BarChart data={data}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
+                  <YAxis unit="%" />
+                  <Tooltip formatter={(value: number) => `${value}%`} />
                   <Bar dataKey="value" fill="#3B82F6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
+              
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg col-span-1 h-[325px] space-y-2">
-            <div className="text-adminLayout-dashboard-100 text-xl pb-3">Customers feedback</div>
-            {[1, 2, 3].map((_, index) => (
+          <div className="bg-white p-6 rounded-lg col-span-1 h-[325px] space-y-2 overflow-y-auto scrollbar-thin">
+            <div className="text-adminLayout-dashboard-100 text-xl pb-4">Customers feedback</div>
+            {feedback.map((item, index) => (
               <div key={index} className={`border-b ${index > 0 ? 'py-5' : ''}`}>
                 <div className="flex justify-between text-sm font-medium text-gray-800">
-                  <span>Mark</span>
-                  <span className="text-gray-500">A201</span>
+                  <span>{item.customer_name}</span>
+                  <span className="text-gray-500">{item.room_name}</span>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">Food could be better.</p>
+                <p className="text-sm text-gray-500 mt-1">{item.comment}</p>
               </div>
             ))}
           </div>
+
         </div>
       </div>
     </div>

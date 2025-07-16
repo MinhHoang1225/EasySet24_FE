@@ -18,8 +18,8 @@ import { useState } from "react";
 
 const registerSchema = z
   .object({
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
+    firstName: z.string().min(1, "First name is required").max(50, "First name must be less than 50 characters").regex(/^[a-zA-Z]+$/, "First name must contain only letters"),
+    lastName: z.string().min(1, "Last name is required").max(50, "Last name must be less than 50 characters").regex(/^[a-zA-Z]+$/, "Last name must contain only letters"),
     email: z.string().email("Invalid email"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string().min(6, "Confirm password is required"),
@@ -68,7 +68,7 @@ export default function RegisterForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 w-96">
-        <h1 className="text-xl font-bold">Register</h1>
+        <h1 className="text-xl font-bold text-black">Register</h1>
 
         {generalError && <p className="text-sm text-red-500">{generalError}</p>}
 
@@ -80,7 +80,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>First Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="First name" {...field}/>
+                  <Input placeholder="First name" {...field} className="border-root-gray-400"/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -93,7 +93,7 @@ export default function RegisterForm() {
               <FormItem className="w-1/2">
                 <FormLabel>Last Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Last name" {...field}/>
+                  <Input placeholder="Last name" {...field} className="border-root-gray-400"/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -108,7 +108,7 @@ export default function RegisterForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="Enter your email" {...field} className="w-full" />
+                <Input type="email" placeholder="Enter your email" {...field} className="w-full border-root-gray-400" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -122,7 +122,7 @@ export default function RegisterForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Enter password" {...field} className="w-full"/>
+                <Input type="password" placeholder="Enter password" {...field} className="w-full border-root-gray-400"/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -140,7 +140,7 @@ export default function RegisterForm() {
                   type="password"
                   placeholder="Confirm password"
                   {...field}
-                  className="w-full"
+                  className="w-full border-root-gray-400"
                 />
               </FormControl>
               <FormMessage />
@@ -150,7 +150,7 @@ export default function RegisterForm() {
 
         <label className="flex content-center items-center gap-2 text-sm text-gray-500">
           <Input type="checkbox" className="w-6 h-6 items-center content-center pt-4 border border-grey-300" />
-          I agree to all the Terms and Privacy Policies
+          <div className="text-black">I agree to all the Terms and Privacy Policies</div>
         </label>
 
         
@@ -162,7 +162,7 @@ export default function RegisterForm() {
         <p className="text-center text-xs text-black mt-4 w-400">
           Already have an account?{" "}
           <a href="/login" className="text-root-primary-500 hover:underline">
-            Login!
+            Login
           </a>
         </p>
       </form>
