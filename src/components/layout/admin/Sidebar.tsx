@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import logo from '../../../assets/images/logo.png';
 import { House, Copy, NotebookPen, Bookmark, Tag, CircleDollarSign } from 'lucide-react';
 
 export default function Sidebar() {
@@ -15,7 +14,7 @@ export default function Sidebar() {
   return (
     <aside className="bg-white h-full p-6 font-medium">
       <div className="mb-6">
-        <img src={logo} alt="Logo" className="h-10" />
+        <img src='./public/assets/images/logo.png' alt="Logo" className="h-10" />
       </div>
       <nav className="space-y-3">
         {navItems.map(({ to, label, icon: Icon }) => (
