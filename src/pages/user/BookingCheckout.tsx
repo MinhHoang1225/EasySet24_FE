@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
 import { getUserBookings, getRoomById } from '@/services/bookingService';
 import { BookingDetail } from '@/types/booking';
 import { RoomData } from '@/types/room';
@@ -11,6 +10,20 @@ import BankCard from '@/components/bookingCheckout/BankCard';
 import GuestInfoCard from '@/components/bookingCheckout/GuestInforCard';
 import { Button } from '@/components/ui/button';
 import { handlePayment } from '@/services/payment';
+import { useForm, Controller } from 'react-hook-form';
+import { PaymentMethod } from '@/constants/enums';
+
+type FormValues = {
+  paymentMethod: PaymentMethod;
+  name: string;
+  middleName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  mainGuest: string;
+  assistance: string;
+  region: string;
+};
 
 const BookingCheckoutPage = () => {
   const { id } = useParams();
@@ -19,14 +32,16 @@ const BookingCheckoutPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const navigate = useNavigate();
 
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<FormValues>({
     defaultValues: {
+      paymentMethod: PaymentMethod.Card,
       name: '',
       middleName: '',
       lastName: '',
@@ -67,39 +82,39 @@ const BookingCheckoutPage = () => {
     fetchBookingAndRoom();
   }, [id]);
 
-const navigate = useNavigate();
-
-const onSubmit = async (data: any) => {
-  try {
-    const result = await handlePayment({
-      booking_id: booking?.booking_id!,
-      amount: booking?.total_price || 0,
-      method: data.paymentMethod,
-    });
-
-    console.log('✅ Payment success:', result);
-    navigate('/payment-confirmed');
-  } catch (err: any) {
-    console.error('❌ Payment failed:', err);
-    alert('Payment failed!');
-  }
-};
-
-
+  const onSubmit = async (data: FormValues) => {
+    try {
+      const result = await handlePayment({
+        booking_id: booking?.booking_id!,
+        amount: booking?.total_price || 0,
+        method: data.paymentMethod,
+      });
+      console.log('Payment success:', result);
+      alert('Payment successful!');
+      navigate('/payment-confirmed');
+    } catch (err: any) {
+      console.error('Payment failed:', err);
+      if (err.response) {
+        console.log('Server response:', err.response.data);
+      }
+      alert('Payment failed!');
+    }
+  };
 
   if (loading) return <div className="p-4">Loading...</div>;
   if (error) return <div className="p-4 text-red-500">{error}</div>;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 px-6 py-10 max-w-[1440px] mx-auto">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col lg:flex-row gap-6 px-6 py-10 max-w-[1440px] mx-auto"
+    >
       <div className="w-full lg:basis-[519px]">
         <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
-        <BookingDetailsCard booking={booking} />
+        <BookingDetailsCard booking={booking} control={control} />
       </div>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="w-full lg:basis-[642px] flex-1 space-y-6"
-      >
+
+      <div className="w-full lg:basis-[642px] flex-1 space-y-6">
         <GuestInfoCard register={register} control={control} errors={errors} />
         <AddtoStayCard />
         <BankCard register={register} errors={errors} />
@@ -110,8 +125,8 @@ const onSubmit = async (data: any) => {
         >
           Pay Now
         </Button>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 };
 

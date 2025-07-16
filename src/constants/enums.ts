@@ -34,3 +34,26 @@ export enum PaymentStatus {
   Success = 'success',
   Failed = 'failed',
 }
+
+export enum OverviewType {
+  CHECK_IN = "Check-in",
+  CHECK_OUT = "Check-out",
+  AVAILABLE_ROOM = "Available room",
+  OCCUPIED_ROOM = "Occupied room",
+  BOOKED_ROOM = "Booked room",
+}
+
+export enum OverviewTitle {
+  TODAY = "Today's",
+  TOTAL = "Total",
+}
+
+export enum RoomType {
+  SINGLE = 'Single',
+  DOUBLE = 'Double',
+  TRIPLE = 'Triple'
+}
+
+
+
+

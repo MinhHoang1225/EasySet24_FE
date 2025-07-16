@@ -7,12 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { PaymentMethod } from '@/constants/enums';
 import { Label } from '../ui/label';
 import { customRadioClass, RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Controller } from 'react-hook-form';
 
 interface BookingDetailsCardProps {
   booking: BookingDetail | null;
+  control: any; // Adjust type as needed for your form control
 }
-const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking }) => {
-  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>(PaymentMethod.Card);
+const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking, control }) => {
   return (
     <div>
       <Card className="mt-4">
@@ -82,17 +83,23 @@ const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking }) => {
         <CardHeader className="text-base font-semibold">Payment Method</CardHeader>
         <CardContent className="flex justify-between items-center">
           <p>Payment Methods</p>
-          <Select onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select payment method" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={PaymentMethod.Card}>Card</SelectItem>
-              <SelectItem value={PaymentMethod.Momo}>MoMo</SelectItem>
-              <SelectItem value={PaymentMethod.Paypal}>PayPal</SelectItem>
-              <SelectItem value={PaymentMethod.Cash}>Cash</SelectItem>
-            </SelectContent>
-          </Select>
+          <Controller
+            name="paymentMethod"
+            control={control}
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select payment method" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={PaymentMethod.Card}>Card</SelectItem>
+                  <SelectItem value={PaymentMethod.Momo}>MoMo</SelectItem>
+                  <SelectItem value={PaymentMethod.Paypal}>PayPal</SelectItem>
+                  <SelectItem value={PaymentMethod.Cash}>Cash</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
           <RadioGroup defaultValue="work" name="purpose" className="space-y-2">
             <div className="flex items-center gap-2">
               <RadioGroupItem value="work" id="work" className={customRadioClass} />
