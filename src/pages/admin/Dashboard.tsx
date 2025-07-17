@@ -34,52 +34,32 @@ const Dashboard: React.FC = () => {
   const [chartOccupancy, setChartOccupancy] = useState<DashboardChartOccupancy[]>([]);
 
     useEffect(() => {
-      const fetchStatus = async () => {
-        try {
-          const data = await getDashboardStatus();
-          setStatus(data);
-        } catch (error) {
-          console.error('Error fetching dashboard status:', error);
-        }
-      };
-      fetchStatus();
+    const fetchDashboardData = async () => {
+      try {
+        const [
+          statusData,
+          dealsData,
+          feedbackData,
+          chartOccupancyData,
+        ] = await Promise.all([
+          getDashboardStatus(),
+          getDashboardDeals(),
+          getDashboardFeedback(),
+          getDashboardChartOccupancy(2025),
+        ]);
+
+        setStatus(statusData);
+        setDeals(dealsData);
+        setFeedback(feedbackData);
+        setChartOccupancy(chartOccupancyData);
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+      }
+    };
+
+      fetchDashboardData();
     }, []);
 
-    useEffect(() => {
-      const fetchDeals = async () => {
-        try {
-          const data = await getDashboardDeals();
-          setDeals(data);
-        } catch (error) {
-          console.error('Error fetching dashboard deals:', error);
-        }
-      };
-      fetchDeals();
-    }, []);
-
-    useEffect(() => {
-      const fetchFeedback = async () => {
-        try {
-          const data = await getDashboardFeedback();
-          setFeedback(data);
-        } catch (error) {
-          console.error('Error fetching dashboard feedback:', error);
-        }
-      };
-      fetchFeedback();
-    }, []);
-  
-    useEffect(() => {
-  const fetchChartOccupancy = async () => {
-    try {
-      const data = await getDashboardChartOccupancy(2025);
-      setChartOccupancy(data);
-    } catch (error) {
-      console.error('Error fetching dashboard chart occupancy:', error);
-    }
-  };
-  fetchChartOccupancy();
-}, []);
 
     const overviewData = status ? [
       { title: OverviewTitle.TODAY, label: OverviewType.CHECK_IN, value: status.check_in_today ?? 0 },
