@@ -2,7 +2,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Heart, Users, Wifi, Car, BedDouble, AirVent, Utensils, Coffee, Dumbbell, Bath, Home } from "lucide-react";
-import offerTag from "@/assets/images/offer-tag.png";
 
 const iconMap: Record<string, React.ElementType> = {
   wifi: Wifi,
@@ -75,7 +74,7 @@ const Card = React.forwardRef<
         >
           {typeof discountRate === "number" && (
             <img
-              src={offerTag}
+              src='./images/offer-tag.png'
               alt="Offer Tag"
               className="absolute -top-2.5 -right-6 w-[147.32px] h-[150px] z-30"
             />

@@ -11,7 +11,7 @@ export interface Room {
 
 export interface Amenity {
   name: string;
-  icon: string; // tên của icon component từ lucide-react
+  icon: string; 
 }
 
 export interface RoomData {
@@ -21,4 +21,13 @@ export interface RoomData {
   price: string;
   images: string[];
   amenities: Amenity[];
+}
+
+export interface RoomForm {
+  number: string;
+  bed: string;
+  floor: string;
+  facilities?: string;
+  description?: string;
+  status: RoomStatus;
 }

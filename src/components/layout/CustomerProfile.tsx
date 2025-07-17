@@ -1,5 +1,5 @@
-import { Card } from '@/components/ui/card';
-import avatar from '@/assets/images/avatar.png';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import {
   User,
   CreditCard,
@@ -44,7 +44,11 @@ export default function CustomerProfile() {
     <Card className="w-full max-w-xs sm:max-w-sm md:w-[250px] rounded-none overflow-visible mx-auto">
       {/* Avatar + Email */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-        <img src={avatar} alt="avatar" className="object-cover w-12 h-12 rounded-full" />
+        <img
+          src="./public/assets/images/avatar.png"
+          alt="avatar"
+          className="object-cover w-12 h-12 rounded-full"
+        />
         <p className="text-sm font-medium text-gray-700 break-all">
           {user?.email || 'Anna carina@gmail.com'}
         </p>

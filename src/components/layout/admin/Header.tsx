@@ -1,5 +1,4 @@
 import { Search } from 'lucide-react';
-import avatarAdmin from '../../../assets/images/avatar-admin.png';
 import { Input } from '@/components/ui/input';
 
 export default function Header() {
@@ -14,7 +13,7 @@ export default function Header() {
       </div>
 
       <div className="w-9 h-9 bg-adminLayout-grey-300 rounded-full overflow-hidden">
-        <img src={avatarAdmin} alt="avatar" />
+        <img src='./public/assets/images/avatar-admin.png' alt="avatar" />
       </div>
     </header>
   );
