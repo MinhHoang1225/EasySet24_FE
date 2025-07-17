@@ -20,7 +20,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={id}
           ref={ref}
           className={cn(
-          "w-full ", 
+          "w-full", 
           "rounded-[4px] border-[0.5px] border-gray-400 bg-white px-3 py-2",
           "text-sm sm:text-base",
           "transition-colors placeholder:text-muted-foreground",

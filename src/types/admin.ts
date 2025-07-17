@@ -13,3 +13,15 @@ export interface DashboardDeal {
   total_rooms: string;
   used_rooms: string;
 }
+
+export interface DashboardFeedback {
+  customer_name: string;
+  room_name: string;
+  comment: string;
+}
+
+export interface DashboardChartOccupancy {
+  month: string;
+  value: string; // Percentage as a string, e.g., "0%"
+}
+
