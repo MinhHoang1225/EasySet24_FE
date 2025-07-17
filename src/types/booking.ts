@@ -7,6 +7,7 @@ export interface CreateBookingPayload {
 
 export interface BookingData {
   booking_id: number;
+  user_id: number;
 }
 
 export interface BookingResponse {
@@ -15,22 +16,25 @@ export interface BookingResponse {
   data: BookingData;
 }
 export interface ApiResponse<T> {
-  status: string;      
-  message: string;     
-  data: T;            
+  status: string;
+  message: string;
+  data: T;
 }
 export interface BookingDetail {
   booking_id: number;
   user_id: number | null;
-  total_price: string;
-  status: string;
-  payment_status: string;
-  details: {
+  total_price: number;
+  check_in_date: string;
+  check_out_date: string;
+  nights: number;
+  room_quantity: number;
+  booking_details: {
     room_id: number;
-    room_type_id: number;
+    service_name: string | null;
+    quantity: number;
     price_per_unit: string;
-    status: string;
-    check_in_date: string;
-    check_out_date: string;
+    note: string | null;
+    room_type: string;
   }[];
 }
+

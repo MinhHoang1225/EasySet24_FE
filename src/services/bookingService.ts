@@ -9,22 +9,27 @@ import {
 import { RoomData } from '@/types/room';
 
 export const getRoomById = async (id: string): Promise<RoomData> => {
-  const res = await api.get<ApiResponse<RoomData>, ApiResponse<RoomData>>(`/api/rooms/${id}`);
-  console.log('res.data =', res.data);
-  return res.data;
-};
-
-export const createBooking = async (payload: CreateBookingPayload): Promise<number> => {
-  const res = await api.post<ApiResponse<BookingData>, ApiResponse<BookingData>>(
-    '/api/bookings',
-    payload
+  const res = await api.get<ApiResponse<RoomData>, ApiResponse<RoomData>>(
+    `/api/rooms/${id}/details`,
   );
-
-  return res.data.booking_id;
-};
-
-export const getBookingDetail = async (bookingId: number): Promise<BookingDetail> => {
-  const res = await api.get(`/api/booking/${bookingId}/details`);
-  console.log('res.data =', res.data);
+  console.log('Room =', res.data);
   return res.data;
 };
+
+export const createBooking = async (
+  payload: CreateBookingPayload
+): Promise<BookingData> => {
+  const res = await api.post<BookingData>('/api/bookings', payload);
+  console.log('createBooking =', res.data);
+  return res.data;
+};
+
+
+export const getUserBookings = async (user_id: number): Promise<BookingDetail[]> => {
+  const res = await api.get(`/api/bookings/user/${user_id}`);
+  console.log('api',res.data)
+  return res.data;
+};
+
+
+
