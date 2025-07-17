@@ -16,9 +16,9 @@ export interface BookingResponse {
   data: BookingData;
 }
 export interface ApiResponse<T> {
-  status: string;      
-  message: string;     
-  data: T;            
+  status: string;
+  message: string;
+  data: T;
 }
 export interface BookingDetail {
   booking_id: number;

@@ -94,7 +94,7 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
           </CardHeader>
 
           <CardContent className="space-y-1 text-sm text-root-gray-500">
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+            <ul className="flex flex-col gap-x-4 gap-y-2">
               {room?.amenities?.length ? (
                 [...new Map(room.amenities.map((a) => [a.name, a])).values()].map((a) => {
                   const Icon = iconMap[a.icon.toLowerCase()] || Home;

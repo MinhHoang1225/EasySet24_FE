@@ -8,11 +8,14 @@ import { PaymentMethod } from '@/constants/enums';
 import { Label } from '../ui/label';
 import { customRadioClass, RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Controller } from 'react-hook-form';
+import { Check } from 'lucide-react';
 
 interface BookingDetailsCardProps {
   booking: BookingDetail | null;
   control: any; // Adjust type as needed for your form control
 }
+const paymentOptions = Object.entries(PaymentMethod);
+
 const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking, control }) => {
   return (
     <div>
@@ -72,7 +75,10 @@ const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking, contro
 
           <div className="pt-3">
             <h3 className="text-lg font-semibold">Cancellation Policy</h3>
-            <p className="text-md font-bold">Free Cancellation</p>
+            <p className="text-md font-bold flex">
+              <Check className="mr-1 text-sm" />
+              Free Cancellation
+            </p>
             <p className="text-sm">
               Cancel or rebook at least 24 hours before check-in. Otherwise, 80% fee applies.
             </p>
@@ -81,7 +87,7 @@ const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking, contro
       </Card>
       <Card className="mt-6">
         <CardHeader className="text-base font-semibold">Payment Method</CardHeader>
-        <CardContent className="flex justify-between items-center">
+        <CardContent className="grid grid-cols-3 items-center gap-4">
           <p>Payment Methods</p>
           <Controller
             name="paymentMethod"
@@ -92,10 +98,11 @@ const BookingDetailsCard: React.FC<BookingDetailsCardProps> = ({ booking, contro
                   <SelectValue placeholder="Select payment method" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={PaymentMethod.Card}>Card</SelectItem>
-                  <SelectItem value={PaymentMethod.Momo}>MoMo</SelectItem>
-                  <SelectItem value={PaymentMethod.Paypal}>PayPal</SelectItem>
-                  <SelectItem value={PaymentMethod.Cash}>Cash</SelectItem>
+                  {paymentOptions.map(([label, value]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             )}

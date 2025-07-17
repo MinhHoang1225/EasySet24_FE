@@ -14,6 +14,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['c119d3bc0c15.ngrok-free.app'],
+    allowedHosts: ['c3218a2389c9.ngrok-free.app'],
   },
 });

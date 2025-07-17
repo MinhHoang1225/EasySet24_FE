@@ -1,205 +1,214 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import { Card, CardContent, CardHeader } from "../ui/card";
-import { Button } from "../ui/button";
-import { ChevronRight } from "lucide-react";
-import { Label } from "../ui/label";
-import { Input } from "../ui/input";
-import { getCurrentUser } from "@/lib/auth";
+import React from 'react';
+import { UseFormReturn } from 'react-hook-form';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import {
-  RadioGroup,
-  RadioGroupItem,
-  customRadioClass,
-} from "../ui/radio-group";
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '../ui/input';
+import { Card, CardContent } from '../ui/card';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { RadioGroup, RadioGroupItem, customRadioClass } from '../ui/radio-group';
+import { getCurrentUser } from '@/lib/auth';
+import { BookingFormValues } from '@/pages/user/BookingCheckout';
+import { Button } from '../ui/button';
+import { ChevronRight } from 'lucide-react';
 
 interface GuestInfoCardProps {
-  register: any;
-  control: any;
-  errors: any;
+  form: UseFormReturn<BookingFormValues>;
 }
 
-const GuestInfoCard: React.FC<GuestInfoCardProps> = ({
-  register,
-  control,
-  errors,
-}) => {
+export default function GuestInfoCard({ form }: GuestInfoCardProps) {
   const user = getCurrentUser();
 
+  const mainGuestOptions = [
+    {
+      value: 'self',
+      id: 'mainGuestSelf',
+      label: 'I am the main guest',
+    },
+    {
+      value: 'someoneElse',
+      id: 'mainGuestOther',
+      label: 'Booking is for someone else',
+    },
+  ];
+
   return (
-    <div className="space-y-6">
+    <Form {...form}>
       <Card className="p-4 flex flex-col gap-4 relative">
-        <div className="flex justify-between">
+        <div className="flex justify-between items-start">
           <div className="flex gap-2 items-center">
-            <img
-              src={user?.avatar}
-              alt="avatar"
-              className="h-10 w-10 rounded-full object-cover"
-            />
+            <img src={user?.avatar} alt="avatar" className="h-10 w-10 rounded-full object-cover" />
             <div>
               <p className="text-sm font-medium">{user?.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {user?.email.length > 15
-                  ? user.email.slice(0, 15) + "..."
-                  : user.email}
-              </p>
+              <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
             </div>
           </div>
-          <Button variant="outline" type="button" className="w-48 justify-between">
+          <Button variant="outline" type="button" className="justify-between">
             <span className="flex items-center gap-1">
               Booking history <ChevronRight className="h-4 w-4" />
             </span>
           </Button>
         </div>
-        <div className="mt-4 flex gap-2">
-          <p className="font-semibold text-md mb-2">Who are you booking for?</p>
-          <Controller
-            control={control}
-            name="mainGuest"
-            defaultValue="self"
-            render={({ field }) => (
-              <RadioGroup
-                value={field.value}
-                onValueChange={field.onChange}
-                className="flex flex-row items-center gap-4"
-              >
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem
-                    value="self"
-                    id="mainGuest"
-                    className={customRadioClass}
-                  />
-                  <Label htmlFor="mainGuest" className="text-xs">
-                    I am the main guest
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem
-                    value="someoneElse"
-                    id="someoneElse"
-                    className={customRadioClass}
-                  />
-                  <Label htmlFor="someoneElse" className="text-xs">
-                    Booking is for someone else
-                  </Label>
-                </div>
-              </RadioGroup>
-            )}
-          />
-        </div>
-
-        <div className="mt-6 relative">
-          <h2 className="text-lg font-medium">Enter your Information</h2>
-          <p className="text-md text-muted-foreground">
-            Make sure the information in your profile is correct.
-          </p>
-          <Button variant="outline" type="button" className="absolute right-0 top-0">
+        <FormField
+          control={form.control}
+          name="mainGuest"
+          render={({ field }) => (
+            <FormItem className="flex gap-2 items-center">
+              <FormLabel className="font-semibold text-md">Who are you booking for?</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className="flex gap-4"
+                >
+                  {mainGuestOptions.map((option) => (
+                    <div key={option.value} className="flex items-center gap-2">
+                      <RadioGroupItem
+                        value={option.value}
+                        id={option.id}
+                        className={customRadioClass}
+                      />
+                      <Label htmlFor={option.id} className="text-sm">
+                        {option.label}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="mt-4 relative">
+          <h2 className="text-lg font-bold">Enter your Information</h2>
+          <p className="text-md">Make sure the information in your profile is correct.</p>
+          <Button variant="outline" type="button" className=" border-none absolute right-4 top-8">
             Edit profile
           </Button>
         </div>
       </Card>
 
-      <Card className="mt-4">
-        <CardHeader className="p-2 text-lg font-semibold">Guest Information</CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {/* Full Name */}
+      <Card>
+        <CardContent className="space-y-4 pt-4">
           <div>
-            <Label>Full Name</Label>
-            <div className="flex gap-4">
-              <div className="flex flex-col">
-                <Input
-                  {...register("name")}
-                  placeholder="First name" value={user?.name || ""}
-                />
-                <p className="text-sm text-red-500">{errors.name?.message}</p>
-              </div>
-              <Input {...register("middleName")} placeholder="Middle name" />
-              <div className="flex flex-col">
-                <Input
-                  {...register("lastName")}
-                  placeholder="Last name"
-                />
-                <p className="text-sm text-red-500">{errors.lastName?.message}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex gap-4">
-            <div className="flex flex-col">
-              <Label>Email</Label>
-              <Input
-                {...register("email", {
-                  pattern: {
-                    value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/,
-                    message: "Invalid email format",
-                  },
-                })}
-                placeholder="Email" value={user?.email || ""}
-              />
-              <p className="text-sm text-red-500">{errors.email?.message}</p>
-            </div>
-
-            <div className="flex flex-col">
-              <Label>Phone</Label>
-              <Input
-                {...register("phone", {
-                  required: "Phone is required",
-                  pattern: {
-                    value: /^[0-9]{9,12}$/,
-                    message: "Phone must be 9-12 digits",
-                  },
-                })}
-                placeholder="Phone"
-              />
-              <p className="text-sm text-red-500">{errors.phone?.message}</p>
-            </div>
-          </div>
-
-          <div className="text-sm">
-            <p className="font-bold">If You Need Assistance</p>
-            <p>Choose an option based on physical disability accordingly.</p>
-          </div>
-
-          <div className="flex gap-4">
-            <div className="flex flex-col">
-              <Controller
-                control={control}
-                name="assistance"
-                defaultValue="none"
+            <Label className="font-bold">Full Name</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <FormField
+                control={form.control}
+                name="name"
                 render={({ field }) => (
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger className="w-[200px]">
-                      <SelectValue placeholder="Assistance option" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Not Provided</SelectItem>
-                      <SelectItem value="wheelchair">Wheelchair Assistance</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormItem>
+                    <FormControl>
+                      <Input type="text" placeholder="First name*" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
               />
-              <p className="text-sm text-red-500">{errors.assistance?.message}</p>
-            </div>
-
-            <div className="flex flex-col">
-              <Input
-                {...register("region", { required: "Region is required" })}
-                placeholder="Region / Country"
-                className="w-[180px]"
+              <FormField
+                control={form.control}
+                name="middleName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input type="text" placeholder="Middle name" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
               />
-              <p className="text-sm text-red-500">{errors.region?.message}</p>
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input type="text" placeholder="Last name*" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email Address</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="Enter email" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone Number</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="099999999" {...field} className="text-sm" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div>
+            <p className="font-bold">If you need assistance</p>
+            <p className="text-sm">Choose an option based on physical disability.</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="assistance"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Assistance</FormLabel>
+                  <FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose assistance" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="NotProvided">Not Provided</SelectItem>
+                        <SelectItem value="wheelchair">Wheelchair Assistance</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="region"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Region/Contry</FormLabel>
+                  <FormControl>
+                    <Input type="text" placeholder="Country*" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         </CardContent>
       </Card>
-    </div>
+    </Form>
   );
-};
-
-export default GuestInfoCard;
+}

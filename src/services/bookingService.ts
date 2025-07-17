@@ -12,7 +12,7 @@ export const getRoomById = async (id: string): Promise<RoomData> => {
   const res = await api.get<ApiResponse<RoomData>, ApiResponse<RoomData>>(
     `/api/rooms/${id}/details`,
   );
-  console.log('res.data =', res.data);
+  console.log('Room =', res.data);
   return res.data;
 };
 
@@ -20,7 +20,7 @@ export const createBooking = async (
   payload: CreateBookingPayload
 ): Promise<BookingData> => {
   const res = await api.post<BookingData>('/api/bookings', payload);
-  console.log(res.data);
+  console.log('createBooking =', res.data);
   return res.data;
 };
 
