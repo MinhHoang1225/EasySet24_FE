@@ -1,14 +1,8 @@
 // Footer.tsx
-
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-
-import America from '@/assets/images/american-express.png';
-import Paypal from '@/assets/images/paypal.png';
-import Visa from '@/assets/images/visa-card.png';
-import Master from '@/assets/images/master-card.png';
 
 import {
   Facebook,
@@ -52,10 +46,10 @@ export const socialLinks: { icon: LucideIcon; href: string }[] = [
 ];
 
 export const paymentLogos: { src: string; alt: string }[] = [
-  { src: Visa, alt: 'Visa card' },
-  { src: America, alt: 'American Express' },
-  { src: Master, alt: 'MasterCard' },
-  { src: Paypal, alt: 'PayPal' },
+  { src: './public/assets/images/visa-card.png', alt: 'Visa card' },
+  { src: './public/assets/images/american-express.png', alt: 'American Express' },
+  { src: './public/assets/images/master-card.png', alt: 'MasterCard' },
+  { src: './public/assets/images/paypal.png', alt: 'PayPal' },
 ];
 
 export const bottomInfos: { icon: LucideIcon; text: string }[] = [

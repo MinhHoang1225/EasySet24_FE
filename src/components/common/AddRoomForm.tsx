@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RoomStatus, BED_TYPES } from '@/constants';
+import { RoomStatus, RoomType } from '@/constants';
 import { z } from 'zod';
 import { X } from 'lucide-react';
 
@@ -151,9 +151,9 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                     <FormLabel>Bed type</FormLabel>
                     <FormControl>
                       <select className="w-full border rounded-md px-3 py-2 text-sm" {...field}>
-                        {BED_TYPES.map((bed) => (
-                          <option key={bed.value} value={bed.value}>
-                            {bed.label}
+                        {Object.values(RoomType).map((bed) => (
+                          <option key={bed} value={bed}>
+                            {bed}
                           </option>
                         ))}
                       </select>

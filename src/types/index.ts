@@ -136,3 +136,28 @@ export interface FavoriteRoom {
   room_id: number;
   created_at: string;
 }
+
+type CalendarProps = {
+  startDate: Date | null;
+  endDate: Date | null;
+  onChange: (dateRange: [Date | null, Date | null]) => void;
+  minDate?: Date;
+};
+
+type FilterForm = {
+  check_in: string;
+  check_out: string;
+  room_type: string;
+  rooms: number;
+  people: number;
+  deal: string;
+};
+
+export interface SearchParams {
+  check_in: Date;
+  check_out: Date;
+  room_type: string;
+  rooms: number;
+  max_people: number;
+  deal: string;
+}
