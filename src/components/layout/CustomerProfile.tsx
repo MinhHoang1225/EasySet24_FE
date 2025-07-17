@@ -1,6 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import avatar from '@/assets/images/avatar.png';
 import {
   User,
   CreditCard,
@@ -40,7 +39,7 @@ export default function CustomerProfile() {
     <>
       {' '}
       <Card className="flex items-center justify-center gap-4">
-        <img src={avatar} alt="avatar" className="object-cover w-10 h-10 rounded-full" />
+        <img src='./public/assets/images/avatar.png' alt="avatar" className="object-cover w-10 h-10 rounded-full" />
         <CardContent className="p-0">
           <p className="text-sm text-muted-foreground">
             {user?.email ? user.email.slice(0, 12) + (user.email.length > 12 ? '...' : '') : ''}

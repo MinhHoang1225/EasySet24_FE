@@ -25,3 +25,15 @@ export const deleteRoom = async (id: string) => {
   const res = await api.delete(`/api/rooms/${id}`);
   return res.data;
 };
+
+export const searchAvailableRooms = async (params: {
+  check_in: string;
+  check_out: string;
+  room_type: string;
+  rooms: number;
+  people: number;
+  deal: string;
+}) => {
+  const res = await api.post('/api/rooms/search', params);
+  return res.data;
+};

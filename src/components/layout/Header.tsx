@@ -7,20 +7,22 @@ import {
   DropdownMenuContent,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import logo from '@/assets/images/logo.png';
-import avatarImg from '@/assets/images/avatar.png';
 import CustomerProfile from '@/components/layout/CustomerProfile';
 import { getCurrentUser, getAccessToken } from '@/lib/auth';
 
 const Header: React.FC = () => {
   const user = getCurrentUser();
   const token = getAccessToken();
-  console.log('Header - Token:', token, 'User:', user);   
+  console.log('Header - Token:', token, 'User:', user);
   return (
     <header className="shadow-sm bg-neutral-100">
       <nav className="flex items-center justify-between h-16 px-4 mx-auto max-w-7xl md:h-66 md:px-10">
         <NavLink to="/" aria-label="Home">
-          <img src={logo} alt="EasyStay24 Logo" className="w-auto h-12 md:h-66 md:w-91" />
+          <img
+            src="./public/assets/images/logo.png"
+            alt="EasyStay24 Logo"
+            className="w-auto h-12 md:h-66 md:w-91"
+          />
         </NavLink>
 
         {token ? (
@@ -31,7 +33,10 @@ const Header: React.FC = () => {
                 aria-haspopup="menu"
               >
                 <Avatar className="w-10 h-10">
-                  <AvatarImage src={user?.avatarUrl || avatarImg} alt={user?.name || 'User'} />
+                  <AvatarImage
+                    src={user?.avatarUrl || './public/assets/images/avatar.png'}
+                    alt={user?.name || 'User'}
+                  />
                   <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>
                 </Avatar>
                 <div className="text-sm leading-tight text-left">

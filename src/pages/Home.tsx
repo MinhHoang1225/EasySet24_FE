@@ -1,7 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import SearchBar from '@/components/SearchBar';
-import Banner from '@/assets/images/banner-guest.png';
+import SearchBar from '@/components/common/SearchBar';
 import { useRooms } from '@/hooks/useRooms';
 import { Card } from '@/components/ui/card';
 import { getAccessToken } from '@/lib/auth';
@@ -37,8 +36,8 @@ const Home: React.FC = () => {
 
   return (
     <>
-      <img src={Banner} alt="Banner" className="block w-full h-auto" />
-      <SearchBar />
+      <img src='./public/assets/images/banner-guest.png' alt="Banner" className="block w-full h-auto" />
+      <SearchBar onSearch={(searchParams) => console.log(searchParams)} />
       <section className="flex-col items-center mx-10 ">
         <h2 className="mb-2 text-3xl font-bold">Explore Stays In Trending Destinations</h2>
         <p className="mb-8 text-lg font-semibold">Find hot Stays!</p>

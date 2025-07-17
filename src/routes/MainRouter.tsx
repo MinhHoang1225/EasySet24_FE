@@ -1,18 +1,24 @@
 import { Routes, Route } from 'react-router-dom';
-import UserLayout from '@/layouts/UserLayout';
-import AdminLayout from '@/layouts/AdminLayout';
+import App from '../App';
+import ProtectedRoute from './ProtectedRoute';
+import { getAccessToken } from '@/lib/auth';
+
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import NotFound from '@/pages/NotFound';
-import RoomDetailPage from '@/pages/user/RoomDetailPage';
-import BookingCheckout from '@/pages/user/BookingCheckout';
-import Profile from '@/pages/user/Profile';
+import LandingPage from '@/pages/LandingPage';
+
+import AdminLayout from '@/layouts/AdminLayout';
+import UserLayout from '@/layouts/UserLayout';
+
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import GuestPage from '@/pages/admin/Guest';
-import ProtectedRoute from './ProtectedRoute';
-import { getAccessToken } from '@/lib/auth';
+
+import Profile from '@/pages/user/Profile';
+import RoomDetailPage from '@/pages/user/RoomDetailPage';
+import BookingCheckout from '@/pages/user/BookingCheckout';
 
 const MainRouter = () => {
   const isAuthenticated = !!getAccessToken();
@@ -56,6 +62,12 @@ const MainRouter = () => {
       </Route>
 
       {/* Catch-all */}
+      <Route path="/" element={<Home />}></Route>
+      
+      <Route path="login" element={<Login />} />
+      <Route path="register" element={<Register/>}/>
+
+      <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

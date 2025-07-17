@@ -5,8 +5,10 @@ export enum RoomStatus {
   MAINTENANCE = "maintenance",
 }
 
-export const BED_TYPES = [
-  { value: 'Single bed', label: 'Single bed' },
-  { value: 'Double bed', label: 'Double bed' },
-  { value: 'VIP', label: 'VIP' },
-];
+export enum RoomType {
+  Single = 'Single bed',
+  Double = 'Double bed',
+  VIP = 'VIP',
+}
+export const ROOM_STATUSES = Object.values(RoomStatus);
+export const ROOM_TYPES = Object.values(RoomType);
