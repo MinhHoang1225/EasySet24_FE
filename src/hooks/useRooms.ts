@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getAllRooms } from '@/services/room';
+import { getAllRooms } from '@/services/roomService';
 import { Room } from '@/types';
-
 
 export const useRooms = (page = 1, perPage = 12) => {
   const [rooms, setRooms] = useState<Room[]>([]);

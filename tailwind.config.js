@@ -9,9 +9,13 @@ export default {
       colors: {
         adminLayout: {
           grey: {
+            10: '#F7F9FC',
+            20: '#667085',
+            30: '#5D6679',
             50: '#FAFAFA',
             100: '#F5F5F5',
             200: '#E5E5E5',
+            250: '#E8F1FD',
             300: '#D9D9D9',
             400: '#A3A3A3',
             500: '#737373',
@@ -21,6 +25,7 @@ export default {
             900: '#171717',
           },
           primary: {
+            10: '#0F50AA',
             50: '#E3F2FF',
             100: '#C9E4FF',
             200: '#A0D2FF',
