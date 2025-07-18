@@ -20,3 +20,8 @@ export const getDashboardChartOccupancy = async (year: number): Promise<Dashboar
   const res = await api.get(`/api/admin/dashboard-occupancy/${year}`);
   return res.data;
 }
+
+export const getDashboardHotelFeedback = async (): Promise<DashboardFeedback[]> => {
+  const res = await api.get('/api/admin/dashboard-hotel-feedback');
+  return res.data;
+}

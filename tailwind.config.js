@@ -118,6 +118,7 @@ export default {
         },
         root: {
           primary: {
+            50: '#2F7BEB',
             400: '#2F83B2',
             500: '#07689F',
             600: '#043E5F',
