@@ -18,6 +18,7 @@ export interface DashboardFeedback {
   customer_name: string;
   room_name: string;
   comment: string;
+  submitted_at: string; 
 }
 
 export interface DashboardChartOccupancy {
