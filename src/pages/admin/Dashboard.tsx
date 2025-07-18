@@ -3,17 +3,11 @@ import { format } from 'date-fns';
 import { Button } from '../../components/ui/button';
 import { Calendar } from "lucide-react";
 import { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChartOccupancy} from '@/types/admin';
-import { getDashboardStatus, getDashboardDeals, getDashboardFeedback, getDashboardChartOccupancy} from '@/services/admin';
+import { getDashboardStatus, getDashboardDeals, getDashboardFeedback, getDashboardChartOccupancy, getDashboardHotelFeedback} from '@/services/admin';
 import { OverviewType, OverviewTitle, RoomType, Month} from '@/constants/enums';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-
-
-
-
-
-
 
 const Dashboard: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -31,6 +25,7 @@ const Dashboard: React.FC = () => {
   const [status, setStatus] = useState<DashboardStatus | null>(null);
   const [deals, setDeals] = useState<DashboardDeal[]>([]);
   const [feedback, setFeedback] = useState<DashboardFeedback[]>([]);
+  const [hotelFeedback, setHotelFeedback] = useState<DashboardFeedback[]>([]);
   const [chartOccupancy, setChartOccupancy] = useState<DashboardChartOccupancy[]>([]);
 
     useEffect(() => {
@@ -41,17 +36,20 @@ const Dashboard: React.FC = () => {
           dealsData,
           feedbackData,
           chartOccupancyData,
+          hotelFeedbackData,
         ] = await Promise.all([
           getDashboardStatus(),
           getDashboardDeals(),
           getDashboardFeedback(),
           getDashboardChartOccupancy(2025),
+          getDashboardHotelFeedback(), 
         ]);
 
         setStatus(statusData);
         setDeals(dealsData);
         setFeedback(feedbackData);
         setChartOccupancy(chartOccupancyData);
+        setHotelFeedback(hotelFeedbackData); 
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
       }
@@ -74,7 +72,7 @@ const Dashboard: React.FC = () => {
       { label: OverviewType.BOOKED_ROOM, value: status.booked_room_count ?? 0 },
     ] : [];
 
-    const roomBoxData = deals.map((item) => ({
+    const roomBoxData = deals?.map((item) => ({
       deals: `${item.total_deals} deal${item.total_deals > 1 ? 's' : ''}`,
       type: item.room_type_name as RoomType, 
       current: Number(item.used_rooms),
@@ -82,7 +80,7 @@ const Dashboard: React.FC = () => {
       price: Number(item.default_price),
     }));
 
-    const data = chartOccupancy.map(item => ({
+    const data = chartOccupancy?.map(item => ({
       name: item.month,
       value: item.value,
     }));
@@ -97,13 +95,11 @@ const Dashboard: React.FC = () => {
           <Button className="create-button text-sm bg-adminLayout-primary-500 text-white">Create Booking</Button>
         </div>
       </div>
-
       <div className="bg-adminLayout-dashboard-50">
-
         <div className="bg-white m-5 p-6 space-y-5 rounded-lg">
           <h1 className='text-adminLayout-dashboard-100 text-xl'>Overview</h1>
           <div className='flex justify-between'>
-            {overviewData.map((item, index) => (
+            {overviewData?.map((item, index) => (
               <div key={index}>
                 <div className='text-adminLayout-dashboard-400'>{item.title}</div>
                 <div className='flex items-center gap-2'>
@@ -114,11 +110,10 @@ const Dashboard: React.FC = () => {
             ))}
           </div>
         </div>
-
         <div className="bg-white m-5 p-6 space-y-5 rounded-lg">
           <h1 className='text-adminLayout-dashboard-100 text-xl'>Rooms</h1>
           <div className='flex justify-between'>
-            {roomBoxData.map((room, index) => (
+            {roomBoxData?.map((room, index) => (
               <div key={index}>
                 <div className='rounded-lg border p-4 w-[320px]'>
                   <div className="text-xs bg-adminLayout-dashboard-300 text-adminLayout-dashboard-200 w-12 text-center rounded">{room.deals}</div>
@@ -130,13 +125,12 @@ const Dashboard: React.FC = () => {
             ))}
           </div>
         </div>
-
-        <div className="grid grid-cols-3 gap-4 m-5">
-          <div className='col-span-2'>
+        <div className="grid grid-cols-5 gap-4 m-5">
+          <div className='col-span-3'>
             <div className="bg-white p-6 rounded-lg h-[250px]">
               <div className="text-adminLayout-dashboard-100 text-xl">Room status</div>
               <div className="grid grid-cols-2 gap-y-2 text-base text-adminLayout-dashboard-600 pt-5 gap-6">
-                {roomStatusData.map((item, index) => (
+                {roomStatusData?.map((item, index) => (
                   <div key={index} className="grid grid-cols-2 py-4">
                     <span>{item.label}</span>
                     <span className="text-center">{item.value}</span>
@@ -144,7 +138,6 @@ const Dashboard: React.FC = () => {
                 ))}
               </div>
             </div>
-
             <div className="bg-white p-6 rounded-lg h-[300px] mt-4">
               <div className="flex justify-between">
                 <h2 className="text-adminLayout-dashboard-100 text-xl mb-4">Occupancy Statistics</h2>
@@ -161,10 +154,10 @@ const Dashboard: React.FC = () => {
               
             </div>
           </div>
-
+        <div className='col-span-2'>
           <div className="bg-white p-6 rounded-lg col-span-1 h-[325px] space-y-2 overflow-y-auto scrollbar-thin">
-            <div className="text-adminLayout-dashboard-100 text-xl pb-4">Customers feedback</div>
-            {feedback.map((item, index) => (
+            <div className="text-adminLayout-dashboard-100 text-xl pb-4">Rooms feedback</div>
+            {feedback?.map((item, index) => (
               <div key={index} className={`border-b ${index > 0 ? 'py-5' : ''}`}>
                 <div className="flex justify-between text-sm font-medium text-gray-800">
                   <span>{item.customer_name}</span>
@@ -174,7 +167,25 @@ const Dashboard: React.FC = () => {
               </div>
             ))}
           </div>
-
+          <div className="bg-white p-6 rounded-lg col-span-1 h-[225px] space-y-2 mt-4 overflow-y-auto scrollbar-thin">
+            <div className="text-adminLayout-dashboard-100 text-xl pb-4">Hotel feedback</div>
+            {hotelFeedback?.map((item, index) => (
+              <div key={index} className={`border-b ${index > 0 ? 'py-5' : ''}`}>
+                <div className="flex justify-between text-sm font-medium text-gray-800">
+                  <span>{item.customer_name ?? "Unknown"}</span>
+                  <span className="text-gray-500">
+                    {new Date(item.submitted_at).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-500 mt-1">{item.comment}</p>
+              </div>
+            ))}
+          </div>
+          </div>
         </div>
       </div>
     </div>
