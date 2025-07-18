@@ -1,8 +1,8 @@
-import React from 'react';
-import { useForm, Controller, FormProvider, useFormContext } from 'react-hook-form';
+import React, { useEffect } from 'react';
+import { useForm, FormProvider } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarIcon, Users, ChevronDown } from 'lucide-react';
+import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
@@ -18,77 +18,125 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select';
+import { RoomSearchFormValues } from '@/types';
+import { useSearchParams } from 'react-router-dom';
 
-export enum DealOption {
-  LongLasting = 'Long Lasting',
-  FlashSale = 'Flash Sale',
-  EarlyBird = 'Early Bird',
-  FamilyDeal = 'Family Deal',
-}
-
-const searchSchema = z.object({
-  check_in: z.date({ required_error: 'Check-in required' }),
-  check_out: z.date({ required_error: 'Check-out required' }),
-  max_people: z.number().min(1, 'At least 1 adult'),
-  room_type: z.string().min(1, 'Please choose a room type'),
-  deal: z.string().optional(),
-});
-
-export type RoomSearchFormValues = z.infer<typeof searchSchema>;
+const searchSchema = z
+  .object({
+    check_in: z.date({ required_error: 'Please select check-in date' }),
+    check_out: z.date({ required_error: 'Please select check-out date' }),
+    people: z.number().min(1, 'At least 1 person').max(6, 'Maximum 6 people'),
+    room_type: z.string().min(1, 'Please choose a room type'),
+  })
+  .refine((data) => data.check_out > data.check_in, {
+    message: 'Check-out date must be after check-in date',
+    path: ['check_out'],
+  });
 
 interface RoomSearchBarProps {
   onSearch: (data: RoomSearchFormValues) => void;
+  loading?: boolean;
+  error?: string | null;
 }
 
-export default function RoomSearchBar({ onSearch }: RoomSearchBarProps) {
+export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBarProps) {
+  const [searchParams] = useSearchParams();
+
   const form = useForm<RoomSearchFormValues>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
       check_in: undefined,
       check_out: undefined,
-      max_people: 2,
+      people: 2,
       room_type: '',
-      deal: DealOption.LongLasting,
     },
   });
 
-  const { handleSubmit, watch, control, setValue } = form;
-  const onSubmit = (data: RoomSearchFormValues) => {
-    onSearch(data);
-  };
+  const { handleSubmit, watch, control, setValue, reset } = form;
   const checkIn = watch('check_in');
   const checkOut = watch('check_out');
 
+  useEffect(() => {
+    const checkInParam = searchParams.get('check_in');
+    const checkOutParam = searchParams.get('check_out');
+    const peopleParam = searchParams.get('people');
+    const roomTypeParam = searchParams.get('room_type');
+
+    if (checkInParam || checkOutParam || peopleParam || roomTypeParam) {
+      const formData: Partial<RoomSearchFormValues> = {};
+
+      if (checkInParam) {
+        try {
+          formData.check_in = new Date(checkInParam);
+        } catch (e) {
+          console.error('Invalid check_in date:', checkInParam);
+        }
+      }
+
+      if (checkOutParam) {
+        try {
+          formData.check_out = new Date(checkOutParam);
+        } catch (e) {
+          console.error('Invalid check_out date:', checkOutParam);
+        }
+      }
+
+      if (peopleParam) {
+        formData.people = parseInt(peopleParam, 10) || 2;
+      }
+
+      if (roomTypeParam) {
+        formData.room_type = roomTypeParam;
+      }
+
+      reset({
+        check_in: formData.check_in || undefined,
+        check_out: formData.check_out || undefined,
+        people: formData.people || 2,
+        room_type: formData.room_type || '',
+      });
+    }
+  }, [searchParams, reset]);
+
+  const onSubmit = (data: RoomSearchFormValues) => {
+    console.log('Form submitted with data:', data);
+    onSearch(data);
+  };
+
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="bg-white py-10 px-6 md:px-10 relative">
-          <div className="mb-6">
-            <h2 className="text-xl md:text-2xl font-bold text-root-primary-500 mb-1">
-              Where Is Your Next Dream Place?
-            </h2>
-            <p className="text-sm text-root-primary-500">
-              Find Exclusive Genius Rewards In Every Corner Of The World!
-            </p>
-          </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="relative px-6 py-10 bg-white md:px-10">
+        <div className="mb-6">
+          <h2 className="mb-1 text-xl font-bold md:text-2xl text-root-primary-500">
+            Where Is Your Next Dream Place?
+          </h2>
+          <p className="text-sm text-root-primary-500">
+            Find Exclusive Genius Rewards In Every Corner Of The World!
+          </p>
+        </div>
 
-          <div className="flex flex-col md:flex-row items-end gap-4">
+        {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
+
+          <div className="relative flex items-end ml-auto md:mt-0">
             <FormField
               control={control}
-              name="deal"
+              name="people"
               render={({ field }) => (
                 <FormItem className="w-[150px]">
-                  <FormLabel>Deal</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormLabel>People</FormLabel>
+                  <Select
+                    onValueChange={(value) => field.onChange(Number(value))}
+                    value={field.value.toString()}
+                  >
                     <FormControl>
                       <SelectTrigger className="h-[42px] text-sm border rounded-none border-root-gray-300 bg-white text-root-gray-700">
-                        <SelectValue placeholder="Select a deal" />
+                        <SelectValue placeholder="Select number of people" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className='rounded-none'>
-                      {Object.values(DealOption).map((deal) => (
-                        <SelectItem key={deal} value={deal}>
-                          {deal}
+                    <SelectContent className="rounded-none">
+                      {[1, 2, 3, 4, 5, 6].map((num) => (
+                        <SelectItem key={num} value={num.toString()}>
+                          {num} {num === 1 ? 'person' : 'people'}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -98,87 +146,72 @@ export default function RoomSearchBar({ onSearch }: RoomSearchBarProps) {
               )}
             />
 
-            <div className="relative flex items-end ml-auto md:mt-0">
-              <div>
-                <FormLabel>Passengers – Room Condition</FormLabel>
-                <div className="flex items-center w-[300px] h-[42px] border border-root-gray-300 bg-white text-sm text-root-gray-700">
-                  <Controller
-                    name="max_people"
-                    control={control}
-                    render={({ field }) => (
-                      <div className="flex items-center w-2/5 px-2">
-                        <Users className="w-5 h-5 text-root-gray-500" />
-                        <input
-                          type="number"
-                          min={1}
-                          {...field}
-                          className="w-full m-3 text-sm bg-transparent outline-none placeholder:text-root-gray-500"
-                          placeholder="People"
-                        />
-                      </div>
-                    )}
-                  />
-                  <Controller
-                    name="room_type"
-                    control={control}
-                    render={({ field }) => (
-                      <div className="relative flex items-center justify-between w-3/5 h-full px-3">
-                        <select {...field} className="w-full outline-none bg-white text-sm">
-                          <option value="">Room Type</option>
-                          {ROOM_TYPES.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                  />
-                </div>
-              </div>
-
-              <FormItem className="w-[250px]">
-                <FormLabel>Check In – Check Out</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
+            <FormField
+              control={control}
+              name="room_type"
+              render={({ field }) => (
+                <FormItem className="w-[150px] ml-4">
+                  <FormLabel>Room Type</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <div className="flex items-center h-[42px] w-full justify-between border bg-white px-3 text-sm">
-                        <CalendarIcon className="mr-2 h-4 w-4 text-root-gray-500" />
-                        <span className="truncate text-left w-full">
-                          {checkIn && checkOut
-                            ? `${format(checkIn, 'dd/MM/yyyy')} - ${format(checkOut, 'dd/MM/yyyy')}`
-                            : 'Select date range'}
-                        </span>
-                      </div>
+                      <SelectTrigger className="h-[42px] text-sm border rounded-none border-root-gray-300 bg-white text-root-gray-700">
+                        <SelectValue placeholder="Select room type" />
+                      </SelectTrigger>
                     </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-2" align="start">
-                    <DayPicker
-                      mode="range"
-                      selected={{ from: checkIn, to: checkOut }}
-                      onSelect={(range: DateRange | undefined) => {
-                        if (range?.from) setValue('check_in', range.from);
-                        if (range?.to) setValue('check_out', range.to);
-                      }}
-                      numberOfMonths={1}
-                      disabled={(date) => date < new Date()}
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
+                    <SelectContent className="rounded-none">
+                      {ROOM_TYPES.map((type) => (
+                        <SelectItem key={type.id} value={type.id}>
+                          {type.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <div className="h-[42px]">
-                <Button
-                  type="submit"
-                  className="h-full px-6 text-sm font-semibold text-white bg-root-primary-500 hover:bg-root-primary-600 rounded-md rounded-tl-none rounded-bl-none rounded-tr-md rounded-br-md"
-                >
-                  Search
-                </Button>
-              </div>
+            <FormItem className="w-[250px] ml-4">
+              <FormLabel>Check In – Check Out</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <div className="flex items-center h-[42px] w-full justify-between border bg-white px-3 text-sm cursor-pointer">
+                      <CalendarIcon className="w-4 h-4 mr-2 text-root-gray-500" />
+                      <span className="w-full text-left truncate">
+                        {checkIn && checkOut
+                          ? `${format(checkIn, 'dd/MM/yyyy')} - ${format(checkOut, 'dd/MM/yyyy')}`
+                          : 'Select date range'}
+                      </span>
+                    </div>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-2" align="start">
+                  <DayPicker
+                    mode="range"
+                    selected={{ from: checkIn, to: checkOut }}
+                    onSelect={(range: DateRange | undefined) => {
+                      if (range?.from) setValue('check_in', range.from);
+                      if (range?.to) setValue('check_out', range.to);
+                    }}
+                    numberOfMonths={1}
+                    disabled={(date) => date < new Date()}
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormMessage />
+            </FormItem>
+
+            <div className="h-[42px]">
+              <Button
+                type="submit"
+                className="h-full px-6 text-sm font-semibold text-white rounded-md bg-root-primary-500 hover:bg-root-primary-600"
+                disabled={loading}
+              >
+                {loading ? 'Searching...' : 'Search'}
+              </Button>
             </div>
           </div>
-        </div>
       </form>
     </FormProvider>
   );
