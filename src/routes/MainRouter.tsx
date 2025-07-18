@@ -19,6 +19,7 @@ import GuestPage from '@/pages/admin/Guest';
 import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
+import ChangeEmailModal from '@/pages/user/ChangeEmailModal';
 
 const MainRouter = () => {
   const isAuthenticated = !!getAccessToken();
@@ -60,12 +61,13 @@ const MainRouter = () => {
         <Route path="rooms" element={<Rooms />} />
         <Route path="guests" element={<GuestPage />} />
       </Route>
+      <Route path="/change" element={<ChangeEmailModal />} />
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>
-      
+
       <Route path="login" element={<Login />} />
-      <Route path="register" element={<Register/>}/>
+      <Route path="register" element={<Register />} />
 
       <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />

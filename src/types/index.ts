@@ -128,7 +128,20 @@ export interface Payment {
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
+  card_name: string;
+  card_number:number;
+  exp_date:Date; 
 }
+
+export interface CreatePaymentDTO {
+  booking_id: number;
+  amount: number;
+  method: PaymentMethod;
+  card_name: string;
+  card_number: string;
+  exp_date: string; 
+}
+
 
 export interface FavoriteRoom {
   favorite_room_id: number;

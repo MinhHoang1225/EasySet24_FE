@@ -18,6 +18,7 @@ import BankCard from '@/components/bookingCheckout/BankCard';
 import { PaymentMethod } from '@/constants/enums';
 import { BookingDetail } from '@/types/booking';
 import { RoomData } from '@/types/room';
+import { CreatePaymentDTO } from '@/types';
 
 const BookingSchema = z.object({
   name: z.string().min(1, 'Full name is required'),
@@ -30,8 +31,12 @@ const BookingSchema = z.object({
   assistance: z.string().optional(),
 
   cardName: z.string().min(2, 'Card name required'),
-  cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
+  cardNumber: z
+    .string()
+    .regex(/^\d{13,19}$/, 'Card number invalid'),
+  expiryDate: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
   cvv: z.string().regex(/^\d{3,4}$/, 'CVV must be 3 or 4 digits'),
 
   paymentMethod: z.nativeEnum(PaymentMethod),
@@ -60,7 +65,7 @@ export default function BookingCheckoutPage() {
       cardNumber: '',
       expiryDate: '',
       cvv: '',
-      paymentMethod: PaymentMethod.Card,
+      paymentMethod: PaymentMethod.Visa,
     },
   });
 
@@ -92,18 +97,22 @@ export default function BookingCheckoutPage() {
       alert('Missing booking ID');
       return;
     }
-
     try {
-      const result = await handlePayment({
+      const payload: CreatePaymentDTO = {
         booking_id: booking.booking_id,
         amount: booking.total_price || 0,
         method: data.paymentMethod,
-      });
+        card_name: data.cardName,
+        card_number: data.cardNumber,
+        exp_date: data.expiryDate, 
+      };
+
+      const result = await handlePayment(payload);
 
       alert('Payment successful!');
       console.log('Payment result:', result);
       navigate('/payment-confirmed');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Payment failed:', err);
       alert('Payment failed!');
     }
@@ -125,9 +134,8 @@ export default function BookingCheckoutPage() {
         <div className="w-full lg:flex-1 space-y-6">
           <GuestInfoCard form={form} />
           <AddtoStayCard />
-          <div className='flex flex-col items-end'>
-            <BankCard form={form} 
-            />
+          <div className="flex flex-col items-end">
+            <BankCard form={form} />
 
             <Button type="submit" className="w-full max-w-[200px]">
               Pay Now

@@ -12,7 +12,7 @@ import { Check } from 'lucide-react';
 
 interface BookingDetailsCardProps {
   booking: BookingDetail | null;
-  control: any; // Adjust type as needed for your form control
+  control: any;
 }
 const paymentOptions = Object.entries(PaymentMethod);
 

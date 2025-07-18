@@ -24,10 +24,10 @@ export enum BookingStatus {
 }
 
 export enum PaymentMethod {
-  Card = 'card',
-  Momo = 'momo',
-  Paypal = 'paypal',
-  Cash = 'cash',
+  PayPal = 'PayPal',
+  AmericanExpress = 'American Express',
+  Visa = 'Visa',
+  MasterCard = 'MasterCard',
 }
 
 export enum PaymentStatus {
