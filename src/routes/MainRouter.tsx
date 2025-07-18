@@ -19,6 +19,7 @@ import GuestPage from '@/pages/admin/Guest';
 import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
+import PaymentInfo from '@/components/common/PaymentInfo';
 
 const MainRouter = () => {
   const isAuthenticated = !!getAccessToken();
@@ -45,6 +46,7 @@ const MainRouter = () => {
         }
       >
         <Route path="/user/profile" element={<Profile />} />
+        <Route path="/user/payment/:booking_id" element={<PaymentInfo />} />
       </Route>
 
       {/* Admin routes */}
