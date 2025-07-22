@@ -43,8 +43,7 @@ export default function HelpSection() {
                     <Button variant="outline" className="w-full justify-between px-4 py-6 border-adminLayout-grey-300">
                     <div className="flex content-between gap-20 items-center space-x-2 font-base text-black font-normal">
                         <div className="flex items-center space-x-2">
-                            <HelpCircle className="w-5 h-5" />
-                            <span>Visit The Help Center</span>
+                            <span>Share your feedback</span>
                         </div>
                         <span><ChevronRight className="w-4 h-4" /></span>
                     </div>
