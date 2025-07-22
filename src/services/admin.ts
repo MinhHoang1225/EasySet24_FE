@@ -1,5 +1,5 @@
 import api from './api';
-import type { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChartOccupancy} from "@/types/admin";
+import type { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChart} from "@/types/admin";
 
 export const getDashboardStatus = async (): Promise<DashboardStatus> => {
   const res = await api.get('/api/admin/dashboard-status');
@@ -16,8 +16,8 @@ export const getDashboardFeedback = async (): Promise<DashboardFeedback[]> => {
   return res.data;
 }
 
-export const getDashboardChartOccupancy = async (year: number): Promise<DashboardChartOccupancy[]> => {
-  const res = await api.get(`/api/admin/dashboard-occupancy/${year}`);
+export const getDashboardTop5mostBookedRooms = async (): Promise<DashboardChart[]> => {
+  const res = await api.get('/api/admin/dashboard-most-booked');
   return res.data;
 }
 

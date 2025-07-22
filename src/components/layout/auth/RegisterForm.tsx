@@ -1,4 +1,3 @@
-// src/components/auth/RegisterForm.tsx
 import {
   Form,
   FormField,
@@ -23,6 +22,11 @@ const registerSchema = z
     email: z.string().email("Invalid email"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string().min(6, "Confirm password is required"),
+    agreeTerms: z.literal(true, {
+      errorMap: () => ({
+        message: "You must agree to the Terms and Privacy Policies",
+      }),
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -38,6 +42,7 @@ export default function RegisterForm() {
       email: "",
       password: "",
       confirmPassword: "",
+      agreeTerms: false,
     },
   });
 
@@ -51,9 +56,12 @@ export default function RegisterForm() {
       setGeneralError("");
 
       const payload = {
-        name: `${data.lastName} ${data.firstName}`,
+        name: `${data.firstName} ${data.lastName}`,
         email: data.email,
         password: data.password,
+        role:'user',
+        firstname: data.firstName,
+        lastname: data.lastName,
       };
 
       await registerApi(payload);
@@ -148,10 +156,29 @@ export default function RegisterForm() {
           )}
         />
 
-        <label className="flex content-center items-center gap-2 text-sm text-gray-500">
-          <Input type="checkbox" className="w-6 h-6 items-center content-center pt-4 border border-grey-300" />
-          <div className="text-black">I agree to all the Terms and Privacy Policies</div>
-        </label>
+        <FormField
+          control={form.control}
+          name="agreeTerms"
+          render={({ field }) => (
+            <FormItem className="flex items-center space-x-2 space-y-0">
+              <FormControl>
+                <input
+                  type="checkbox"
+                  className="w-5 h-5 mt-1"
+                  checked={field.value}
+                  onChange={(e) => field.onChange(e.target.checked)}
+                />
+              </FormControl>
+              <div className="space-y-1 leading-none">
+                <FormLabel className="text-sm text-gray-700 flex items-center justify-center">
+                  I agree to all the Terms and Privacy Policies
+                </FormLabel>
+                <FormMessage />
+              </div>
+            </FormItem>
+          )}
+        />
+
 
         
 

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, use } from 'react';
 import { format } from 'date-fns';
 import { Button } from '../../components/ui/button';
-import { Calendar } from "lucide-react";
-import { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChartOccupancy} from '@/types/admin';
-import { getDashboardStatus, getDashboardDeals, getDashboardFeedback, getDashboardChartOccupancy, getDashboardHotelFeedback} from '@/services/admin';
+import { Star } from "lucide-react";
+import { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChart} from '@/types/admin';
+import { getDashboardStatus, getDashboardDeals, getDashboardFeedback, getDashboardTop5mostBookedRooms, getDashboardHotelFeedback} from '@/services/admin';
 import { OverviewType, OverviewTitle, RoomType, Month} from '@/constants/enums';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -26,7 +26,7 @@ const Dashboard: React.FC = () => {
   const [deals, setDeals] = useState<DashboardDeal[]>([]);
   const [feedback, setFeedback] = useState<DashboardFeedback[]>([]);
   const [hotelFeedback, setHotelFeedback] = useState<DashboardFeedback[]>([]);
-  const [chartOccupancy, setChartOccupancy] = useState<DashboardChartOccupancy[]>([]);
+  const [chart, setChart] = useState<DashboardChart[]>([]);
 
     useEffect(() => {
     const fetchDashboardData = async () => {
@@ -35,20 +35,20 @@ const Dashboard: React.FC = () => {
           statusData,
           dealsData,
           feedbackData,
-          chartOccupancyData,
+          chartData,
           hotelFeedbackData,
         ] = await Promise.all([
           getDashboardStatus(),
           getDashboardDeals(),
           getDashboardFeedback(),
-          getDashboardChartOccupancy(2025),
+          getDashboardTop5mostBookedRooms(),
           getDashboardHotelFeedback(), 
         ]);
 
         setStatus(statusData);
         setDeals(dealsData);
         setFeedback(feedbackData);
-        setChartOccupancy(chartOccupancyData);
+        setChart(chartData);
         setHotelFeedback(hotelFeedbackData); 
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
@@ -66,12 +66,6 @@ const Dashboard: React.FC = () => {
       { title: OverviewTitle.TOTAL, label: OverviewType.OCCUPIED_ROOM, value: status.occupied_room_count ?? 0 },
     ] : [];
 
-    const roomStatusData = status ?[
-      { label: OverviewType.AVAILABLE_ROOM, value: status.available_room_count ?? 0},
-      { label: OverviewType.OCCUPIED_ROOM, value: status.occupied_room_count ?? 0 },
-      { label: OverviewType.BOOKED_ROOM, value: status.booked_room_count ?? 0 },
-    ] : [];
-
     const roomBoxData = deals?.map((item) => ({
       deals: `${item.total_deals} deal${item.total_deals > 1 ? 's' : ''}`,
       type: item.room_type_name as RoomType, 
@@ -80,9 +74,9 @@ const Dashboard: React.FC = () => {
       price: Number(item.default_price),
     }));
 
-    const data = chartOccupancy?.map(item => ({
-      name: item.month,
-      value: item.value,
+    const data = chart?.map(item => ({
+      name: item?.room_name,
+      value: item?.total_bookings,
     }));
   return (
     <div>
@@ -127,7 +121,7 @@ const Dashboard: React.FC = () => {
         </div>
         <div className="grid grid-cols-5 gap-4 m-5">
           <div className='col-span-3'>
-            <div className="bg-white p-6 rounded-lg h-[250px]">
+            {/* <div className="bg-white p-6 rounded-lg h-[250px]">
               <div className="text-adminLayout-dashboard-100 text-xl">Room status</div>
               <div className="grid grid-cols-2 gap-y-2 text-base text-adminLayout-dashboard-600 pt-5 gap-6">
                 {roomStatusData?.map((item, index) => (
@@ -137,21 +131,22 @@ const Dashboard: React.FC = () => {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="bg-white p-6 rounded-lg h-[300px] mt-4">
+            </div> */}
+            <div className="bg-white p-6 rounded-lg h-[565px]">
               <div className="flex justify-between">
-                <h2 className="text-adminLayout-dashboard-100 text-xl mb-4">Occupancy Statistics</h2>
+                <h2 className="text-adminLayout-dashboard-100 text-xl mb-4">Top 5 Most Booked Rooms</h2>
               </div>
               <ResponsiveContainer width="100%" height="85%">
                 <BarChart data={data}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis unit="%" />
-                  <Tooltip formatter={(value: number) => `${value}%`} />
+                  <YAxis unit="" />
+                  <Tooltip formatter={(value: number) => `${value}`} />
                   <Bar dataKey="value" fill="#3B82F6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
               
+              <p className='flex justify-center items-center italic text-gray-500 pt-5'>The chart shows the top 5 most booked rooms.</p>
             </div>
           </div>
         <div className='col-span-2'>
@@ -172,7 +167,19 @@ const Dashboard: React.FC = () => {
             {hotelFeedback?.map((item, index) => (
               <div key={index} className={`border-b ${index > 0 ? 'py-5' : ''}`}>
                 <div className="flex justify-between text-sm font-medium text-gray-800">
-                  <span>{item.customer_name ?? "Unknown"}</span>
+                  <div className="flex items-center gap-x-2">
+                    <span>{item.customer_name ?? "Unknown"}</span>
+                    <div className="flex text-yellow-400">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4"
+                          fill={i < item.rating ? "currentColor" : "none"}
+                          stroke="currentColor"
+                        />
+                      ))}
+                    </div>
+                  </div>
                   <span className="text-gray-500">
                     {new Date(item.submitted_at).toLocaleDateString('en-US', {
                       year: 'numeric',
