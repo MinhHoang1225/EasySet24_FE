@@ -1,4 +1,4 @@
-import { RoomStatus } from '@/constants';
+import { RoomStatus } from '@/constants/rooms';
 
 export interface Room {
   room_id: number;
@@ -11,12 +11,12 @@ export interface Room {
 
 export interface Amenity {
   name: string;
-  icon: string; 
+  icon: string;
 }
 
 export interface RoomData {
   room_id: number;
-  name?:string;
+  name?: string;
   description: string;
   price: string;
   images: string[];

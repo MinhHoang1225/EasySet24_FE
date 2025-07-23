@@ -15,7 +15,7 @@ import UserLayout from '@/layouts/UserLayout';
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import GuestPage from '@/pages/admin/Guest';
-
+import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
@@ -31,6 +31,7 @@ const MainRouter = () => {
       <Route element={<UserLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
+        <Route path="/rooms" element={<HotelRoomFilter />}></Route>
         <Route path="/bookings/:id" element={<BookingCheckout />} />
       </Route>
 
@@ -66,9 +67,9 @@ const MainRouter = () => {
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>
-      
+
       <Route path="login" element={<Login />} />
-      <Route path="register" element={<Register/>}/>
+      <Route path="register" element={<Register />} />
 
       <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
