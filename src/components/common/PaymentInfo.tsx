@@ -1,146 +1,226 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { useParams } from "react-router-dom";
-import { m } from "framer-motion";
+import React, { useState, useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+// import { useToast } from '@/components/ui/use-toast';
+import { useToast } from "@/hooks/use-toast";
+import { getPaymentMethod, updatePaymentMethod } from '@/services/payment';
+import { PaymentMethod } from '@/constants/enums';
 
-const PaymentInfo = () => {
-  const { booking_id } = useParams();
-  const [formData, setFormData] = useState({
-    card_name: "",
-    card_number: "",
-    exp_date: "",
-    method: "",
+import visa from '/assets/images/visa-logo.png';
+import mastercard from '/assets/images/master-logo.png';
+import amex from '/assets/images/american-express-logo.png';
+import paypal from '/assets/images/paypal-logo.png';
+
+const paymentSchema = z.object({
+  method: z.enum(['Visa', 'MasterCard', 'American Express', 'PayPal']),
+  card_name: z
+    .string()
+    .min(1, 'Name is required')
+    .regex(/^[a-zA-Z\s]+$/, 'Please enter a valid cardholder name'),
+  card_number: z.string().regex(/^\d{16}$/, 'Invalid card number'),
+  exp_date: z
+    .string()
+    .regex(/^(0[1-9]|[12]\d|3[01])-(0[1-9]|1[0-2])-\d{4}$/, 'Expiration date must be in DD-MM-YYYY')
+    .refine((val) => {
+      const [day, month, year] = val.split('-').map(Number);
+      const expDate = new Date(year, month - 1, day);
+      const now = new Date();
+      return expDate >= now;
+    }, 'Card expired'),
+});
+
+const paymentOptions = [
+  { label: 'Visa', value: 'Visa', img: visa },
+  { label: 'American Express', value: 'American Express', img: amex },
+  { label: 'MasterCard', value: 'MasterCard', img: mastercard },
+  { label: 'PayPal', value: 'PayPal', img: paypal },
+];
+
+export default function PaymentInfo({ booking_id = 1 }: { booking_id?: number }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [initialData, setInitialData] = useState<z.infer<typeof paymentSchema> | null>(null);
+  const { toast } = useToast();
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    watch,
+    formState: { errors, isDirty },
+  } = useForm<z.infer<typeof paymentSchema>>({
+    resolver: zodResolver(paymentSchema),
+    defaultValues: {
+      method: 'Visa',
+      card_name: '',
+      card_number: '',
+      exp_date: '',
+    },
   });
-  const [isEdit, setIsEdit] = useState(false);
-  const [loading, setLoading] = useState(false);
 
-  // Gọi API để lấy thông tin payment
   useEffect(() => {
-    const fetchPayment = async () => {
+    const fetchPaymentInfo = async () => {
       try {
-        const res = await axios.get(`/api/user/payment/${booking_id}`);
-        const { card_name, card_number, exp_date, method } = res.data.data || {};
-        setFormData({
-          card_name: card_name || "",
-          card_number: card_number || "",
-          exp_date: exp_date ? formatExpDate(exp_date) : "",
-          method: method || "",
-        });
+        const data = await getPaymentMethod(booking_id);
+        const payment = data?.data || data;
+        if (payment && payment.card_name) {
+          const formData = {
+            card_name: payment.card_name || '',
+            card_number: payment.card_number || '',
+            exp_date: payment.exp_date || '',
+            method: payment.method || 'Visa',
+          };
+          reset(formData);
+          setInitialData(formData);
+        } else {
+          reset();
+          setInitialData(null);
+        }
       } catch (error) {
-        console.error("Failed to fetch payment:", error);
+        toast({ variant: 'destructive', title: 'Failed to fetch payment info.' });
       }
     };
-    fetchPayment();
-  }, [booking_id]);
 
-  // Format YYYY-MM-DD -> MM/YY
-  const formatExpDate = (date: string) => {
-    const d = new Date(date);
-    const month = `${d.getMonth() + 1}`.padStart(2, "0");
-    const year = `${d.getFullYear()}`.slice(-2);
-    return `${month}/${year}`;
+    fetchPaymentInfo();
+  }, [booking_id, reset, toast]);
+
+  // const onSubmit = async (data: z.infer<typeof paymentSchema>) => {
+  //   try {
+  //     const payload = { booking_id, ...data };
+  //     const res = await updatePaymentMethod(booking_id, payload);
+  //     if (res?.status !== 'success') throw new Error();
+  //     setInitialData(payload);
+  //     setIsEditing(false);
+  //     toast({ title: 'Payment info updated successfully.' });
+  //   } catch {
+  //     toast({ variant: 'destructive', title: 'Failed to update payment info.' });
+  //   }
+  // };
+
+  const onSubmit = async (data: z.infer<typeof paymentSchema>) => {
+  try {
+    const [day, month, year] = data.exp_date.split('-').map(Number);
+    const expDateObj = new Date(year, month - 1, day);
+
+    const payload = {
+      booking_id,
+      ...data,
+      exp_date: expDateObj, // <-- Chuyển từ string sang Date
+    };
+
+    const res = await updatePaymentMethod(booking_id, payload);
+    if (res?.status !== 'success') throw new Error();
+
+    setInitialData(data); // vẫn giữ nguyên vì data là zod type
+    setIsEditing(false);
+    toast({ title: 'Payment info updated successfully.' });
+
+  } catch {
+    toast({ variant: 'destructive', title: 'Failed to update payment info.' });
+  }
+};
+
+  const handleCancel = () => {
+    if (initialData) reset(initialData);
+    else reset();
+    setIsEditing(false);
   };
-
-  // Khi thay đổi input
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
-
-  const handleSave = async () => {
-    try {
-      setLoading(true);
-      const payload = {
-        ...formData,
-        booking_id,
-      };
-      await axios.put(`/api/payment/${booking_id}`, payload);
-      alert("Payment info updated!");
-      setIsEdit(false);
-    } catch (err) {
-      console.error("Failed to update payment:", err);
-      alert("Failed to update payment info");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const onError = (errors: any) => {
+  console.log("Form validation errors:", errors);
+};
   return (
-    <div className="max-w-xl mx-auto p-6 bg-white rounded-md shadow-md">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">Payment</h2>
-        {!isEdit && (
-          <button onClick={() => setIsEdit(true)} className="text-blue-500 hover:underline">
+<form onSubmit={handleSubmit(onSubmit, onError)} className="p-6 bg-white rounded-xl shadow-md">
+      <div className="flex justify-between items-center mb-2">
+        <h2 className="text-xl font-semibold">Payment</h2>
+        {!isEditing && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setIsEditing(true)}
+            className="text-sm text-root-primary-500 hover:text-root-primary-700 hover:bg-transparent"
+          >
             Edit
-          </button>
+          </Button>
         )}
       </div>
 
-      <p className="text-sm text-gray-500 mb-4">
+      <p className="text-sm text-root-gray-500 mb-4">
         Securely Add Or Remove Payment Methods To Make It Easier When You Book.
       </p>
 
-      <div className="space-y-4">
+      <div className="space-y-6 max-w-md">
         <div>
-          <label className="block font-medium mb-1">Name On The Card</label>
-          <input
-            type="text"
-            name="card_name"
-            value={formData.card_name}
-            onChange={handleChange}
-            disabled={!isEdit}
-            className="w-full border rounded p-2"
+          <label className="font-semibold block mb-2">Payment Methods</label>
+          <Controller
+            name="method"
+            control={control}
+            render={({ field }) => (
+              <RadioGroup
+                className="flex justify-between"
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setValue('method', value as PaymentMethod);
+                }}
+                disabled={!isEditing}
+              >
+                {paymentOptions.map((option) => (
+                  <div key={option.value} className="space-y-1 text-center">
+                    <RadioGroupItem
+                      value={option.value}
+                      id={`pm-${option.value}`}
+                      className="peer sr-only"
+                      disabled={!isEditing}
+                    />
+                    <label
+                      htmlFor={`pm-${option.value}`}
+                      className={`w-24 h-8 flex items-center justify-center rounded-md border transition-all cursor-pointer
+                        ${field.value === option.value
+                          ? 'bg-root-primary-50 border-root-primary-500 ring-2 ring-root-primary-200'
+                          : 'bg-root-gray-100 border-root-gray-300 hover:border-root-gray-400'}
+                        disabled:cursor-not-allowed disabled:opacity-50`
+                      }
+                    >
+                      <img src={option.img} alt={option.label} className="max-h-8 max-w-14 object-contain" />
+                    </label>
+                  </div>
+                ))}
+              </RadioGroup>
+            )}
           />
+          {errors.method && <p className="text-red-500 text-sm mt-1">{errors.method.message}</p>}
         </div>
 
         <div>
-          <label className="block font-medium mb-1">Card Number</label>
-          <input
-            type="text"
-            name="card_number"
-            value={formData.card_number}
-            onChange={handleChange}
-            disabled={!isEdit}
-            className="w-full border rounded p-2"
-          />
+          <label className="block font-medium mb-1">Name On The Card <span className="text-red-500">*</span></label>
+          <Input type="text" {...register('card_name')} disabled={!isEditing} />
+          {errors.card_name && <p className="text-red-500 text-sm mt-1">{errors.card_name.message}</p>}
         </div>
 
         <div>
-          <label className="block font-medium mb-1">Exp Date</label>
-          <input
-            type="text"
-            name="exp_date"
-            placeholder="MM/YY"
-            value={formData.exp_date}
-            onChange={handleChange}
-            disabled={!isEdit}
-            className="w-full border rounded p-2"
-          />
+          <label className="block font-medium mb-1">Card Number <span className="text-red-500">*</span></label>
+          <Input type="text" inputMode="numeric" maxLength={16} {...register('card_number')} disabled={!isEditing} />
+          {errors.card_number && <p className="text-red-500 text-sm mt-1">{errors.card_number.message}</p>}
         </div>
+
+        <div>
+          <label className="block font-medium mb-1">Expiration Date (DD-MM-YYYY) <span className="text-red-500">*</span></label>
+          <Input type="text" placeholder="DD-MM-YYYY" {...register('exp_date')} disabled={!isEditing} />
+          {errors.exp_date && <p className="text-red-500 text-sm mt-1">{errors.exp_date.message}</p>}
+        </div>
+
+        {isEditing && (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
+            <Button type="submit" className="bg-root-primary-600 text-white hover:bg-root-primary-700" disabled={!isDirty}>Save</Button>
+          </div>
+        )}
       </div>
-
-      {isEdit && (
-        <div className="flex justify-end gap-2 mt-6">
-          <button
-            onClick={() => setIsEdit(false)}
-            className="px-4 py-2 border rounded text-gray-700"
-            disabled={loading}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            className="px-4 py-2 bg-blue-600 text-white rounded"
-            disabled={loading}
-          >
-            {loading ? "Saving..." : "Save"}
-          </button>
-        </div>
-      )}
-    </div>
+    </form>
   );
-};
-
-export default PaymentInfo;
+}

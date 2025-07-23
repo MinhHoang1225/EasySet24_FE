@@ -9,10 +9,6 @@ export const handlePayment = async (
   return res.data;
 };
 
-
-
-import api from "@/services/api";
-
 export const getPaymentMethod = async (booking_id: number) => {
   const res = await api.get(`/api/payment/${booking_id}`);
   return res.data;
