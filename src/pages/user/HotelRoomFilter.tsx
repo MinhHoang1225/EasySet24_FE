@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import useRoomFilter from '@/hooks/useFilter';
-import { ROOM_TYPES, FACILITIES, FLOORS, GUEST_RATINGS, ROOM_STATUSES } from '@/constants';
+import { FACILITIES, FLOORS, GUEST_RATINGS } from '@/constants/rooms';
 
 const HotelRoomFilter = () => {
   const {
@@ -20,14 +20,11 @@ const HotelRoomFilter = () => {
     loading,
     error,
     openFacilities,
-    openRoomType,
     setOpenFacilities,
-    setOpenRoomType,
     handleSearch,
     updateRange,
     updateFacilities,
     updateGuestRating,
-    updateRoomType,
     updateFloor,
     updateMinPrice,
     updateMaxPrice,
@@ -138,24 +135,6 @@ const HotelRoomFilter = () => {
                   className="flex flex-col"
                 >
                   {GUEST_RATINGS.map((option) => (
-                    <div key={option.id} className="flex items-center space-x-2">
-                      <RadioGroupItem value={option.id} id={option.id} />
-                      <Label htmlFor={option.id} className="text-xs text-muted-foreground">
-                        {option.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <h3 className="text-lg font-semibold text-[#565656]">Room Type</h3>
-                <RadioGroup
-                  value={filterState.roomType || ''}
-                  onValueChange={updateRoomType}
-                  className="flex flex-col"
-                >
-                  {ROOM_TYPES.map((option) => (
                     <div key={option.id} className="flex items-center space-x-2">
                       <RadioGroupItem value={option.id} id={option.id} />
                       <Label htmlFor={option.id} className="text-xs text-muted-foreground">

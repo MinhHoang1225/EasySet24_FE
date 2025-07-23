@@ -7,6 +7,8 @@ import {
   PaymentStatus,
 } from '@/constants/enums';
 
+import { RoomLevel } from '@/constants/rooms';
+
 export interface User {
   user_id: number;
   name: string;
@@ -207,6 +209,5 @@ export interface RoomSearchFormValues {
   check_in: Date;
   check_out: Date;
   people: number;
-  room_type: string;
-  deal?: string;
+  room_level: RoomLevel;
 }

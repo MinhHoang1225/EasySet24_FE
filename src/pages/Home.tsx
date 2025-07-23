@@ -5,7 +5,6 @@ import { useRooms } from '@/hooks/useRooms';
 import { Card } from '@/components/ui/card';
 import { getAccessToken } from '@/lib/auth';
 import LandingPage from './LandingPage';
-
 const Home: React.FC = () => {
   const token = getAccessToken();
   const navigate = useNavigate();
@@ -26,6 +25,7 @@ const Home: React.FC = () => {
         alt="Banner"
         className="block w-full h-auto"
       />
+      <SearchBar />
       <section className="flex-col items-center mx-10 ">
         <h2 className="mb-2 text-3xl font-bold">Explore Stays In Trending Destinations</h2>
         <p className="mb-8 text-lg font-semibold">Find hot Stays!</p>

@@ -6,19 +6,29 @@ export enum RoomStatus {
 }
 
 export enum RoomType {
-  SINGLE = 'Single bed',
-  DOUBLE = 'Double bed',
-  TRIPLE = 'Triple bed',
-  VIP = 'VIP',
+  SINGLE = 'Single',
+  DOUBLE = 'Double',
+  TRIPLE = 'Triple',
+}
+
+export const ROOM_TYPES = [
+  { id: RoomType.SINGLE, label: 'Single' },
+  { id: RoomType.DOUBLE, label: 'Double' },
+  { id: RoomType.TRIPLE, label: 'Triple' },
+];
+
+export enum RoomLevel {
+  VIP = 'Vip',
+  LUXURY = 'Luxury',
+  STANDARD = 'Standard',
 }
 
 export const ROOM_STATUSES = Object.values(RoomStatus);
 
-export const ROOM_TYPES = [
-  { id: RoomType.SINGLE, label: 'Single Bed' },
-  { id: RoomType.DOUBLE, label: 'Double Bed' },
-  { id: RoomType.TRIPLE, label: 'Triple Bed' },
-  { id: RoomType.VIP, label: 'VIP' },
+export const ROOM_LEVEL = [
+  { id: RoomLevel.VIP, label: 'Vip' },
+  { id: RoomLevel.LUXURY, label: 'Luxury' },
+  { id: RoomLevel.STANDARD, label: 'Standard' },
 ];
 
 export const FACILITIES = [

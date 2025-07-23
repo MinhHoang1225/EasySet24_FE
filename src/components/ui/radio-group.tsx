@@ -28,9 +28,8 @@ const RadioGroupItem = React.forwardRef<
       )}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator className="flex items-center justify-center w-full h-full border-root-primary-500">
-        {' '}
-        <Circle className="w-2.667 h-2.667 fill-root-primary-500" />
+      <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
+        <Circle className="h-3.5 w-3.5 fill-root-primary-500 stroke-white" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );
@@ -38,3 +37,9 @@ const RadioGroupItem = React.forwardRef<
 RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
 
 export { RadioGroup, RadioGroupItem };
+export const customRadioClass =
+  'aspect-square h-4 w-4 rounded-full border border-root-primary-500 \
+   data-[state=checked]:bg-root-primary-500 \
+   data-[state=checked]:border-root-primary-500 \
+   text-root-primary-500 shadow \
+   focus:outline-none focus-visible:ring-1 focus-visible:ring-root-primary-500';

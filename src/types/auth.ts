@@ -42,6 +42,8 @@ export type RegisterPayload = {
   email: string;
   password: string;
   role?: string; 
+  firstname: string;
+  lastname: string;
 };
 
 export type RegisterResponse = {

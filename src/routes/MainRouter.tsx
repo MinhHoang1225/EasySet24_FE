@@ -20,6 +20,8 @@ import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
 
+import FeedbackForm from '@/pages/user/ProfileFeedback';
+
 const MainRouter = () => {
   const isAuthenticated = !!getAccessToken();
 
@@ -46,6 +48,7 @@ const MainRouter = () => {
         }
       >
         <Route path="/user/profile" element={<Profile />} />
+        <Route path="/profile/feedback" element={<FeedbackForm />} />
       </Route>
 
       {/* Admin routes */}

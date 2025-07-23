@@ -54,6 +54,20 @@ export enum RoomType {
   TRIPLE = 'Triple'
 }
 
+export enum Month {
+  Jan = 1,
+  Feb,
+  Mar,
+  Apr,
+  May,
+  Jun,
+  Jul,
+  Aug,
+  Sep,
+  Oct,
+  Nov,
+  Dec,
+}
 
 
 

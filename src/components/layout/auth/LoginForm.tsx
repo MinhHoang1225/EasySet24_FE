@@ -16,10 +16,12 @@ import { login } from "@/services/auth";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { UserRole } from "@/constants/role";
+import { setAuthStorage } from "@/utils/storage";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  rememberMe: z.boolean().optional(),
 });
 
 export default function LoginForm() {
@@ -28,48 +30,47 @@ export default function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
+      rememberMe: false,
     },
   });
 
   const [loading, setLoading] = useState(false);
   const [generalError, setGeneralError] = useState("");
   const navigate = useNavigate();
+
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
-  try {
-    setLoading(true);
-    setGeneralError("");
+    try {
+      setLoading(true);
+      setGeneralError("");
 
-    const res = await login(data);
-    const { user, accessToken: token } = res;
-    
+      const res = await login(data);
+      const { user, accessToken: token } = res;
 
-    if (!user || !token) {
-      throw new Error("Invalid login response from server");
+      if (!user || !token) {
+        throw new Error("Invalid login response from server");
+      }
+
+      setAuthStorage(token, user, data.rememberMe ?? false);
+
+      if (user.role === UserRole.ADMIN) {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/");
+      }
+    } catch (error: any) {
+      console.log("❌ Error:", error);
+      setGeneralError(
+        error?.response?.data?.message || error?.message || "Invalid credentials"
+      );
+    } finally {
+      setLoading(false);
     }
+  };
 
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
-
-    if (user.role === UserRole.ADMIN) {
-      navigate("/admin/dashboard");
-    } else {
-      navigate("/");
-    }
-  } catch (error: any) {
-    
-    console.log("❌ Error:", error);
-    setGeneralError(
-      error?.response?.data?.message || error?.message || "Invalid credentials"
-    );
-  } finally {
-    setLoading(false);
-  }
-};
- 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="pt-16 space-y-6 w-96">
-        <h1 className="text-xl font-bold">Login</h1>
+        <h1 className="text-xl font-bold text-black">Login</h1>
         <p className="text-xs text-black">
           Login to access your EasySet24 account
         </p>
@@ -87,7 +88,7 @@ export default function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   {...field}
-                  className="w-full"
+                  className="w-full border-root-gray-400"
                 />
               </FormControl>
               <FormMessage />
@@ -105,7 +106,7 @@ export default function LoginForm() {
                   type="password"
                   placeholder="Enter your password"
                   {...field}
-                  className="w-full"
+                  className="w-full border-root-gray-400"
                 />
               </FormControl>
               <FormMessage />
@@ -114,10 +115,25 @@ export default function LoginForm() {
         />
 
         <div className="flex items-center justify-between text-sm text-gray-500 w-400">
-          <label className="flex items-center gap-2">
-            <Input type="checkbox" className="w-6 h-6 border border-grey-300" />
-            Remember me
-          </label>
+          <FormField
+            control={form.control}
+            name="rememberMe"
+            render={({ field }) => (
+              <FormItem className="flex items-center space-x-2">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                    className="w-5 h-5 border border-gray-300 flex items-center justify-center mt-2"
+                  />
+                </FormControl>
+                <FormLabel className="text-sm font-normal m-0">Remember me</FormLabel>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <a href="#" className="text-root-primary-500 hover:underline">
             Forgot Password?
           </a>
@@ -130,7 +146,7 @@ export default function LoginForm() {
         <p className="mt-4 text-center text-black w-400 text-xs">
           Don't have an account in EasySet24 yet?{" "}
           <a href="/register" className="text-root-primary-500 hover:underline">
-            Register!
+            Register
           </a>
         </p>
       </form>

@@ -14,6 +14,8 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['752b-113-23-32-69.ngrok-free.app'],
+    host: true,
+    port: 5173,
+    allowedHosts: ['.ngrok-free.app'],
   },
 });

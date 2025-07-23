@@ -13,3 +13,17 @@ export interface DashboardDeal {
   total_rooms: string;
   used_rooms: string;
 }
+
+export interface DashboardFeedback {
+  customer_name: string;
+  room_name: string;
+  comment: string;
+  rating: number;
+  submitted_at: string; 
+}
+
+export interface DashboardChart{
+  room_name: string;
+  total_bookings:  number;
+}
+
