@@ -18,11 +18,12 @@ export interface DashboardFeedback {
   customer_name: string;
   room_name: string;
   comment: string;
+  rating: number;
   submitted_at: string; 
 }
 
-export interface DashboardChartOccupancy {
-  month: string;
-  value: string; // Percentage as a string, e.g., "0%"
+export interface DashboardChart{
+  room_name: string;
+  total_bookings:  number;
 }
 

@@ -20,7 +20,10 @@ const RadioGroupItem = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={cn(
-        'aspect-square h-4 w-4 rounded-full border border-primary text-primary shadow focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'aspect-square h-4 w-4 rounded-full border border-[#A6A6A6]',
+        'focus:outline-none focus:ring-0 focus:border-transparent',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[state=checked]:border-root-primary-500',
         className
       )}
       {...props}
@@ -34,7 +37,6 @@ const RadioGroupItem = React.forwardRef<
 RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
 
 export { RadioGroup, RadioGroupItem };
-
 export const customRadioClass =
   'aspect-square h-4 w-4 rounded-full border border-root-primary-500 \
    data-[state=checked]:bg-root-primary-500 \

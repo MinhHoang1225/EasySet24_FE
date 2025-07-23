@@ -32,10 +32,8 @@ const BookingSchema = z.object({
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
   phone: z.string().min(1, 'Phone number is required'),
-  region: z.string().min(1, 'Region/Contry is required'),
   mainGuest: z.enum(['self', 'someoneElse']),
   assistance: z.string().optional(),
-
   cardName: z.string().min(2, 'Card name required'),
   cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
   expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
@@ -63,9 +61,7 @@ export default function BookingCheckoutPage() {
       lastName: user?.lastName || '',
       email: user?.email || '',
       phone: user?.phone || '',
-      region: user?.address || '',
       mainGuest: 'self',
-      assistance: '',
       cardName: '',
       cardNumber: '',
       expiryDate: '',
@@ -138,7 +134,6 @@ export default function BookingCheckoutPage() {
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div className="text-red-500">{error}</div>;
-
   return (
     <Form {...form}>
       <form
