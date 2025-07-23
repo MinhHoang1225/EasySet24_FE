@@ -1,5 +1,6 @@
 import api from '@/lib/axios';
 import { Room } from '@/types/room';
+import { RoomWithDetails, RoomListResponse } from '@/types/index';
 
 export const getAllRooms = async (): Promise<Room[]> => {
   const res = await api.get('/api/rooms');

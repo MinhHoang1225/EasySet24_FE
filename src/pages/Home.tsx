@@ -4,7 +4,7 @@ import SearchBar from '@/components/common/SearchBar';
 import { useRooms } from '@/hooks/useRooms';
 import { Card } from '@/components/ui/card';
 import { getAccessToken } from '@/lib/auth';
-
+import LandingPage from './LandingPage';
 const Home: React.FC = () => {
   const token = getAccessToken();
   const navigate = useNavigate();
@@ -15,29 +15,17 @@ const Home: React.FC = () => {
   };
 
   if (token) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to the Application</h1>
-        <p className="mb-6 text-lg">You are logged in!</p>
-        <div className="space-x-4">
-          <a
-            href="/user/profile"
-            className="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
-          >
-            Go to Profile
-          </a>
-          <a href="/logout" className="px-4 py-2 text-white bg-gray-500 rounded hover:bg-gray-600">
-            Log Out
-          </a>
-        </div>
-      </div>
-    );
+    return <LandingPage />;
   }
 
   return (
     <>
-      <img src='./public/assets/images/banner-guest.png' alt="Banner" className="block w-full h-auto" />
-      <SearchBar onSearch={(searchParams) => console.log(searchParams)} />
+      <img
+        src="./public/assets/images/banner-guest.png"
+        alt="Banner"
+        className="block w-full h-auto"
+      />
+      <SearchBar />
       <section className="flex-col items-center mx-10 ">
         <h2 className="mb-2 text-3xl font-bold">Explore Stays In Trending Destinations</h2>
         <p className="mb-8 text-lg font-semibold">Find hot Stays!</p>

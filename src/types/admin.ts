@@ -27,4 +27,3 @@ export interface DashboardChart{
   total_bookings:  number;
 }
 
-
