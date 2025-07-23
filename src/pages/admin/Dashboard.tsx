@@ -147,18 +147,8 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
         <div className="grid grid-cols-5 gap-4 m-5">
-          <div className="col-span-3">
-            {/* <div className="bg-white p-6 rounded-lg h-[250px]">
-              <div className="text-xl text-adminLayout-dashboard-100">Room status</div>
-              <div className="grid grid-cols-2 gap-6 pt-5 text-base gap-y-2 text-adminLayout-dashboard-600">
-                {roomStatusData?.map((item, index) => (
-                  <div key={index} className="grid grid-cols-2 py-4">
-                    <span>{item.label}</span>
-                    <span className="text-center">{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div> */}
+          <div className='col-span-3'>
+
             <div className="bg-white p-6 rounded-lg h-[565px]">
               <div className="flex justify-between">
                 <h2 className="mb-4 text-xl text-adminLayout-dashboard-100">
