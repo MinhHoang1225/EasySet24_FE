@@ -3,7 +3,6 @@ import {
   ApiResponse,
   BookingData,
   BookingDetail,
-  BookingResponse,
   CreateBookingPayload,
 } from '@/types/booking';
 import { RoomData } from '@/types/room';
