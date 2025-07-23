@@ -1,7 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import App from '../App';
 import ProtectedRoute from './ProtectedRoute';
-import { getAccessToken } from '@/lib/auth';
 
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
@@ -19,12 +17,9 @@ import GuestPage from '@/pages/admin/Guest';
 import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
-
 import FeedbackForm from '@/pages/user/ProfileFeedback';
 
 const MainRouter = () => {
-  const isAuthenticated = !!getAccessToken();
-
   return (
     <Routes>
       {/* Public routes with UserLayout */}
@@ -34,14 +29,14 @@ const MainRouter = () => {
         <Route path="/bookings/:id" element={<BookingCheckout />} />
       </Route>
 
-      {/* Public routes without UserLayout */}
+      {/* Public routes without layout */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
       {/* Protected user routes */}
       <Route
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          <ProtectedRoute roles={['user']}>
             <UserLayout />
           </ProtectedRoute>
         }
@@ -50,11 +45,11 @@ const MainRouter = () => {
         <Route path="/profile/feedback" element={<FeedbackForm />} />
       </Route>
 
-      {/* Admin routes */}
+      {/* Protected admin routes */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          <ProtectedRoute roles={['admin']}>
             <AdminLayout />
           </ProtectedRoute>
         }
@@ -64,12 +59,7 @@ const MainRouter = () => {
         <Route path="guests" element={<GuestPage />} />
       </Route>
 
-      {/* Catch-all */}
-      <Route path="/" element={<Home />}></Route>
-      
-      <Route path="login" element={<Login />} />
-      <Route path="register" element={<Register/>}/>
-
+      {/* Other routes */}
       <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
