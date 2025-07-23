@@ -69,7 +69,7 @@ export default function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="pt-16 space-y-6 w-96">
-        <h1 className="text-xl font-bold">Login</h1>
+        <h1 className="text-xl font-bold text-black">Login</h1>
         <p className="text-xs text-black">
           Login to access your EasySet24 account
         </p>
@@ -87,7 +87,7 @@ export default function LoginForm() {
                   type="email"
                   placeholder="Enter your email"
                   {...field}
-                  className="w-full"
+                  className="w-full border-root-gray-400"
                 />
               </FormControl>
               <FormMessage />
@@ -105,7 +105,7 @@ export default function LoginForm() {
                   type="password"
                   placeholder="Enter your password"
                   {...field}
-                  className="w-full"
+                  className="w-full border-root-gray-400"
                 />
               </FormControl>
               <FormMessage />
@@ -130,7 +130,7 @@ export default function LoginForm() {
         <p className="mt-4 text-center text-black w-400 text-xs">
           Don't have an account in EasySet24 yet?{" "}
           <a href="/register" className="text-root-primary-500 hover:underline">
-            Register!
+            Register
           </a>
         </p>
       </form>

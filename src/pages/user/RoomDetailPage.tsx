@@ -66,14 +66,15 @@ export default function RoomDetailPage() {
     if (!room) return;
 
     try {
-      const bookingId = await createBooking({
+      const result = await createBooking({
         roomId: room.room_id,
-        checkInDate: checkInDate,
-        checkOutDate: checkOutDate,
+        checkInDate,
+        checkOutDate,
         totalGuests: 1,
       });
 
-      navigate(`/bookings/${bookingId}`);
+      const userId = result.user_id;
+      navigate(`/bookings/${userId}`);
       alert('Booking successfully!');
     } catch (err: any) {
       alert(err.response?.data?.errors?.[0] || err.message);

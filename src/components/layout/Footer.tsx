@@ -71,7 +71,7 @@ const SocialIcons = () => (
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-neutral-100">
+    <footer className="w-full bg-neutral-100 pt-2">
       <div className="px-4 mx-auto max-w-7xl md:px-10">
         <div className="flex flex-wrap justify-between gap-6 mt-12">
           {footerSections.map(({ title, items }) => (
