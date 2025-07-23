@@ -16,6 +16,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { requestEmailChange } from '@/services/auth';
 import { EmailVerifyModal } from './EmailVerifyModal';
 import { useState } from 'react';
+import { useToast } from '@/components/ui/use-toast'; // ✅ thay react-hot-toast
 
 const EmailSchema = z.object({
   currentEmail: z.string().email('Invalid current email'),
@@ -34,8 +35,10 @@ type Props = {
 
 export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
   const user = getCurrentUser();
+
   const [isEmailVerifyModalOpen, setIsEmailVerifyModalOpen] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string>('');
+  const { toast } = useToast(); // ✅ dùng toast từ shadcn
 
   const form = useForm<EmailFormValues>({
     resolver: zodResolver(EmailSchema),
@@ -47,21 +50,21 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
 
   const handleSubmit = async (values: EmailFormValues) => {
     try {
-      if (!user?.id) throw new Error('User not authenticated');
+      await requestEmailChange({ userId: user.id, ...values });
 
-      const payload = {
-        userId: user.id,
-        ...values,
-      };
+      toast({
+        title: 'Verification Sent',
+        description: 'A verification code has been sent to your new email.',
+      });
 
-      await requestEmailChange(payload);
-      alert("We’ve sent a verification code to your new email");
-
-      setPendingEmail(values.newEmail); 
-      setIsEmailVerifyModalOpen(true);  
-      form.reset();
-    } catch (error) {
-      console.error('Failed to request email change:', error);
+      setPendingEmail(values.newEmail);
+      setIsEmailVerifyModalOpen(true);
+    } catch (err) {
+      toast({
+        title: 'Error',
+        description: 'Failed to send verification email.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -82,7 +85,7 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
                   <FormItem>
                     <FormLabel>Current Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="your@email.com" {...field} />
+                      <Input placeholder="your@email.com" {...field} disabled />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -109,17 +112,16 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
         </DialogContent>
       </Dialog>
 
-  
       <EmailVerifyModal
         open={isEmailVerifyModalOpen}
         onOpenChange={setIsEmailVerifyModalOpen}
         email={pendingEmail}
         onVerifySuccess={() => {
           setIsEmailVerifyModalOpen(false);
-          onOpenChange(false); 
+          onOpenChange(false);
+          form.reset();
         }}
       />
     </>
   );
 };
-

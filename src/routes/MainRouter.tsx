@@ -49,6 +49,7 @@ const MainRouter = () => {
       >
         <Route path="/user/profile" element={<Profile />} />
         <Route path="/profile/feedback" element={<FeedbackForm />} />
+        <Route path="/change" element={<ChangeEmailModal />} />
       </Route>
 
       {/* Admin routes */}
@@ -64,7 +65,6 @@ const MainRouter = () => {
         <Route path="rooms" element={<Rooms />} />
         <Route path="guests" element={<GuestPage />} />
       </Route>
-      <Route path="/change" element={<ChangeEmailModal />} />
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>

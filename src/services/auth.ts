@@ -17,7 +17,7 @@ export const requestEmailChange = async (data: {userId:number, newEmail: string 
   const res = await api.post('/api/request-email-change', data);
   return res.data;
 };
-export const verifyEmailChange = async (data: { userId:number,newEmail: string, otp: string }) => {
+export const verifyEmailChange = async (data: { userId:number,newEmail: string, otp: number }) => {
   const res = await api.post('/api/verify-email-change', data);
   return res.data;
 };

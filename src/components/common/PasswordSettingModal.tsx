@@ -1,11 +1,10 @@
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   Form,
   FormField,
@@ -13,20 +12,27 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-} from "@/components/ui/form";
+} from '@/components/ui/form';
 
-import { changePassword } from "@/services/auth";
-import { getCurrentUser } from "@/lib/auth";
+import { changePassword } from '@/services/auth';
+import { getCurrentUser } from '@/lib/auth';
+import { useToast } from '@/components/ui/use-toast'; // ✅ thay thế react-hot-toast
+
+import { useState } from 'react';
 
 const schema = z
   .object({
-    currentPassword: z.string().min(6, "Current password must be at least 6 characters"),
-    newPassword: z.string().min(6, "New password must be at least 6 characters"),
-    confirmPassword: z.string().min(6, "Confirm password must be at least 6 characters"),
+    currentPassword: z.string().min(6, 'Current password must be at least 6 characters'),
+    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+    confirmPassword: z.string().min(6, 'Confirm password must be at least 6 characters'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: 'New password must be different from current password',
+    path: ['newPassword'],
   });
 
 type FormData = z.infer<typeof schema>;
@@ -40,19 +46,34 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
   });
-const user=getCurrentUser();
-  const onSubmit = async (data: FormData) => {
+
+  const [loading, setLoading] = useState(false);
+  const user = getCurrentUser();
+  const { toast } = useToast(); // ✅ dùng toast từ shadcn
+
+  const handleSubmit = async (values: FormData) => {
+    setLoading(true);
     try {
       await changePassword({
-        userId:user?.id,
-        currentPassword: data.currentPassword,
-        newPassword: data.newPassword,
-        confirmPassword:data.confirmPassword
+        userId: user?.id,
+        ...values,
       });
+
+      toast({
+        title: 'Password updated',
+        description: 'Your password has been updated successfully.',
+      });
+
+      form.reset();
       onOpenChange(false);
-      alert ("Your password has been changed successfully")
-    } catch (err: any) {
-      console.error("Change password error:", err);
+    } catch (err) {
+      toast({
+        title: 'Update failed',
+        description: 'Failed to update password. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -69,7 +90,7 @@ const user=getCurrentUser();
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 mt-4">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5 mt-4">
             <FormField
               control={form.control}
               name="currentPassword"
@@ -77,7 +98,7 @@ const user=getCurrentUser();
                 <FormItem>
                   <FormLabel>Current Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************"/>
+                    <Input type="password" {...field} placeholder="******************" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,7 +112,7 @@ const user=getCurrentUser();
                 <FormItem>
                   <FormLabel>New Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************"/>
+                    <Input type="password" {...field} placeholder="******************" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -105,7 +126,7 @@ const user=getCurrentUser();
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="*******************"/>
+                    <Input type="password" {...field} placeholder="*******************" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -116,7 +137,9 @@ const user=getCurrentUser();
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Save</Button>
+              <Button type="submit" disabled={loading}>
+                {loading ? 'Saving...' : 'Save'}
+              </Button>
             </div>
           </form>
         </Form>

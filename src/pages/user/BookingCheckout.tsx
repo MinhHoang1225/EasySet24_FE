@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useToast } from '@/components/ui/use-toast';
 
 import { getUserBookings, getRoomById } from '@/services/bookingService';
 import { handlePayment } from '@/services/payment';
@@ -11,17 +12,22 @@ import { Button } from '@/components/ui/button';
 
 import GuestInfoCard from '@/components/bookingCheckout/GuestInforCard';
 import HotelInformationCard from '@/components/bookingCheckout/HotelInformationCard';
-import BookingDetailsCard from '@/components/bookingCheckout/BookingDetailsCard';
-import AddtoStayCard from '@/components/bookingCheckout/AddtoStayCard';
+import PaymentDetailsCard from '@/components/bookingCheckout/PaymentDetailsCard';
+// import AddtoStayCard from '@/components/bookingCheckout/AddtoStayCard';
 import BankCard from '@/components/bookingCheckout/BankCard';
+import PaymentMethodCard from '@/components/bookingCheckout/paymentMethod';
 
 import { PaymentMethod } from '@/constants/enums';
 import { BookingDetail } from '@/types/booking';
 import { RoomData } from '@/types/room';
 import { CreatePaymentDTO } from '@/types';
+import { Card } from '@/components/ui/card';
+import { getCurrentUser } from '@/lib/auth';
+import BookingDetailsCard from '@/components/bookingCheckout/BookingDetailCard';
+import { convertExpiryToDate } from '@/utils/formatDate';
 
 const BookingSchema = z.object({
-  name: z.string().min(1, 'Full name is required'),
+  firstName: z.string().min(1, 'Full name is required'),
   middleName: z.string().optional(),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
@@ -31,14 +37,8 @@ const BookingSchema = z.object({
   assistance: z.string().optional(),
 
   cardName: z.string().min(2, 'Card name required'),
-  cardNumber: z
-    .string()
-    .regex(/^\d{13,19}$/, 'Card number invalid'),
-  expiryDate: z
-    .string()
-    .regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
-  cvv: z.string().regex(/^\d{3,4}$/, 'CVV must be 3 or 4 digits'),
-
+  cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
+  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
   paymentMethod: z.nativeEnum(PaymentMethod),
 });
 export type BookingFormValues = z.infer<typeof BookingSchema>;
@@ -46,25 +46,29 @@ export type BookingFormValues = z.infer<typeof BookingSchema>;
 export default function BookingCheckoutPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const user = getCurrentUser();
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(BookingSchema),
     defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
+      firstName: user?.firstName || '',
+      middleName: '',
+      lastName: user?.lastName || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      region: user?.address || '',
       mainGuest: 'self',
       assistance: '',
       cardName: '',
       cardNumber: '',
       expiryDate: '',
-      cvv: '',
       paymentMethod: PaymentMethod.Visa,
     },
   });
@@ -93,28 +97,42 @@ export default function BookingCheckoutPage() {
   }, [id]);
 
   const onSubmit = async (data: BookingFormValues) => {
+    console.log('✅ SUBMIT DATA:', data);
+
     if (!booking?.booking_id) {
-      alert('Missing booking ID');
+      toast({
+        title: 'Booking not found',
+        description: "We couldn't find your booking. Please try again.",
+        variant: 'destructive',
+      });
       return;
     }
+
     try {
       const payload: CreatePaymentDTO = {
         booking_id: booking.booking_id,
-        amount: booking.total_price || 0,
+        amount: booking.total_discounted_price || 0,
         method: data.paymentMethod,
         card_name: data.cardName,
         card_number: data.cardNumber,
-        exp_date: data.expiryDate, 
+        exp_date: convertExpiryToDate(data.expiryDate),
       };
 
-      const result = await handlePayment(payload);
+      await handlePayment(payload);
 
-      alert('Payment successful!');
-      console.log('Payment result:', result);
+      toast({
+        title: 'Booking Confirmed',
+        description: 'Thank you! Your booking is now confirmed.',
+      });
+
       navigate('/payment-confirmed');
     } catch (err) {
-      console.error('Payment failed:', err);
-      alert('Payment failed!');
+      console.error('❌ Payment failed:', err);
+      toast({
+        title: 'Payment Error',
+        description: 'There was an error processing your payment. Please try again.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -125,22 +143,22 @@ export default function BookingCheckoutPage() {
     <Form {...form}>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col lg:flex-row gap-6 px-6 py-10 max-w-[1440px] mx-auto"
+        className="flex flex-col lg:flex-row gap-6 px-6 py-10 mx-auto"
       >
         <div className="w-full lg:w-[519px]">
           <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
-          <BookingDetailsCard booking={booking} control={form.control} />
+          <PaymentDetailsCard booking={booking} control={form.control} />
         </div>
         <div className="w-full lg:flex-1 space-y-6">
           <GuestInfoCard form={form} />
-          <AddtoStayCard />
-          <div className="flex flex-col items-end">
+          <PaymentMethodCard control={form.control} />
+          <BookingDetailsCard booking={booking} control={form.control} />
+          <Card className="flex flex-col items-end relative">
             <BankCard form={form} />
-
-            <Button type="submit" className="w-full max-w-[200px]">
+            <Button type="submit" className="m-5 w-full max-w-[200px] relative">
               Pay Now
             </Button>
-          </div>
+          </Card>
         </div>
       </form>
     </Form>

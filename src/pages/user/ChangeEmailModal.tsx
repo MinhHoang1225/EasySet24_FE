@@ -9,6 +9,17 @@ const AccountSecuritySettings: React.FC = () => {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
+  const settingsOptions = [
+    {
+      label: 'Email',
+      onClick: () => setIsEmailModalOpen(true),
+    },
+    {
+      label: 'Password',
+      onClick: () => setIsPasswordModalOpen(true),
+    },
+  ];
+
   return (
     <Card className="w-full max-w-xl mx-auto">
       <CardHeader>
@@ -19,28 +30,21 @@ const AccountSecuritySettings: React.FC = () => {
           actively using.
         </p>
       </CardHeader>
-      <CardContent className=" flex flex-col gap-4">
-        <div className="flex flex-col space-y-3 max-w-xs ">
-          <Button
-            variant="profile"
-            className="border border-root-gray-500 w-full "
-            onClick={() => setIsEmailModalOpen(true)}
-          >
-            <span className="flex items-start">
-              Email
-              <ChevronRight />
-            </span>
-          </Button>
-          <Button
-            variant="profile"
-            className="border border-root-gray-500"
-            onClick={() => setIsPasswordModalOpen(true)}
-          >
-            <span className="flex items-start">
-              Password
-              <ChevronRight />
-            </span>
-          </Button>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-col space-y-3 max-w-xs">
+          {settingsOptions.map(({ label, onClick }) => (
+            <Button
+              key={label}
+              variant="profile"
+              className="border border-root-gray-500 w-full"
+              onClick={onClick}
+            >
+              <span className="flex items-start justify-between w-full">
+                {label}
+                <ChevronRight />
+              </span>
+            </Button>
+          ))}
         </div>
       </CardContent>
 

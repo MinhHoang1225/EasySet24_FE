@@ -7,22 +7,22 @@ import clsx from 'clsx';
 import { RoomSearchFormValues } from '@/components/common/SearchBar';
 
 const offers = [
-  { img: './public/assets/images/offer-1.png', label: 'Loyalty Discounts', colSpan: 3 },
-  { img: './public/assets/images/offer-2.png', label: 'Early Booking Discounts', colSpan: 6 },
-  { img: './public/assets/images/offer-3.png', label: 'Last-Minute Deals', colSpan: 3 },
-  { img: './public/assets/images/offer-4.png', label: 'Family Packages', colSpan: 3 },
-  { img: './public/assets/images/offer-5.png', label: 'Birthday Or Anniversary Specials', colSpan: 6 },
-  { img: './public/assets/images/offer-6.png', label: 'Referral Programs', colSpan: 3 },
+  { img: '/public/assets/images/offer-1.png', label: 'Loyalty Discounts', colSpan: 3 },
+  { img: '/public/assets/images/offer-2.png', label: 'Early Booking Discounts', colSpan: 6 },
+  { img: '/public/assets/images/offer-3.png', label: 'Last-Minute Deals', colSpan: 3 },
+  { img: '/public/assets/images/offer-4.png', label: 'Family Packages', colSpan: 3 },
+  { img: '/public/assets/images/offer-5.png', label: 'Birthday Or Anniversary Specials', colSpan: 6 },
+  { img: '/public/assets/images/offer-6.png', label: 'Referral Programs', colSpan: 3 },
 ];
 
 const comparisonItems = [
   {
-    image: './public/assets/images/compare-left.png',
+    image: '/public/assets/images/compare-left.png',
     title:
       'Booking offers with the highest reviews. Cheshire Hotels, offering a benchmark to an exceptional quality.',
   },
   {
-    image: './public/assets/images/compare-right.png',
+    image: '/public/assets/images/compare-right.png',
     title: 'Ring in the New Year with iconic moments and unforgettable memories in New York City.',
   },
 ];
@@ -77,7 +77,7 @@ export default function LandingPage() {
 
       <section className="special-offers-cards px-6 md:px-10">
         <img
-          src='./public/assets/images/special-offers-cards.png'
+          src='/public/assets/images/special-offers-cards.png'
           alt="Special Offers Cards"
           className="object-cover w-full h-full"
         />
@@ -129,7 +129,7 @@ export default function LandingPage() {
       </section>
 
       <section className="back-review-card">
-        <img src='./public/assets/images/back-review-card.png' className="w-full" alt="Back Review Card" />
+        <img src='/public/assets/images/back-review-card.png' className="w-full" alt="Back Review Card" />
       </section>
     </div>
   );

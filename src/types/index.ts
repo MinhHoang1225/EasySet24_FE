@@ -143,6 +143,7 @@ export interface CreatePaymentDTO {
 }
 
 
+
 export interface FavoriteRoom {
   favorite_room_id: number;
   user_id: number;
