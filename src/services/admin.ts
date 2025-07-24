@@ -4,6 +4,8 @@ import type {
   DashboardDeal,
   DashboardFeedback,
   DashboardChart,
+  GuestList,
+  Pagination
 } from '@/types/admin';
 
 export const getDashboardStatus = async (): Promise<DashboardStatus> => {
@@ -28,5 +30,23 @@ export const getDashboardTop5mostBookedRooms = async (): Promise<DashboardChart[
 
 export const getDashboardHotelFeedback = async (): Promise<DashboardFeedback[]> => {
   const res = await api.get('/api/admin/dashboard-hotel-feedback');
+  return res.data;
+};
+
+export const getGuestList = async (page: number, perPage: number): Promise<{data: GuestList[]; pagination: Pagination;}> => {
+  const res = await api.get('/api/admin/guest-list', 
+    {params: {
+      page,
+      limit: perPage,
+    },
+  });
+  return {
+    data: res.data.guests, 
+    pagination: res.data.pagination,
+  }
+};
+
+export const updateUserStatus = async (user_id:number, status:string) => {
+  const res = await api.patch(`/api/admin/users/${user_id}/status`, { status });
   return res.data;
 };
