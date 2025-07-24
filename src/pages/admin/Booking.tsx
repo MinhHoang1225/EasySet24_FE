@@ -13,15 +13,15 @@ type Guest = {
 };
 
 const statusClasses: Record<string, string> = {
-  'Check in': 'bg-[#E8F1FD] text-blue-500',
-  'Check out': 'bg-[#FEECEB] text-red-400',
-  'No-show': 'bg-[#E7F8F0] text-green-500',
-  Cancelled: 'bg-[#FEF4E6] text-yellow-500',
+  checked_in: 'bg-[#E8F1FD] text-blue-500',
+  checked_out: 'bg-[#FEECEB] text-red-400',
+  booked: 'bg-[#E7F8F0] text-green-500',
+  cancelled: 'bg-[#FEF4E6] text-yellow-500',
 };
 
 const itemsPerPage = 10;
 
-export default function GuestPage() {
+export default function BookingPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [tab, setTab] = useState<'Check in' | 'Check out' | ''>('');
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -140,7 +140,6 @@ export default function GuestPage() {
               <th className="p-3 font-medium">Room Number</th>
               <th className="p-3 font-medium">Total amount</th>
               <th className="p-3 font-medium">Status</th>
-              <th className="p-3 font-medium text-right"></th>
             </tr>
           </thead>
           <tbody className="text-adminLayout-grey-30">
@@ -176,15 +175,6 @@ export default function GuestPage() {
                     >
                       {guest.status}
                     </span>
-                  </td>
-                  <td className="p-3 text-right">
-                    <Button variant="ghost" className="w-8 h-8 flex items-center justify-center">
-                      <svg width="20" height="20" fill="none" viewBox="0 0 20 20">
-                        <circle cx="10" cy="4" r="1.25" fill="#A0AEC0" />
-                        <circle cx="10" cy="10" r="1.25" fill="#A0AEC0" />
-                        <circle cx="10" cy="16" r="1.25" fill="#A0AEC0" />
-                      </svg>
-                    </Button>
                   </td>
                 </tr>
               ))

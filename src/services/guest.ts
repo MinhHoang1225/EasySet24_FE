@@ -1,7 +1,7 @@
 import axios from '@/lib/axios';
 
 export const fetchUserList = async (params?: { page?: number; perpage?: number }) => {
-  const response = await axios.get('/api/admin/user-list', { params });
+  const response = await axios.get('/api/admin/booking-list', { params });
   return response.data;
 };
 export const fetchCheckInStatus = async () => {

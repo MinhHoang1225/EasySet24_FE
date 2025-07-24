@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,19 +18,15 @@ import { z } from 'zod';
 import { X } from 'lucide-react';
 
 const formSchema = z.object({
-  room_id: z.number().optional(),
-  number: z.string().min(1, 'Required').max(10, 'Max 10 characters'),
-  bed: z.enum(['Single bed', 'Double bed', 'VIP'], {
-    errorMap: () => ({ message: 'Select a valid bed type' }),
-  }),
-  floor: z.string({ required_error: 'Please select a floor' }),
+  number: z.string().min(1, 'Room number is required'),
+  status: z.string({ required_error: 'Select room type' }),
   price: z.number({ required_error: 'Please enter price' }),
-  facilities: z.string().optional(),
-  description: z.string().max(500, 'Max 500 characters').optional(),
-  status: z.nativeEnum(RoomStatus, {
-    errorMap: () => ({ message: 'Select status' }),
-  }),
+  description: z.string().max(500).optional(),
+  amenities: z.string().optional(),
+  room_type_id: z.number({ required_error: 'Select room type' }),
+  floor_id: z.number({ required_error: 'Select floor' }),
   images: z.any().optional(),
+  image_urls: z.array(z.string()).optional(),
 });
 
 export type FormValues = z.infer<typeof formSchema>;
@@ -52,34 +42,24 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      room_id: undefined,
       number: '',
-      bed: 'Single bed',
-      floor: '',
+      status: 'available',
       price: 0,
-      facilities: '',
       description: '',
-      status: RoomStatus.AVAILABLE,
-      images: null,
+      room_type_id: 1,
+      floor_id: 1,
+      amenities: '',
+      image_urls: [],
     },
   });
 
   const [showClear, setShowClear] = useState(false);
 
   useEffect(() => {
-    form.reset(
-      initialValues || {
-        room_id: undefined,
-        number: '',
-        bed: 'Single bed',
-        floor: '',
-        price: 0,
-        facilities: '',
-        description: '',
-        status: RoomStatus.AVAILABLE,
-        images: null,
-      }
-    );
+    if (initialValues) {
+      form.reset(initialValues);
+      setShowClear(initialValues.number?.length > 0);
+    }
   }, [initialValues, form]);
 
   const onSubmit = (data: FormValues) => {
@@ -87,12 +67,15 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
     onClose();
   };
 
+  const imageUrls = form.watch('image_urls') || [];
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
+              {/* Room number */}
               <FormField
                 control={form.control}
                 name="number"
@@ -106,7 +89,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                           {...field}
                           disabled={!!initialValues}
                           onChange={(e) => {
-                            field.onChange(e);
+                            field.onChange(e.target.value);
                             setShowClear(e.target.value.length > 0);
                           }}
                         />
@@ -129,14 +112,15 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                 )}
               />
 
+              {/* Amenities */}
               <FormField
                 control={form.control}
-                name="facilities"
+                name="amenities"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Amenities</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter amenities" {...field} />
+                      <Input placeholder="e.g. TV, Wifi, AC" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -145,24 +129,24 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
 
               <FormField
                 control={form.control}
-                name="bed"
+                name="room_type_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Bed type</FormLabel>
+                    <FormLabel>Room type</FormLabel>
                     <FormControl>
-                      <select className="w-full border rounded-md px-3 py-2 text-sm" {...field}>
-                        {Object.values(RoomType).map((bed) => (
-                          <option key={bed} value={bed}>
-                            {bed}
-                          </option>
-                        ))}
-                      </select>
+                      <Input
+                        type="number"
+                        placeholder="Enter room type ID"
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
+              {/* Status */}
               <FormField
                 control={form.control}
                 name="status"
@@ -183,20 +167,28 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                 )}
               />
 
+              {/* Floor ID */}
               <FormField
                 control={form.control}
-                name="floor"
+                name="floor_id"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Floor</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Floor - 2" {...field} />
+                      <Input
+                        type="number"
+                        min={1}
+                        placeholder="Enter floor ID"
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
+              {/* Price */}
               <FormField
                 control={form.control}
                 name="price"
@@ -210,6 +202,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                         step={100000}
                         placeholder="Enter price"
                         {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
                       />
                     </FormControl>
                     <FormMessage />
@@ -218,6 +211,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
               />
             </div>
 
+            {/* Image Upload */}
             <FormField
               control={form.control}
               name="images"
@@ -225,13 +219,36 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                 <FormItem>
                   <FormLabel>Images</FormLabel>
                   <FormControl>
-                    <Input type="file" {...field} />
+                    <>
+                      <Input
+                        type="file"
+                        multiple
+                        onChange={(e) => {
+                          const files = e.target.files;
+                          if (!files) return;
+                          const urls = Array.from(files).map((file) => URL.createObjectURL(file));
+                          form.setValue('image_urls', urls);
+                          field.onChange(files);
+                        }}
+                      />
+                      <div className="flex gap-2 mt-2 flex-wrap">
+                        {imageUrls.map((url, index) => (
+                          <img
+                            key={index}
+                            src={url}
+                            alt={`Image ${index}`}
+                            className="w-20 h-20 object-cover rounded"
+                          />
+                        ))}
+                      </div>
+                    </>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            {/* Description */}
             <FormField
               control={form.control}
               name="description"
@@ -246,6 +263,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
               )}
             />
 
+            {/* Footer */}
             <DialogFooter className="pt-4 gap-2 justify-end">
               <Button
                 type="button"
