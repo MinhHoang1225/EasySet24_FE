@@ -13,6 +13,7 @@ import UserLayout from '@/layouts/UserLayout';
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import GuestPage from '@/pages/admin/Guest';
+import User from '@/pages/admin/User';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
@@ -58,6 +59,7 @@ const MainRouter = () => {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="guests" element={<GuestPage />} />
+        <Route path="users" element={<User/>}/>
       </Route>
 
       {/* Other routes */}

@@ -27,3 +27,18 @@ export interface DashboardChart{
   total_bookings:  number;
 }
 
+export interface GuestList{
+  guest_number : number;
+  name: string;
+  email: string;
+  phone: number | null;
+  address: string | null;
+  status: string;
+} 
+
+export interface Pagination{
+  currentPage: number;
+  perPage: number;
+  totalPages: number;
+  totalItems: number;
+}

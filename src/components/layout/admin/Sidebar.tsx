@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { House, Copy, NotebookPen, Bookmark, Tag, CircleDollarSign } from 'lucide-react';
+import { House, Copy, NotebookPen, Bookmark, Tag, CircleDollarSign, User} from 'lucide-react';
 
 export default function Sidebar() {
   const navItems = [
@@ -7,6 +7,7 @@ export default function Sidebar() {
     { to: '/admin/front-desk', label: 'Front Desk', icon: NotebookPen },
     { to: '/admin/guests', label: 'Guests', icon: Copy },
     { to: '/admin/rooms', label: 'Rooms', icon: Bookmark },
+    { to: '/admin/users', label: 'Guest', icon: User},
     { to: '/admin/deals', label: 'Deals', icon: Tag },
     { to: '/admin/rate', label: 'Rate', icon: CircleDollarSign },
   ];
