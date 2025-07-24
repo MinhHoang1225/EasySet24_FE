@@ -46,10 +46,10 @@ export const socialLinks: { icon: LucideIcon; href: string }[] = [
 ];
 
 export const paymentLogos: { src: string; alt: string }[] = [
-  { src: './public/assets/images/visa-card.png', alt: 'Visa card' },
-  { src: './public/assets/images/american-express.png', alt: 'American Express' },
-  { src: './public/assets/images/master-card.png', alt: 'MasterCard' },
-  { src: './public/assets/images/paypal.png', alt: 'PayPal' },
+  { src: '/public/assets/images/visa-card.png', alt: 'Visa card' },
+  { src: '/public/assets/images/american-express.png', alt: 'American Express' },
+  { src: '/public/assets/images/master-card.png', alt: 'MasterCard' },
+  { src: '/public/assets/images/paypal.png', alt: 'PayPal' },
 ];
 
 export const bottomInfos: { icon: LucideIcon; text: string }[] = [
@@ -71,7 +71,7 @@ const SocialIcons = () => (
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-neutral-100 pt-2">
+    <footer className="w-full pt-2 bg-neutral-100">
       <div className="px-4 mx-auto max-w-7xl md:px-10">
         <div className="flex flex-wrap justify-between gap-6 mt-12">
           {footerSections.map(({ title, items }) => (
