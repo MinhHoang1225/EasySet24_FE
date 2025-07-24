@@ -20,12 +20,12 @@ const offers = [
 
 const comparisonItems = [
   {
-    image: './public/assets/images/compare-left.png',
+    image: '/public/assets/images/compare-left.png',
     title:
       'Booking offers with the highest reviews. Cheshire Hotels, offering a benchmark to an exceptional quality.',
   },
   {
-    image: './public/assets/images/compare-right.png',
+    image: '/public/assets/images/compare-right.png',
     title: 'Ring in the New Year with iconic moments and unforgettable memories in New York City.',
   },
 ];
