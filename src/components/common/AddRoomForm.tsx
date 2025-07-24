@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RoomStatus, RoomType } from '@/constants';
+import { RoomStatus, RoomType } from '@/constants/rooms';
 import { z } from 'zod';
 import { X } from 'lucide-react';
 
@@ -96,7 +96,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                         {showClear && !initialValues && (
                           <Button
                             type="button"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 text-adminLayout-grey-400 hover:text-adminLayout-red-500"
+                            className="absolute -translate-y-1/2 right-2 top-1/2 text-adminLayout-grey-400 hover:text-adminLayout-red-500"
                             onClick={() => {
                               field.onChange('');
                               setShowClear(false);
@@ -154,7 +154,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormItem>
                     <FormLabel>Status</FormLabel>
                     <FormControl>
-                      <select className="w-full border rounded-md px-3 py-2 text-sm" {...field}>
+                      <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
                         {Object.values(RoomStatus).map((status) => (
                           <option key={status} value={status}>
                             {status}
@@ -268,14 +268,14 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
               <Button
                 type="button"
                 variant="outline"
-                className="text-adminLayout-primary-500 hover:text-adminLayout-primary-600 px-6 py-2 rounded-md"
+                className="px-6 py-2 rounded-md text-adminLayout-primary-500 hover:text-adminLayout-primary-600"
                 onClick={onClose}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
+                className="px-6 py-2 text-white rounded-md bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600"
               >
                 {initialValues ? 'Update' : 'Save'}
               </Button>

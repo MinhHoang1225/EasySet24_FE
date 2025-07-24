@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem, customRadioClass } from '../ui/radio-group'
 import { getCurrentUser } from '@/lib/auth';
 import { BookingFormValues } from '@/pages/user/BookingCheckout';
 import { Button } from '../ui/button';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Pencil } from 'lucide-react';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
@@ -59,7 +59,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
           control={form.control}
           name="mainGuest"
           render={({ field }) => (
-            <FormItem className="flex gap-2 items-center">
+            <FormItem className="flex gap-2 items-center justify-between space-y-0">
               <FormLabel className="font-semibold text-md">Who are you booking for?</FormLabel>
               <FormControl>
                 <RadioGroup
@@ -88,8 +88,11 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
         <div className="mt-4 relative">
           <h2 className="text-lg font-bold">Enter your Information</h2>
           <p className="text-md">Make sure the information in your profile is correct.</p>
-          <Button variant="outline" type="button" className=" border-none absolute right-4 top-8">
-            Edit profile
+          <Button variant="outline" type="button" className=" border-none absolute right-0 top-8">
+            <span className="flex gap-1">
+              <Pencil />
+              Edit profile
+            </span>
           </Button>
         </div>
       </Card>
@@ -98,12 +101,12 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
         <CardContent className="space-y-4 pt-4">
           <div>
             <Label className="font-bold">Full Name</Label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex gap-4">
               <FormField
                 control={form.control}
-                name="name"
+                name="firstName"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='flex-1'>
                     <FormControl>
                       <Input type="text" placeholder="First name*" {...field} />
                     </FormControl>
@@ -115,7 +118,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 control={form.control}
                 name="middleName"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='flex-1'>
                     <FormControl>
                       <Input type="text" placeholder="Middle name" {...field} />
                     </FormControl>
@@ -126,7 +129,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 control={form.control}
                 name="lastName"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='flex-2'>
                     <FormControl>
                       <Input type="text" placeholder="Last name*" {...field} />
                     </FormControl>
@@ -137,13 +140,13 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex gap-4 w-full justify-between">
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                <FormItem className='flex-1'>
+                  <FormLabel className='font-medium'>Email Address</FormLabel>
                   <FormControl>
                     <Input type="email" placeholder="Enter email" {...field} />
                   </FormControl>
@@ -155,52 +158,10 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               control={form.control}
               name="phone"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                <FormItem className='flex-2'>
+                  <FormLabel className='font-medium'>Phone Number</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="099999999" {...field} className="text-sm" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div>
-            <p className="font-bold">If you need assistance</p>
-            <p className="text-sm">Choose an option based on physical disability.</p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="assistance"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Assistance</FormLabel>
-                  <FormControl>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose assistance" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="NotProvided">Not Provided</SelectItem>
-                        <SelectItem value="wheelchair">Wheelchair Assistance</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="region"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Region/Contry</FormLabel>
-                  <FormControl>
-                    <Input type="text" placeholder="Country*" {...field} />
+                    <Input type="text" placeholder="764378888888" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

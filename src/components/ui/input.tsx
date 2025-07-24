@@ -1,17 +1,17 @@
 // src/components/ui/input.tsx
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Eye, EyeOff } from "lucide-react"
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import { Eye, EyeOff } from 'lucide-react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  error?: string
+  error?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type = "text", error, id, ...props }, ref) => {
-    const [showPassword, setShowPassword] = React.useState(false)
-    const isPassword = type === "password"
-    const inputType = isPassword ? (showPassword ? "text" : "password") : type
+  ({ className, type = 'text', error, id, ...props }, ref) => {
+    const [showPassword, setShowPassword] = React.useState(false);
+    const isPassword = type === 'password';
+    const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
     return (
       <div className="relative space-y-1 ">
@@ -31,14 +31,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         {...props}
       />
-
-
-
         {isPassword && (
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 transform text-gray-500 focus:outline-none"
+            className="absolute text-gray-500 transform -translate-y-1/2 right-3 top-1/2 focus:outline-none"
             tabIndex={-1}
           >
             {showPassword ? (
@@ -47,14 +44,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               <EyeOff className="w-5 h-5 mb-3 xl:mr-104 lg:mr-104 " />
             )}
           </button>
-
         )}
         {error && <span className="text-sm text-red-500">{error}</span>}
       </div>
-    )
+    );
   }
-)
+);
 
-Input.displayName = "Input"
+Input.displayName = 'Input';
 
-export { Input }
+export { Input };

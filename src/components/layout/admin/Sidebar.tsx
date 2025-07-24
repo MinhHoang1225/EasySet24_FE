@@ -1,12 +1,13 @@
 import { NavLink } from 'react-router-dom';
 import {
   House,
-  NotebookPen,
   CalendarCheck,
-  User,
+  Copy,
+  NotebookPen,
   Bookmark,
   Tag,
   CircleDollarSign,
+  User,
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -15,7 +16,7 @@ export default function Sidebar() {
     { to: '/admin/front-desk', label: 'Front Desk', icon: NotebookPen },
     { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
     { to: '/admin/rooms', label: 'Rooms', icon: Bookmark },
-    { to: '/admin/guests', label: 'Guests', icon: User },
+    { to: '/admin/users', label: 'Guest', icon: User },
     { to: '/admin/deals', label: 'Deals', icon: Tag },
     { to: '/admin/rate', label: 'Rate', icon: CircleDollarSign },
   ];

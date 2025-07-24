@@ -23,18 +23,27 @@ export interface ApiResponse<T> {
 export interface BookingDetail {
   booking_id: number;
   user_id: number | null;
-  total_price: number;
+  status: string | null;
   check_in_date: string;
   check_out_date: string;
   nights: number;
-  room_quantity: number;
+  total_price: number;
+  total_discounted_price: number;
   booking_details: {
     room_id: number;
-    service_name: string | null;
-    quantity: number;
-    price_per_unit: string;
-    note: string | null;
+    room_name: string;
     room_type: string;
+    room_type_price: string;
+    room_level: string;
+    room_level_price: string;
+    quantity: number;
+    unit_price: number;
+    discounted_unit_price: number;
+    deal_discount_rate: number;
+    price_per_unit: string;
   }[];
 }
+
+
+
 

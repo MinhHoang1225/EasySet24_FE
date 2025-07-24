@@ -7,6 +7,8 @@ import {
   PaymentStatus,
 } from '@/constants/enums';
 
+import { RoomLevel } from '@/constants/rooms';
+
 export interface User {
   user_id: number;
   name: string;
@@ -77,8 +79,35 @@ export interface RoomAmenity {
   amenity_id: number;
 }
 
+export interface Amenity {
+  amenity_id: number;
+  name: string;
+  icon: string;
+  description: string;
+  created_at: string;
+}
+
+export interface RoomWithDetails extends Room {
+  images?: string[];
+  roomType?: string;
+  roomLevel?: string;
+  floor?: string;
+  max_people?: number;
+  final_price: string;
+  deal?: {
+    discount_percentage?: number;
+  };
+  amenities?: Amenity[];
+}
+
+export interface RoomListResponse {
+  data: {
+    rooms: RoomWithDetails[];
+  };
+}
+
 export interface HotelState {
-  room: Room[];
+  rooms: Room[];
   searchResults: Room[];
   loading: boolean;
   error: string | null;
@@ -96,7 +125,7 @@ export interface BookingDetail {
   booking_id: number;
   room_id: number;
   quantity: number;
-  price_pre_unit: number;
+  price_per_unit: number;
   note: string;
   check_in_date: string;
   check_out_date: string;
@@ -113,14 +142,6 @@ export interface BookHotelPayload {
   total_guests: number;
 }
 
-export interface Amenity {
-  amenity_id: number;
-  name: string;
-  icon: string;
-  description: string;
-  created_at: string;
-}
-
 export interface Payment {
   payment_id: number;
   booking_id: number;
@@ -128,7 +149,21 @@ export interface Payment {
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
+  card_name: string;
+  card_number:number;
+  exp_date:Date; 
 }
+
+export interface CreatePaymentDTO {
+  booking_id: number;
+  amount: number;
+  method: PaymentMethod;
+  card_name: string;
+  card_number: string;
+  exp_date: string; 
+}
+
+
 
 export interface FavoriteRoom {
   favorite_room_id: number;
@@ -137,27 +172,56 @@ export interface FavoriteRoom {
   created_at: string;
 }
 
-type CalendarProps = {
+export interface CalendarProps {
   startDate: Date | null;
   endDate: Date | null;
   onChange: (dateRange: [Date | null, Date | null]) => void;
   minDate?: Date;
-};
+}
 
-type FilterForm = {
+export interface FilterForm {
   check_in: string;
   check_out: string;
   room_type: string;
   rooms: number;
   people: number;
-  deal: string;
-};
+}
 
-export interface SearchParams {
+export interface UrlSearchParams {
+  check_in?: string;
+  check_out?: string;
+  people?: string;
+  room_type?: string;
+  [key: string]: string | undefined;
+}
+
+export interface FilterSearchParams {
   check_in: Date;
   check_out: Date;
   room_type: string;
   rooms: number;
   max_people: number;
-  deal: string;
+}
+
+export interface FilterState {
+  range: number[];
+  selectedFacilities: string[];
+  guestRating: string;
+  roomType: string;
+  floor: string;
+}
+
+export interface ChangedFilters {
+  range: boolean;
+  selectedFacilities: boolean;
+  guestRating: boolean;
+  roomType: boolean;
+  floor: boolean;
+}
+
+export interface RoomSearchFormValues {
+  check_in: Date;
+  check_out: Date;
+  people: number;
+  room_level: RoomLevel;
 }

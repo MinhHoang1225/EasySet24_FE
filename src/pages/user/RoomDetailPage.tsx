@@ -7,34 +7,13 @@ import { RoomData } from '@/types/room';
 import { API_URL } from '@/constants/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  Wifi,
-  Car,
-  BedDouble,
-  AirVent,
-  Utensils,
-  Coffee,
-  Dumbbell,
-  Bath,
-  Home,
-} from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 import { motion } from 'framer-motion';
-
-const iconMap: Record<string, React.ElementType> = {
-  wifi: Wifi,
-  car: Car,
-  bed: BedDouble,
-  ac: AirVent,
-  kitchen: Utensils,
-  coffee: Coffee,
-  gym: Dumbbell,
-  bath: Bath,
-  home: Home,
-};
 
 export default function RoomDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +22,6 @@ export default function RoomDetailPage() {
   /* Fake data (waiting for get */
   const checkInDate = '2025-08-27';
   const checkOutDate = '2025-08-29';
-
   useEffect(() => {
     if (!id) return;
 
@@ -61,7 +39,6 @@ export default function RoomDetailPage() {
 
     loadRoom();
   }, [id]);
-
   const handleBooking = async () => {
     if (!room) return;
 
@@ -75,9 +52,17 @@ export default function RoomDetailPage() {
 
       const userId = result.user_id;
       navigate(`/bookings/${userId}`);
-      alert('Booking successfully!');
+
+      toast({
+        title: 'Booking Successful',
+        description: 'Your booking was completed successfully!',
+      });
     } catch (err: any) {
-      alert(err.response?.data?.errors?.[0] || err.message);
+      toast({
+        title: 'Booking Failed',
+        description: 'Failed to book the room. Please try again.',
+        variant: 'destructive',
+      });
       console.error(err);
     }
   };
@@ -88,9 +73,9 @@ export default function RoomDetailPage() {
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   return (
-    <Card className="relative w-full max-w-6xl mx-auto mt-6 overflow-hidden border-none rounded-md shadow-sm">
+    <Card className="relative w-full max-w-6xl mx-auto mb-12 pt-10 pb-4 overflow-hidden border-none rounded-md shadow-sm">
       <CardContent className="p-0">
-        <div className="relative">
+        <div>
           <section className="relative grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
             {imagesToShow.map((src, idx) => (
               <motion.div
@@ -107,18 +92,8 @@ export default function RoomDetailPage() {
               </motion.div>
             ))}
           </section>
-
-          {room.images.length > 5 && (
-            <Button
-              onClick={() => setShowAll((prev) => !prev)}
-              className="absolute z-10 px-3 py-1 text-sm text-white transition rounded-md bottom-2 right-2 bg-black/60 backdrop-blur-sm hover:bg-black/80"
-              type="button"
-            >
-              {showAll ? 'Show Less ↑' : 'See More Photos →'}
-            </Button>
-          )}
         </div>
-        <section className="grid gap-6 px-6 mt-4 md:grid-rows-2">
+        <section className="grid gap-6 px-4 mt-4 md:grid-rows-2">
           <div className="space-y-4 text-sm leading-relaxed">
             <h3 className="text-base font-semibold md:text-lg text-primary">Room Details</h3>
             <p>{room.description}</p>
@@ -128,16 +103,17 @@ export default function RoomDetailPage() {
             {/* Amenities */}
             <div className="md:col-span-2">
               <h4 className="mb-4 text-base font-semibold md:text-lg text-primary">Amenities</h4>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                {room.amenities.map((a) => {
-                  const Icon = iconMap[a.icon] || Home;
-                  return (
-                    <li key={a.name} className="flex items-center gap-2">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{a.name}</span>
-                    </li>
-                  );
-                })}
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2">
+                {room.amenities.map((amenity) => (
+                  <div key={amenity.name} className="flex items-center gap-2">
+                    <img
+                      src={`${API_URL}${amenity.icon}`}
+                      alt={amenity.name}
+                      className="w-5 h-5 object-contain"
+                    />
+                    <span>{amenity.name}</span>
+                  </div>
+                ))}
               </ul>
             </div>
 
@@ -146,7 +122,7 @@ export default function RoomDetailPage() {
                 <span className="text-xl font-bold text-root-state-Success_Dark">
                   ${room.price}
                 </span>
-                <span className="ml-1 font-bold">/ night</span>
+                <span className="ml-1 font-bold">per night</span>
               </div>
               <Button onClick={handleBooking} className="h-10 mt-2 w-36" type="button">
                 Book Now
