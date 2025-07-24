@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { GuestList } from '@/types/admin';
 import { getGuestList, updateUserStatus } from '@/services/admin';
 import AdminPagination from '@/components/ui/admin-pagination';
-
-const statusClasses: Record<string, string> = {
-  Active: 'bg-green-100 text-green-700 cursor-pointer',
-  Blocked: 'bg-red-100 text-red-700 cursor-pointer',
-};
+import { Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue, } from '@/components/ui/select';
 
 export default function User() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,27 +34,27 @@ export default function User() {
     fetchGuest();
   }, [currentPage]);
 
-  const handleToggleStatus = async (guestId: number, currentStatus: string) => {
-    const newStatus = currentStatus === 'Active' ? 'blocked' : 'active';
-    try {
-      setUpdatingId(guestId);
-      await updateUserStatus(guestId, newStatus);
-      const updatedGuests = guests.map((guest) =>
-        guest.guest_number === guestId
-          ? { ...guest, status: newStatus === 'active' ? 'Active' : 'Blocked' }
-          : guest
-      );
-      setGuests(updatedGuests);
-    } catch (error) {
-      console.error('Failed to update user status:', error);
-    } finally {
-      setUpdatingId(null);
-    }
-  };
+  const handleToggleStatus = async (guestId: number, selectedStatus: string) => {
+  const newStatus = selectedStatus.toLowerCase();
+  try {
+    setUpdatingId(guestId);
+    await updateUserStatus(guestId, newStatus); 
+
+    const updatedGuests = guests.map((guest) =>
+      guest.guest_number === guestId
+        ? { ...guest, status: selectedStatus } 
+        : guest
+    );
+    setGuests(updatedGuests);
+  } catch (error) {
+    console.error('Failed to update user status:', error);
+  } finally {
+    setUpdatingId(null);
+  }
+};
 
   return (
     <div className="bg-white p-4">
-      <div>Noi hien toast</div>
       <div className="overflow-hidden rounded-xl border border-adminLayout-grey-250">
         <table className="min-w-full table-fixed text-left text-sm bg-white">
           <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
@@ -63,7 +63,7 @@ export default function User() {
               <th className="p-3 font-medium">Name</th>
               <th className="p-3 font-medium">Email</th>
               <th className="p-3 font-medium">Phone</th>
-              <th className="p-3 font-medium">Address</th>
+              <th className="p-3 font-medium">Number Of Booking</th>
               <th className="p-3 font-medium">Status</th>
             </tr>
           </thead>
@@ -87,16 +87,25 @@ export default function User() {
                   <td className="p-3">{guest.name}</td>
                   <td className="p-3">{guest.email}</td>
                   <td className="p-3">{guest.phone}</td>
-                  <td className="p-3">{guest.address}</td>
+                  <td className="p-3">{guest.booking_count}</td>
                   <td className="p-3">
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full font-medium ${
-                        statusClasses[guest.status] || ''
-                      }`}
-                      onClick={() => handleToggleStatus(guest.guest_number, guest.status)}
+                    <Select
+                      value={guest.status}
+                      onValueChange={(value) =>
+                        handleToggleStatus(guest.guest_number, value)
+                      }
+                      disabled={updatingId === guest.guest_number}
                     >
-                      {updatingId === guest.guest_number ? 'Updating...' : guest.status}
-                    </span>
+                      <SelectTrigger className={`w-[120px] text-xs rounded-full font-medium ${
+                        guest.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                      }`}>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Active">Active</SelectItem>
+                        <SelectItem value="Blocked">Blocked</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </td>
                 </tr>
               ))

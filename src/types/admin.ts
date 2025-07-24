@@ -32,7 +32,7 @@ export interface GuestList{
   name: string;
   email: string;
   phone: number | null;
-  address: string | null;
+  booking_count: number | 0;
   status: string;
 } 
 
