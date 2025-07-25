@@ -23,17 +23,6 @@ interface HotelInformationCardProps {
   setShowAll: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const iconMap: Record<string, React.ElementType> = {
-  wifi: Wifi,
-  car: Car,
-  bed: BedDouble,
-  ac: AirVent,
-  kitchen: Utensils,
-  coffee: Coffee,
-  gym: Dumbbell,
-  bath: Bath,
-  home: Home,
-};
 const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
   room,
   showAll,
@@ -53,14 +42,6 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
               className="rounded-md w-[140px] h-[120px] object-cover"
             />
           ))}
-          {room?.images && room.images.length > 4 && (
-            <Button
-              onClick={() => setShowAll(!showAll)}
-              className="absolute z-10 px-3 py-1 text-xs text-white bottom-2 right-2 bg-black/20 hover:bg-black/40 border-none"
-            >
-              {showAll ? 'less' : 'see more photos'}
-            </Button>
-          )}
         </div>
 
         <Card className="w-full">
@@ -79,32 +60,21 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
                 <div className="bg-root-primary-500 h-2 rounded-full" style={{ width: '80%' }} />
               </div>
             </div>
-
-            <div className="mt-2 space-y-1 text-sm">
-              <div className="flex items-center gap-2 text-md font-bold mt-6">
-                <MapPin size={16} className="text-root-primary-500" /> Location Information
-              </div>
-              <ul className="list-disc list-inside ml-1 text-root-gray-500">
-                <li>0 m to city center</li>
-                <li>24 km to Landvetter Airport</li>
-                <li>2.5 km to Liseberg Amusement Park</li>
-                <li>0 m to Gothenburg Central Station</li>
-              </ul>
-            </div>
           </CardHeader>
 
           <CardContent className="space-y-1 text-sm text-root-gray-500">
-            <ul className="flex flex-col gap-x-4 gap-y-2">
-              {room?.amenities?.length ? (
-                [...new Map(room.amenities.map((a) => [a.name, a])).values()].map((a) => {
-                  const Icon = iconMap[a.icon.toLowerCase()] || Home;
-                  return (
-                    <li key={a.name} className="flex items-center gap-2">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{a.name}</span>
-                    </li>
-                  );
-                })
+            <ul className="flex flex-col gap-y-2">
+              {room?.amenities && room.amenities.length > 0 ? (
+                room.amenities.map((amenity) => (
+                  <li key={amenity.name} className="flex items-center gap-2">
+                    <img
+                      src={`${API_URL}${amenity.icon}`}
+                      alt={amenity.name}
+                      className="w-5 h-5 object-contain"
+                    />
+                    <span>{amenity.name}</span>
+                  </li>
+                ))
               ) : (
                 <li className="text-muted-foreground italic">No amenities available.</li>
               )}

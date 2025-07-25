@@ -1,22 +1,25 @@
-import { RoomStatus } from '@/constants';
+import { RoomStatus } from '@/constants/rooms';
 
 export interface Room {
   room_id: number;
   name: string;
   room_type_id: number;
+  room_level_id: number;
+  floor_id: number;
+  image_urls: string[];
+  amenities: string[];
   status: RoomStatus;
-  price: number;
   description: string;
 }
 
 export interface Amenity {
   name: string;
-  icon: string; 
+  icon: string;
 }
 
 export interface RoomData {
   room_id: number;
-  name?:string;
+  name?: string;
   description: string;
   price: string;
   images: string[];

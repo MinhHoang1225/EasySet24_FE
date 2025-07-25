@@ -1,6 +1,6 @@
 export function getCurrentUser() {
   try {
-    const raw = localStorage.getItem('user');
+    const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
     if (!raw) return null;
     return JSON.parse(raw);
   } catch {
@@ -8,7 +8,7 @@ export function getCurrentUser() {
   }
 }
 export function getAccessToken() {
-  return localStorage.getItem('token');
+  return sessionStorage.getItem('token') || localStorage.getItem('token');
 }
 
 export function resetSession() {

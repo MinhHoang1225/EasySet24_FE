@@ -19,7 +19,7 @@ const Header: React.FC = () => {
       <nav className="flex items-center justify-between h-16 px-4 mx-auto max-w-7xl md:h-66 md:px-10">
         <NavLink to="/" aria-label="Home">
           <img
-            src="./public/assets/images/logo.png"
+            src="/public/assets/images/logo.png"
             alt="EasyStay24 Logo"
             className="w-auto h-12 md:h-66 md:w-91"
           />
@@ -34,7 +34,7 @@ const Header: React.FC = () => {
               >
                 <Avatar className="w-10 h-10">
                   <AvatarImage
-                    src={user?.avatarUrl || './public/assets/images/avatar.png'}
+                    src={user?.avatarUrl || '/public/assets/images/avatar.png'}
                     alt={user?.name || 'User'}
                   />
                   <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>

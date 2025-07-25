@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import AddRoomForm, { FormValues } from '@/components/common/AddRoomForm';
 import Pagination from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
-import { MoreVertical } from 'lucide-react';
-import { RoomStatus } from '@/constants';
+import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { Room } from '@/types/room';
-import { getAllRooms, createRoom, updateRoom } from '@/services/roomService';
+import { getAllRooms, createRoom, updateRoom, deleteRoom } from '@/services/roomService';
 
 const statusClasses: Record<Room['status'], string> = {
   available: 'bg-adminLayout-primary-50 text-adminLayout-primary-400',
@@ -22,9 +21,9 @@ export default function Rooms() {
   const [showForm, setShowForm] = useState(false);
   const [editRoom, setEditRoom] = useState<Room | null>(null);
   const [viewRoom, setViewRoom] = useState<Room | null>(null);
-  const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const menuRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const menuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     fetchRooms();
@@ -32,8 +31,8 @@ export default function Rooms() {
 
   const fetchRooms = async () => {
     try {
-      const data = await getAllRooms();
-      setRooms(data);
+      const rooms = await getAllRooms();
+      setRooms(rooms);
     } catch (error) {
       console.error('Failed to fetch rooms:', error);
     }
@@ -76,24 +75,37 @@ export default function Rooms() {
     try {
       if (!updated.room_id) return;
       const res = await updateRoom(updated.room_id, updated);
-      setRooms((prev) => prev.map((r) => (r.room_id === updated.room_id ? res.room : r)));
+      setRooms((prev) => prev.map((r) => (r.id === updated.room_id ? res.room : r)));
       setEditRoom(null);
     } catch (error) {
       alert('Failed to update room.');
       console.error(error);
     }
   };
+  const handleDeleteRoom = async (room_id: number) => {
+    const confirmed = window.confirm('Are you sure you want to delete this room?');
+    if (!confirmed) return;
+
+    try {
+      console.log(room_id);
+      await deleteRoom(room_id);
+      setRooms((prev) => prev.filter((r) => r.room_id !== room_id));
+    } catch (error) {
+      alert('Failed to delete room.');
+      console.error(error);
+    }
+  };
 
   const mapRoomToFormValues = (room: Room): FormValues => ({
     room_id: room.room_id,
-    number: room.name,
-    bed: 'Single bed',
-    floor: 'Floor - 1',
-    facilities: '',
-    description: room.description,
+    name: room.name,
     status: room.status,
-    price: 0,
+    description: room.description ?? '',
+    room_type_id: room.room_type_id,
+    floor_id: room.floor_id,
     images: null,
+    amenities: room.amenities?.map((a) => a.name) ?? [],
+    image_urls: room.image_urls ?? [],
   });
 
   return (
@@ -123,7 +135,7 @@ export default function Rooms() {
               onClick={() => setFilter(value as any)}
             >
               {value} (
-              {value === 'All' ? rooms.length : rooms.filter((r) => r.status === value).length})
+              {(value === 'All' ? rooms : rooms.filter((r) => r.status === value))?.length ?? 0})
             </Button>
           ))}
         </div>
@@ -135,115 +147,61 @@ export default function Rooms() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-adminLayout-grey-200">
-        <table className="w-full text-left text-sm bg-white">
-          <thead className="bg-adminLayout-grey-50 text-adminLayout-grey-500 border">
-            <tr>
-              <th className="p-3 font-medium">Room number</th>
-              <th className="p-3 font-medium">Bed type</th>
-              <th className="p-3 font-medium">Room floor</th>
-              <th className="p-3 font-medium">Room facility</th>
-              <th className="p-3 font-medium">Status</th>
-              <th className="p-3 font-medium text-right"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {pageRooms.map((room) => (
-              <tr key={room.room_id} className="border-b hover:bg-adminLayout-grey-50">
-                <td className="p-3 font-medium">{room.name}</td>
-                <td className="p-3">{room.room_type_id}</td>
-                <td className="p-3">${room.price}</td>
-                <td className="p-3">
-                  <span className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}>
-                    {room.status}
-                  </span>
-                </td>
-                <td className="p-3 text-right relative">
-                  <div
-                    ref={(el) => {
-                      if (room.room_id !== undefined) {
-                        menuRefs.current[room.room_id] = el;
-                      }
-                    }}
-                    className="inline-block"
-                  >
-                    <Button
-                      variant="ghost"
-                      onClick={() => setMenuOpen(menuOpen === room.room_id ? null : room.room_id)}
-                    >
-                      <MoreVertical className="w-5 h-5" />
-                    </Button>
-                    {menuOpen === room.room_id && (
-                      <div className="absolute right-0 top-8 bg-white border rounded shadow-md z-10 flex">
-                        <Button
-                          variant="ghost"
-                          className="px-4 py-2 text-sm"
-                          onClick={() => {
-                            setViewRoom(room);
-                            setMenuOpen(null);
-                          }}
-                        >
-                          View
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="px-4 py-2 text-sm"
-                          onClick={() => {
-                            setEditRoom(room);
-                            setMenuOpen(null);
-                          }}
-                        >
-                          Edit
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </td>
+      {rooms.length === 0 ? (
+        <div className="text-center text-adminLayout-grey-40 py-8">No rooms found.</div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-adminLayout-grey-200">
+          <table className="w-full text-left text-sm bg-white">
+            <thead className="bg-adminLayout-grey-50 text-adminLayout-grey-500 border">
+              <tr>
+                <th className="p-3 font-medium">Room number</th>
+                <th className="p-3 font-medium">Room type</th>
+                <th className="p-3 font-medium">Room floor</th>
+                <th className="p-3 font-medium">Room facility</th>
+                <th className="p-3 font-medium">Status</th>
+                <th className="p-3 font-medium">Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
-
-      {viewRoom && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md animate-fadeIn">
-            <h2 className="text-xl font-semibold mb-4 text-adminLayout-grey-800">Room Details</h2>
-            <div className="space-y-2 text-sm text-adminLayout-grey-700">
-              <p>
-                <strong>Name:</strong> {viewRoom.name}
-              </p>
-              <p>
-                <strong>Type ID:</strong> {viewRoom.room_type_id}
-              </p>
-              <p>
-                <strong>Price:</strong> ${viewRoom.price}
-              </p>
-              <p>
-                <strong>Description:</strong> {viewRoom.description}
-              </p>
-              <p>
-                <strong>Status:</strong>{' '}
-                <span
-                  className={`inline-block px-2 py-0.5 ml-1 rounded ${statusClasses[viewRoom.status]}`}
-                >
-                  {viewRoom.status}
-                </span>
-              </p>
-            </div>
-            <div className="mt-6 text-right">
-              <Button
-                className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
-                onClick={() => setViewRoom(null)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
+            </thead>
+            <tbody>
+              {pageRooms.map((room) => (
+                <tr key={room.room_id} className="border-b hover:bg-adminLayout-grey-50">
+                  <td className="p-3 font-medium">{room.name}</td>
+                  <td className="p-3">{'Single bed'}</td>
+                  <td className="p-3">{`Floor ${room.floor_id ?? '-'}`}</td>
+                  <td className="p-3">
+                    {Array.isArray(room.amenities) && room.amenities.length > 0
+                      ? room.amenities.map((a) => a.name).join(', ')
+                      : '-'}
+                  </td>{' '}
+                  <td className="p-3">
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}
+                    >
+                      {room.status}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    <div className="inline-flex gap-0.5 justify-end">
+                      <Button variant="ghost" size="icon" onClick={() => setEditRoom(room)}>
+                        <Pencil className="w-3 h-3 text-black" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteRoom(room.room_id)}
+                      >
+                        <Trash2 className="w-3 h-3 text-black" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
+
+      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
     </div>
   );
 }

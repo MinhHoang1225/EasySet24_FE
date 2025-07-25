@@ -1,7 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import App from '../App';
 import ProtectedRoute from './ProtectedRoute';
-import { getAccessToken } from '@/lib/auth';
 
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
@@ -14,34 +12,39 @@ import UserLayout from '@/layouts/UserLayout';
 
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
-import GuestPage from '@/pages/admin/Guest';
+import BookingPage from '@/pages/admin/Booking';
 
 import BasicInfo from '@/pages/user/BasicInfo';
+import ProfileLayout from "@/components/layout/ProfileLayout";
+import User from '@/pages/admin/User';
+import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
-import ProfileLayout from "@/components/layout/ProfileLayout";
 import FeedbackForm from '@/pages/user/ProfileFeedback';
+import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
+import PaymentConfirmed from '@/pages/user/paymentConfirmed';
+import PaymentInfo from '@/components/common/PaymentInfo';
 
 const MainRouter = () => {
-  const isAuthenticated = !!getAccessToken();
-
   return (
     <Routes>
       {/* Public routes with UserLayout */}
       <Route element={<UserLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
+        <Route path="/rooms" element={<HotelRoomFilter />}></Route>
         <Route path="/bookings/:id" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
       </Route>
 
-      {/* Public routes without UserLayout */}
+      {/* Public routes without layout */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
       {/* Protected user routes */}
       <Route
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          <ProtectedRoute roles={['user']}>
             <UserLayout />
           </ProtectedRoute>
         }
@@ -49,28 +52,31 @@ const MainRouter = () => {
         <Route path="/user" element={<ProfileLayout />}>
           <Route path="profile" element={<BasicInfo />} />
           <Route path="feedback" element={<FeedbackForm />} />
+          <Route path="Setting" element={<AccountSecuritySettings />} />
+          <Route path="payment/:booking_id" element={<PaymentInfo />} />
         </Route>
       </Route>
 
-      {/* Admin routes */}
+      {/* Protected admin routes */}
       <Route
         path="/admin"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          <ProtectedRoute roles={['admin']}>
             <AdminLayout />
           </ProtectedRoute>
         }
       >
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
-        <Route path="guests" element={<GuestPage />} />
+        <Route path="bookings" element={<BookingPage />} />
+        <Route path="users" element={<User />} />
       </Route>
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>
-      
+
       <Route path="login" element={<Login />} />
-      <Route path="register" element={<Register/>}/>
+      <Route path="register" element={<Register />} />
 
       <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
