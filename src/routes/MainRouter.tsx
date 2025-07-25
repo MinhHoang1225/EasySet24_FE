@@ -20,7 +20,7 @@ import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
 import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
-
+import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
 
 const MainRouter = () => {
@@ -32,6 +32,7 @@ const MainRouter = () => {
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
         <Route path="/bookings/:id" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
       </Route>
 
       {/* Public routes without layout */}
