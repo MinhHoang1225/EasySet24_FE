@@ -115,13 +115,12 @@ export default function BookingCheckoutPage() {
       };
 
       await handlePayment(payload);
-
       toast({
         title: 'Booking Confirmed',
         description: 'Thank you! Your booking is now confirmed.',
       });
 
-      navigate('/payment-confirmed');
+      navigate(`/payment-confirmed/${booking.booking_id}`);
     } catch (err) {
       console.error('❌ Payment failed:', err);
       toast({
