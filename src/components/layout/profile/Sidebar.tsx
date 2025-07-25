@@ -1,0 +1,80 @@
+import { FC } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { UserData } from '@/types/auth';
+import {
+  User,
+  Settings,
+  CreditCard,
+  Star,
+  Sliders,
+  ChevronRight,
+  LogOut,
+} from 'lucide-react';
+import { removeAuthData } from '@/lib/auth';
+
+const navItems = [
+  { icon: <User size={16} />, text: 'My Account', to: '/user/profile' },
+  { icon: <Sliders size={16} />, text: 'Preferences', to: '/user/preferences' },
+  { icon: <CreditCard size={16} />, text: 'Payment', to: '/user/payment' },
+  { icon: <Star size={16} />, text: 'Feedback', to: '/user/feedback' },
+  { icon: <Settings size={16} />, text: 'Setting', to: '/user/setting' },
+];
+
+type Props = {
+  user: UserData;
+  currentPath: string;
+  onLogout: () => void;
+};
+
+const Sidebar: FC<Props> = ({ user, currentPath }) => {
+  const navigate = useNavigate();
+
+  const onLogout = () => {
+    removeAuthData();
+    navigate('/login');
+  };
+
+  return (
+    <aside className="w-[420px] bg-[#F9F9F9] p-6 flex flex-col gap-6 ml-[100px]">
+      <div className="bg-white rounded-lg shadow-sm p-4">
+        <p className="font-semibold text-[#000]">
+          HI, <span>{user.name}</span>
+        </p>
+        <p className="text-[#000] truncate" title={user.email.toLowerCase()}>
+          {user.email.length <= 20 ? user.email : user.email.slice(0, 20) + '...'}
+        </p>
+      </div>
+
+      <p className="text-sm text-gray-500 mb-4">
+        Manage your profile, rewards, and preferences for all our brands in one place.
+      </p>
+
+      <nav className="flex flex-col gap-3">
+        {navItems.map((item) => (
+          <button
+            key={item.to}
+            onClick={() => navigate(item.to)}
+            className={`flex items-center justify-between gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white
+              ${currentPath === item.to ? 'text-[#07689F] font-medium' : 'hover:bg-gray-100 text-gray-700'}`}
+          >
+            <div className="flex items-center gap-2">
+              {item.icon}
+              {item.text}
+            </div>
+            <ChevronRight size={16} />
+          </button>
+        ))}
+      </nav>
+
+      <button
+        onClick={onLogout}
+        className="flex items-center gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-[#07689F] font-medium"
+      >
+        <LogOut size={16} />
+        Sign Out
+      </button>
+    </aside>
+  );
+};
+
+export default Sidebar;

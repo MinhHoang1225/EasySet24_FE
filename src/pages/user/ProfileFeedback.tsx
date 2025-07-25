@@ -5,7 +5,7 @@ import  FeedbackForm  from "@/components/layout/profile/FeedbackForm";
 
 export default function HelpSection() {
     return (
-        <div className="p-6">
+        <div className="p-6 rounded-lg bg-white min-h-[505px]">
         <h1 className="text-black text-2xl font-bold mb-1">Help</h1>
         <p className="text-black text-sm font-normal mb-4">
             Have Questions Or Feedback For Us? We're listening.
@@ -43,7 +43,6 @@ export default function HelpSection() {
                     <Button variant="outline" className="w-full justify-between px-4 py-6 border-adminLayout-grey-300">
                     <div className="flex content-between gap-20 items-center space-x-2 font-base text-black font-normal">
                         <div className="flex items-center space-x-2">
-                            <HelpCircle className="w-5 h-5" />
                             <span>Visit The Help Center</span>
                         </div>
                         <span><ChevronRight className="w-4 h-4" /></span>

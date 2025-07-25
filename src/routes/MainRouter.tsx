@@ -16,10 +16,10 @@ import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import GuestPage from '@/pages/admin/Guest';
 
-import Profile from '@/pages/user/Profile';
+import BasicInfo from '@/pages/user/BasicInfo';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
-
+import ProfileLayout from "@/components/layout/ProfileLayout";
 import FeedbackForm from '@/pages/user/ProfileFeedback';
 
 const MainRouter = () => {
@@ -46,8 +46,10 @@ const MainRouter = () => {
           </ProtectedRoute>
         }
       >
-        <Route path="/user/profile" element={<Profile />} />
-        <Route path="/profile/feedback" element={<FeedbackForm />} />
+        <Route path="/user" element={<ProfileLayout />}>
+          <Route path="profile" element={<BasicInfo />} />
+          <Route path="feedback" element={<FeedbackForm />} />
+        </Route>
       </Route>
 
       {/* Admin routes */}
