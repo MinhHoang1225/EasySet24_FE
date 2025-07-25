@@ -21,6 +21,7 @@ import BookingCheckout from '@/pages/user/BookingCheckout';
 import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
 
+import PaymentInfo from '@/components/common/PaymentInfo';
 
 const MainRouter = () => {
   return (
@@ -48,6 +49,7 @@ const MainRouter = () => {
         <Route path="/user/profile" element={<Profile />} />
         <Route path="/profile/feedback" element={<FeedbackForm />} />
         <Route path="/change" element={<AccountSecuritySettings/>} />
+        <Route path="/user/payment/:booking_id" element={<PaymentInfo />} />
       </Route>
 
       {/* Protected admin routes */}
