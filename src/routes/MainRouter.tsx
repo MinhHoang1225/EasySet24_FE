@@ -12,7 +12,8 @@ import UserLayout from '@/layouts/UserLayout';
 
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
-import GuestPage from '@/pages/admin/Guest';
+import BookingPage from '@/pages/admin/Booking';
+
 import User from '@/pages/admin/User';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import Profile from '@/pages/user/Profile';
@@ -49,7 +50,7 @@ const MainRouter = () => {
       >
         <Route path="/user/profile" element={<Profile />} />
         <Route path="/profile/feedback" element={<FeedbackForm />} />
-        <Route path="/change" element={<AccountSecuritySettings/>} />
+        <Route path="/change" element={<AccountSecuritySettings />} />
         <Route path="/user/payment/:booking_id" element={<PaymentInfo />} />
       </Route>
 
@@ -64,11 +65,16 @@ const MainRouter = () => {
       >
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
-        <Route path="guests" element={<GuestPage />} />
-        <Route path="users" element={<User/>}/>
+        <Route path="bookings" element={<BookingPage />} />
+        <Route path="users" element={<User />} />
       </Route>
 
-      {/* Other routes */}
+      {/* Catch-all */}
+      <Route path="/" element={<Home />}></Route>
+
+      <Route path="login" element={<Login />} />
+      <Route path="register" element={<Register />} />
+
       <Route path="/home" element={<LandingPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
