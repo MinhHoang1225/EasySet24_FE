@@ -65,6 +65,7 @@ const MainRouter = () => {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
+        <Route path="users" element={<User />} />
       </Route>
 
       {/* Catch-all */}

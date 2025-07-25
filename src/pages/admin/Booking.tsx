@@ -35,30 +35,40 @@ export default function BookingPage() {
       try {
         if (tab === 'Check in') {
           const res = await fetchCheckInStatus();
-          const checkinGuests = res.data?.users || [];
-          setGuests(
-            checkinGuests.map((guest: any) => ({
-              reservationId: guest.booking_id?.toString() || '',
-              name: guest.name || guest.email,
-              roomNumber: guest.room_name || '',
-              totalAmount: guest.total_price || 0,
-              status: 'Check in',
-            }))
+          const checkinUsers = res.data?.users || [];
+
+          const guests = checkinUsers.flatMap((user: any) =>
+            user.bookings.flatMap((booking: any) =>
+              booking.booking_details.map((detail: any) => ({
+                reservationId: booking.booking_id?.toString() || '',
+                name: user.name || user.email,
+                roomNumber: detail.room?.name || '',
+                totalAmount: booking.total_price || 0,
+                status: 'check_in',
+              }))
+            )
           );
-          setTotalPages(1);
+
+          setGuests(guests);
+          setTotalPages(res.data?.pagination?.totalPages || 1);
         } else if (tab === 'Check out') {
           const res = await fetchCheckOutStatus();
-          const checkoutGuests = res.data?.users || [];
-          setGuests(
-            checkoutGuests.map((guest: any) => ({
-              reservationId: guest.booking_id?.toString() || '',
-              name: guest.name || guest.email,
-              roomNumber: guest.room_name || '',
-              totalAmount: guest.total_price || 0,
-              status: 'Check out',
-            }))
+          const checkoutUsers = res.data?.users || [];
+
+          const guests = checkoutUsers.flatMap((user: any) =>
+            user.bookings.flatMap((booking: any) =>
+              booking.booking_details.map((detail: any) => ({
+                reservationId: booking.booking_id?.toString() || '',
+                name: user.name || user.email,
+                roomNumber: detail.room?.name || '',
+                totalAmount: booking.total_price || 0,
+                status: 'check_out',
+              }))
+            )
           );
-          setTotalPages(1);
+
+          setGuests(guests);
+          setTotalPages(res.data?.pagination?.totalPages || 1);
         } else {
           const res = await fetchUserList({ page: currentPage, perpage: itemsPerPage });
           const users = res.data?.users || [];

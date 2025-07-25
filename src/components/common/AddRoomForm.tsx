@@ -18,12 +18,12 @@ import { z } from 'zod';
 import { X } from 'lucide-react';
 
 const formSchema = z.object({
-  number: z.string().min(1, 'Room number is required'),
+  name: z.string().min(1, 'Room number is required'),
   status: z.string({ required_error: 'Select room type' }),
-  price: z.number({ required_error: 'Please enter price' }),
   description: z.string().max(500).optional(),
   amenities: z.string().optional(),
   room_type_id: z.number({ required_error: 'Select room type' }),
+  room_level_id: z.number({ required_error: 'Select room level' }),
   floor_id: z.number({ required_error: 'Select floor' }),
   images: z.any().optional(),
   image_urls: z.array(z.string()).optional(),
@@ -42,13 +42,13 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      number: '',
+      name: '',
       status: 'available',
-      price: 0,
       description: '',
       room_type_id: 1,
+      room_level_id: 1,
       floor_id: 1,
-      amenities: '',
+      amenities: [],
       image_urls: [],
     },
   });
@@ -58,7 +58,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   useEffect(() => {
     if (initialValues) {
       form.reset(initialValues);
-      setShowClear(initialValues.number?.length > 0);
+      setShowClear(initialValues.name?.length > 0);
     }
   }, [initialValues, form]);
 
@@ -78,7 +78,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
               {/* Room number */}
               <FormField
                 control={form.control}
-                name="number"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Room number</FormLabel>
@@ -145,7 +145,24 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   </FormItem>
                 )}
               />
-
+              <FormField
+                control={form.control}
+                name="room_level_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Room level</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Enter room level ID"
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               {/* Status */}
               <FormField
                 control={form.control}
@@ -179,28 +196,6 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                         type="number"
                         min={1}
                         placeholder="Enter floor ID"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Price */}
-              <FormField
-                control={form.control}
-                name="price"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Price</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        step={100000}
-                        placeholder="Enter price"
                         {...field}
                         onChange={(e) => field.onChange(Number(e.target.value))}
                       />

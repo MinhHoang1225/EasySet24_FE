@@ -3,9 +3,8 @@ import AddRoomForm, { FormValues } from '@/components/common/AddRoomForm';
 import Pagination from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
-import { RoomStatus } from '@/constants';
 import { Room } from '@/types/room';
-import { getAllRooms, createRoom, updateRoom } from '@/services/roomService';
+import { getAllRooms, createRoom, updateRoom, deleteRoom } from '@/services/roomService';
 
 const statusClasses: Record<Room['status'], string> = {
   available: 'bg-adminLayout-primary-50 text-adminLayout-primary-400',
@@ -83,19 +82,28 @@ export default function Rooms() {
       console.error(error);
     }
   };
+  const handleDeleteRoom = async (room_id: number) => {
+    const confirmed = window.confirm('Are you sure you want to delete this room?');
+    if (!confirmed) return;
+
+    try {
+      console.log(room_id);
+      await deleteRoom(room_id);
+      setRooms((prev) => prev.filter((r) => r.room_id !== room_id));
+    } catch (error) {
+      alert('Failed to delete room.');
+      console.error(error);
+    }
+  };
 
   const mapRoomToFormValues = (room: Room): FormValues => ({
+    room_id: room.room_id,
     name: room.name,
-    number: room.name, // hoặc số phòng nếu name là số phòng
-    bed: 'Single bed', // nếu chưa có thì hardcode
-    floor: `Floor ${room.floor_id ?? 1}`,
     status: room.status,
-    price: parseFloat(room.price),
     description: room.description ?? '',
-    facilities: room.amenities?.map((a) => a.name).join(', ') ?? '',
     room_type_id: room.room_type_id,
     floor_id: room.floor_id,
-    images: null, // không thể truyền lại file, chỉ preview
+    images: null,
     amenities: room.amenities?.map((a) => a.name) ?? [],
     image_urls: room.image_urls ?? [],
   });
@@ -156,11 +164,15 @@ export default function Rooms() {
             </thead>
             <tbody>
               {pageRooms.map((room) => (
-                <tr key={room.id} className="border-b hover:bg-adminLayout-grey-50">
+                <tr key={room.room_id} className="border-b hover:bg-adminLayout-grey-50">
                   <td className="p-3 font-medium">{room.name}</td>
                   <td className="p-3">{'Single bed'}</td>
                   <td className="p-3">{`Floor ${room.floor_id ?? '-'}`}</td>
-                  <td className="p-3">{room.amenities?.map((a) => a.name).join(', ') ?? '-'}</td>
+                  <td className="p-3">
+                    {Array.isArray(room.amenities) && room.amenities.length > 0
+                      ? room.amenities.map((a) => a.name).join(', ')
+                      : '-'}
+                  </td>{' '}
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}
@@ -173,7 +185,11 @@ export default function Rooms() {
                       <Button variant="ghost" size="icon" onClick={() => setEditRoom(room)}>
                         <Pencil className="w-3 h-3 text-black" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDeleteRoom(room.id)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteRoom(room.room_id)}
+                      >
                         <Trash2 className="w-3 h-3 text-black" />
                       </Button>
                     </div>
@@ -186,44 +202,6 @@ export default function Rooms() {
       )}
 
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
-
-      {viewRoom && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md animate-fadeIn">
-            <h2 className="text-xl font-semibold mb-4 text-adminLayout-grey-800">Room Details</h2>
-            <div className="space-y-2 text-sm text-adminLayout-grey-700">
-              <p>
-                <strong>Name:</strong> {viewRoom.name}
-              </p>
-              <p>
-                <strong>Type ID:</strong> {viewRoom.room_type_id}
-              </p>
-              <p>
-                <strong>Price:</strong> ${viewRoom.price}
-              </p>
-              <p>
-                <strong>Description:</strong> {viewRoom.description}
-              </p>
-              <p>
-                <strong>Status:</strong>{' '}
-                <span
-                  className={`inline-block px-2 py-0.5 ml-1 rounded ${statusClasses[viewRoom.status]}`}
-                >
-                  {viewRoom.status}
-                </span>
-              </p>
-            </div>
-            <div className="mt-6 text-right">
-              <Button
-                className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
-                onClick={() => setViewRoom(null)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

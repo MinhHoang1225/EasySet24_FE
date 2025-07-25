@@ -22,7 +22,7 @@ export const updateRoom = async (id: number, updatedRoom: Partial<Room>) => {
   return res.data;
 };
 
-export const deleteRoom = async (id: string) => {
+export const deleteRoom = async (id: number) => {
   const res = await api.delete(`/api/admin/rooms/${id}`);
   return res.data;
 };
