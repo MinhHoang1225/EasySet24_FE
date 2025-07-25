@@ -49,3 +49,18 @@ export type RegisterPayload = {
 export type RegisterResponse = {
   message: string;
 };
+export type UserData = {
+  user_id: number
+  name?: string
+  first_name?: string
+  last_name?: string
+  email: string
+  phone?: string
+  address?: string
+  gender?: string
+  avatar?: string
+  avatar_url?: string
+  role: string
+  is_active?: boolean
+  date_of_birth?: string
+}
