@@ -7,11 +7,12 @@ import { RoomData } from '@/types/room';
 import { API_URL } from '@/constants/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
+import { convertExpiryToDate } from '@/utils/formatDate';
 
 export default function RoomDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id, checkInAndOut } = useParams<{ id: string; checkInAndOut: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -19,6 +20,10 @@ export default function RoomDetailPage() {
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
 
+  // const [checkIn, checkOut] = (checkInAndOut || '').split('&');
+
+  // const checkInDate =convertExpiryToDate(checkIn);
+  // const checkOutDate =convertExpiryToDate(checkOut);
   /* Fake data (waiting for get */
   const checkInDate = '2025-08-27';
   const checkOutDate = '2025-08-29';
@@ -51,18 +56,14 @@ export default function RoomDetailPage() {
       });
 
       const userId = result.user_id;
-      navigate(`/bookings/${userId}`);
+      toast({
+        title: 'Your booking was completed successfully!',
+      });
 
-      toast({
-        title: 'Booking Successful',
-        description: 'Your booking was completed successfully!',
-      });
+      setTimeout(() => {
+        navigate(`/bookings/${userId}`);
+      }, 100);
     } catch (err: any) {
-      toast({
-        title: 'Booking Failed',
-        description: 'Failed to book the room. Please try again.',
-        variant: 'destructive',
-      });
       console.error(err);
     }
   };

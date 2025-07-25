@@ -16,7 +16,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { requestEmailChange } from '@/services/auth';
 import { EmailVerifyModal } from './EmailVerifyModal';
 import { useState } from 'react';
-import { useToast } from '@/components/ui/use-toast'; // ✅ thay react-hot-toast
+import { useToast } from '@/hooks/use-toast';
 
 const EmailSchema = z.object({
   currentEmail: z.string().email('Invalid current email'),
@@ -56,15 +56,11 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
         title: 'Verification Sent',
         description: 'A verification code has been sent to your new email.',
       });
-
-      setPendingEmail(values.newEmail);
-      setIsEmailVerifyModalOpen(true);
+      setTimeout(() => {
+        setPendingEmail(values.newEmail);
+        setIsEmailVerifyModalOpen(true);
+      },100);
     } catch (err) {
-      toast({
-        title: 'Error',
-        description: 'Failed to send verification email.',
-        variant: 'destructive',
-      });
     }
   };
 

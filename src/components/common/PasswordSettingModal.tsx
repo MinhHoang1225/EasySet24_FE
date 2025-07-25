@@ -16,8 +16,7 @@ import {
 
 import { changePassword } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
-import { useToast } from '@/components/ui/use-toast'; // ✅ thay thế react-hot-toast
-
+import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 
 const schema = z
@@ -49,7 +48,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
 
   const [loading, setLoading] = useState(false);
   const user = getCurrentUser();
-  const { toast } = useToast(); // ✅ dùng toast từ shadcn
+  const { toast } = useToast();
 
   const handleSubmit = async (values: FormData) => {
     setLoading(true);
@@ -63,15 +62,10 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
         title: 'Password updated',
         description: 'Your password has been updated successfully.',
       });
-
+      
       form.reset();
       onOpenChange(false);
     } catch (err) {
-      toast({
-        title: 'Update failed',
-        description: 'Failed to update password. Please try again.',
-        variant: 'destructive',
-      });
     } finally {
       setLoading(false);
     }
@@ -81,12 +75,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold text-green-900">
-            Change Password
-          </DialogTitle>
-          <p className="text-sm text-muted-foreground mt-1">
-            Please enter your current password and choose a new one.
-          </p>
+          <DialogTitle className="text-lg font-bold">Password Settings </DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
