@@ -115,14 +115,13 @@ export default function BookingCheckoutPage() {
       };
 
       await handlePayment(payload);
-
       toast({
         title: 'Booking Confirmed',
         description: 'Thank you! Your booking is now confirmed.',
       });
 
       setTimeout(() => {
-        navigate('/payment-confirmed');
+        navigate(`/payment-confirmed/${booking.booking_id}`);
       }, 100); 
     } catch (err) {
       console.error('❌ Payment failed:', err);

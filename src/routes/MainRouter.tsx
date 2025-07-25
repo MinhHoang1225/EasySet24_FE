@@ -20,7 +20,7 @@ import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
 import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
-
+import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
 
 const MainRouter = () => {
@@ -31,7 +31,6 @@ const MainRouter = () => {
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
-        <Route path="/bookings/:id" element={<BookingCheckout />} />
       </Route>
 
       {/* Public routes without layout */}
@@ -46,9 +45,11 @@ const MainRouter = () => {
           </ProtectedRoute>
         }
       >
+        <Route path="/bookings/:id" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
         <Route path="/user/profile" element={<Profile />} />
         <Route path="/profile/feedback" element={<FeedbackForm />} />
-        <Route path="/change" element={<AccountSecuritySettings/>} />
+        <Route path="/change" element={<AccountSecuritySettings />} />
         <Route path="/user/payment/:booking_id" element={<PaymentInfo />} />
       </Route>
 
@@ -64,7 +65,7 @@ const MainRouter = () => {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="guests" element={<GuestPage />} />
-        <Route path="users" element={<User/>}/>
+        <Route path="users" element={<User />} />
       </Route>
 
       {/* Other routes */}

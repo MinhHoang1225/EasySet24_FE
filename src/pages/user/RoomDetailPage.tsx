@@ -74,7 +74,7 @@ export default function RoomDetailPage() {
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   return (
-    <Card className="relative w-full max-w-6xl mx-auto mb-12 pt-10 pb-4 overflow-hidden border-none rounded-md shadow-sm">
+    <Card className="relative w-full max-w-6xl mx-auto mb-12 mt-10 pb-4 overflow-hidden border-none rounded-md shadow-sm">
       <CardContent className="p-0">
         <div>
           <section className="relative grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
