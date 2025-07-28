@@ -11,6 +11,15 @@ export interface Room {
   status: RoomStatus;
   description: string;
 }
+export interface RoomHome {
+  room_id: number;
+  name: string;
+  description: string;
+  status: string;
+  room_type_name: string;
+  room_level_name: string;
+  image_url?: string[];
+}
 
 export interface Amenity {
   name: string;

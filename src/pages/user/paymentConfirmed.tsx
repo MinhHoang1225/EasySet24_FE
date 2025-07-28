@@ -6,14 +6,16 @@ import { ArrowLeftFromLine, CalendarDays } from 'lucide-react';
 import { getUserBookings } from '@/services/bookingService';
 import type { BookingDetail } from '@/types/booking';
 import { formatDate } from '@/utils/formatDate';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
+import { getCurrentUser } from '@/lib/auth';
 
 const PaymentConfirmed = () => {
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const { toast } = useToast();
 
   const fetchBooking = useCallback(async () => {
-    const storedUserId = localStorage.getItem('user_id');
+    const user=getCurrentUser();
+    const storedUserId = user.id;
 
     if (!storedUserId) {
       toast({
@@ -36,7 +38,9 @@ const PaymentConfirmed = () => {
 
     try {
       const res = await getUserBookings(userId);
-      if (res.length === 0) {
+      console.log('📦 Bookings fetched:', res);
+
+      if (!res || res.length === 0) {
         toast({
           title: 'No Booking Found',
           description: 'You haven’t made any bookings yet.',
@@ -86,7 +90,7 @@ const PaymentConfirmed = () => {
             <div className="absolute top-4 left-4 p-4">
               <h3 className="text-lg font-bold drop-shadow">
                 Booking No. {booking.booking_id} Details
-              </h3>
+</h3>
               <p className="text-sm">Check your information here!</p>
             </div>
 
@@ -105,25 +109,33 @@ const PaymentConfirmed = () => {
               <div className="py-2">Total Price</div>
             </div>
 
-            {booking.booking_details.map((detail, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-6 text-center text-sm font-medium border-b"
-              >
-                <div className="py-2 border-r font-bold">{booking.nights} Stays</div>
-                <div className="py-2 border-r font-bold">
-                  {booking.check_in_date ? formatDate(new Date(booking.check_in_date)) : '--'}
+            {Array.isArray(booking.booking_details) && booking.booking_details.length > 0 ? (
+              booking.booking_details.map((detail, index) => (
+                <div
+                  key={index}
+                  className="grid grid-cols-6 text-center text-sm font-medium border-b bg-white"
+                >
+                  <div className="py-2 border-r font-bold">{booking.nights} Stays</div>
+                  <div className="py-2 border-r font-bold">
+                    {booking.check_in_date
+                      ? formatDate(new Date(booking.check_in_date))
+                      : '--'}
+                  </div>
+                  <div className="py-2 border-r font-bold">
+                    {booking.check_out_date
+                      ? formatDate(new Date(booking.check_out_date))
+                      : '--'}
+                  </div>
+                  <div className="py-2 border-r font-bold">{detail.room_type || '--'}</div>
+                  <div className="py-2 border-r font-bold">{detail.room_level || '--'}</div>
+                  <div className="py-2 font-bold">
+                    ${booking.total_discounted_price?.toFixed(2) || booking.total_price?.toFixed(2)}
+                  </div>
                 </div>
-                <div className="py-2 border-r font-bold">
-                  {booking.check_out_date ? formatDate(new Date(booking.check_out_date)) : '--'}
-                </div>
-                <div className="py-2 border-r font-bold">{detail.room_type || '--'}</div>
-                <div className="py-2 border-r font-bold">{detail.room_level || '--'}</div>
-                <div className="py-2 font-bold">
-                  ${booking.total_discounted_price?.toFixed(2) || booking.total_price?.toFixed(2)}
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <div className="text-center text-sm text-gray-500 p-4">No booking details found.</div>
+            )}
           </div>
 
           <Link to="/">
@@ -142,7 +154,7 @@ const PaymentConfirmed = () => {
         <p className="text-sm font-medium">Pay Attention</p>
         <p className="text-sm">
           This booking is considered final and may only be canceled by the hotel in cases of
-          unforeseen circumstances or natural disasters.
+unforeseen circumstances or natural disasters.
         </p>
       </div>
     </div>

@@ -70,8 +70,7 @@ export default function BookingCheckoutPage() {
   });
 
   const { handleSubmit } = form;
-
-  useEffect(() => {
+useEffect(() => {
     const fetchData = async () => {
       try {
         if (!id) throw new Error('No user ID');
