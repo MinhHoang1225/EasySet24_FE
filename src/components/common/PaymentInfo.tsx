@@ -157,7 +157,7 @@ export default function PaymentInfo({ booking_id = 1 }: { booking_id?: number })
                       className={`w-24 h-8 flex items-center justify-center rounded-md border transition-all cursor-pointer
                       ${
                         field.value === option.value
-                          ? 'bg-root-primary-50 border-root-primary-500 ring-2 ring-root-primary-200'
+                          ? 'bg-white border-root-primary-500 ring-2 ring-root-primary-200'
                           : 'bg-root-gray-100 border-root-gray-300 hover:border-root-gray-400'
                       }
                       disabled:cursor-not-allowed disabled:opacity-50`}
