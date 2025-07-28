@@ -20,7 +20,7 @@ interface MenuItemProps {
 const menuItems: MenuItemProps[] = [
   { icon: User, label: 'My Account', href: '/user/profile' },
   { icon: CreditCard, label: 'Payments', href: '/user/payment/:booking_id' },
-  { icon: Settings, label: 'Settings', href: '/settings' },
+  { icon: Settings, label: 'Settings', href: '/user/settings' },
   { icon: HelpCircle, label: 'Support', href: '/support' },
 ];
 

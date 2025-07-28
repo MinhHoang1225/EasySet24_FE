@@ -14,9 +14,10 @@ import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import BookingPage from '@/pages/admin/Booking';
 
+import BasicInfo from '@/pages/user/BasicInfo';
+import ProfileLayout from "@/components/layout/ProfileLayout";
 import User from '@/pages/admin/User';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
-import Profile from '@/pages/user/Profile';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
 import FeedbackForm from '@/pages/user/ProfileFeedback';
@@ -32,6 +33,8 @@ const MainRouter = () => {
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
+        <Route path="/bookings/:id" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
       </Route>
 
       {/* Public routes without layout */}
@@ -46,12 +49,12 @@ const MainRouter = () => {
           </ProtectedRoute>
         }
       >
-        <Route path="/bookings/:id" element={<BookingCheckout />} />
-        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
-        <Route path="/user/profile" element={<Profile />} />
-        <Route path="/profile/feedback" element={<FeedbackForm />} />
-        <Route path="/settings" element={<AccountSecuritySettings />} />
-        <Route path="/user/payment/:booking_id" element={<PaymentInfo />} />
+        <Route path="/user" element={<ProfileLayout />}>
+          <Route path="profile" element={<BasicInfo />} />
+          <Route path="feedback" element={<FeedbackForm />} />
+          <Route path="Setting" element={<AccountSecuritySettings />} />
+          <Route path="payment/:booking_id" element={<PaymentInfo />} />
+        </Route>
       </Route>
 
       {/* Protected admin routes */}
