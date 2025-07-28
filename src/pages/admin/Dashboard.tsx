@@ -87,7 +87,7 @@ const Dashboard: React.FC = () => {
     type: item.room_type_name as RoomType,
     current: Number(item.used_rooms),
     total: Number(item.total_rooms),
-    price: Number(item.default_price),
+    price: Number(item.price),
   }));
 
   const data = chart?.map((item) => ({
