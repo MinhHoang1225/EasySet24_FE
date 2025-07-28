@@ -37,7 +37,7 @@ const Home: React.FC = () => {
               variant="vertical"
               name={room.name}
               description={room.description}
-              imageUrl={`http://localhost:8000${room.image_url || '/placeholder.jpg'}`}
+              imageUrl={`http://localhost:8000${room.images?.[0] || '/placeholder.jpg'}`}
               roomType={room.room_type_name}
               roomLevel={room.room_level_name}
               onClick={() => handleCardClick(room.room_id)}

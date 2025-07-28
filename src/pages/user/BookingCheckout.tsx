@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/components/ui/use-toast';
 
 import { getUserBookings, getRoomById } from '@/services/bookingService';
 import { handlePayment } from '@/services/payment';
@@ -70,8 +70,7 @@ export default function BookingCheckoutPage() {
   });
 
   const { handleSubmit } = form;
-
-  useEffect(() => {
+useEffect(() => {
     const fetchData = async () => {
       try {
         if (!id) throw new Error('No user ID');
@@ -120,11 +119,14 @@ export default function BookingCheckoutPage() {
         description: 'Thank you! Your booking is now confirmed.',
       });
 
-      setTimeout(() => {
-        navigate(`/payment-confirmed/${booking.booking_id}`);
-      }, 100); 
+      navigate(`/payment-confirmed/${booking.booking_id}`);
     } catch (err) {
       console.error('❌ Payment failed:', err);
+      toast({
+        title: 'Payment Error',
+        description: 'There was an error processing your payment. Please try again.',
+        variant: 'destructive',
+      });
     }
   };
 
