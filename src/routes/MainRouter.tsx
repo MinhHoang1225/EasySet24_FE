@@ -53,7 +53,7 @@ const MainRouter = () => {
           <Route path="profile" element={<BasicInfo />} />
           <Route path="feedback" element={<FeedbackForm />} />
           <Route path="Setting" element={<AccountSecuritySettings />} />
-          <Route path="payment/:booking_id" element={<PaymentInfo />} />
+          <Route path="payment" element={<PaymentInfo />} />
         </Route>
       </Route>
 
