@@ -42,3 +42,11 @@ export interface Pagination{
   totalPages: number;
   totalItems: number;
 }
+
+export interface Rate {
+  room_type_name: string;
+  original_price: string;
+  total_rooms: string;
+  occupied_rooms: string;
+  total_revenue: string;
+}

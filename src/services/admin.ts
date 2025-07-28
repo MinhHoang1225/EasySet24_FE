@@ -5,7 +5,8 @@ import type {
   DashboardFeedback,
   DashboardChart,
   GuestList,
-  Pagination
+  Pagination,
+  Rate
 } from '@/types/admin';
 
 export const getDashboardStatus = async (): Promise<DashboardStatus> => {
@@ -50,3 +51,16 @@ export const updateUserStatus = async (user_id:number, status:string) => {
   const res = await api.patch(`/api/admin/users/${user_id}/status`, { status });
   return res.data;
 };
+
+export const getRate = async (page: number, perPage: number): Promise<{data: Rate[]; pagination: Pagination;}> => {
+  const res = await api.get('/api/admin/rate',
+    {params: {
+      page,
+      limit: perPage,
+    },
+  });
+  return {
+    data: res.data.rate,
+    pagination: res.data.pagination,
+  }
+}
