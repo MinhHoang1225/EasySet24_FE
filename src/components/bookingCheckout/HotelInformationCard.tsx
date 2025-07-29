@@ -1,19 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  MapPin,
-  ChevronRight,
-  Wifi,
-  AirVent,
-  Utensils,
-  Coffee,
-  Dumbbell,
-  Home,
-  Bath,
-  BedDouble,
-  Car,
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { API_URL } from '@/constants/api';
 import { RoomData } from '@/types/room';
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import {
   Form,
@@ -11,19 +11,20 @@ import {
 import { Input } from '../ui/input';
 import { Card, CardContent } from '../ui/card';
 import { Label } from '../ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { RadioGroup, RadioGroupItem, customRadioClass } from '../ui/radio-group';
-import { getCurrentUser } from '@/lib/auth';
 import { BookingFormValues } from '@/pages/user/BookingCheckout';
 import { Button } from '../ui/button';
 import { ChevronRight, Pencil } from 'lucide-react';
+import { getUser } from '@/services/profile';
+import { getCurrentUser } from '@/lib/auth';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
 }
 
 export default function GuestInfoCard({ form }: GuestInfoCardProps) {
-  const user = getCurrentUser();
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   const mainGuestOptions = [
     {
@@ -38,12 +39,42 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
     },
   ];
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const user=getCurrentUser();
+        if (!user) throw new Error('User not found in storage');
+
+        const id = user?.id;
+        if (!id) throw new Error('Invalid user ID');
+
+        const data = await getUser(id); 
+        setUser(data);
+
+        form.setValue('firstName', data.first_name || '');
+        form.setValue('lastName', data.last_name || '');
+        form.setValue('email', data.email || '');
+        form.setValue('phone', data.phone || '');
+      } catch (error) {
+        console.error('Failed to load user data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, [form]);
+
   return (
     <Form {...form}>
       <Card className="p-4 flex flex-col gap-4 relative">
         <div className="flex justify-between items-start">
           <div className="flex gap-2 items-center">
-            <img src={user?.avatar} alt="avatar" className="h-10 w-10 rounded-full object-cover" />
+            <img
+              src={user?.avatar || '/assets/images/avatar.png'}
+              alt="avatar"
+              className="h-10 w-10 rounded-full object-cover"
+            />
             <div>
               <p className="text-sm font-medium">{user?.name}</p>
               <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
@@ -106,7 +137,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 control={form.control}
                 name="firstName"
                 render={({ field }) => (
-                  <FormItem className='flex-1'>
+                  <FormItem className="flex-1">
                     <FormControl>
                       <Input type="text" placeholder="First name*" {...field} />
                     </FormControl>
@@ -118,7 +149,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 control={form.control}
                 name="middleName"
                 render={({ field }) => (
-                  <FormItem className='flex-1'>
+                  <FormItem className="flex-1">
                     <FormControl>
                       <Input type="text" placeholder="Middle name" {...field} />
                     </FormControl>
@@ -129,7 +160,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 control={form.control}
                 name="lastName"
                 render={({ field }) => (
-                  <FormItem className='flex-2'>
+                  <FormItem className="flex-2">
                     <FormControl>
                       <Input type="text" placeholder="Last name*" {...field} />
                     </FormControl>
@@ -145,8 +176,8 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem className='flex-1'>
-                  <FormLabel className='font-medium'>Email Address</FormLabel>
+                <FormItem className="flex-1">
+                  <FormLabel className="font-medium">Email Address</FormLabel>
                   <FormControl>
                     <Input type="email" placeholder="Enter email" {...field} />
                   </FormControl>
@@ -158,8 +189,8 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               control={form.control}
               name="phone"
               render={({ field }) => (
-                <FormItem className='flex-2'>
-                  <FormLabel className='font-medium'>Phone Number</FormLabel>
+                <FormItem className="flex-2">
+                  <FormLabel className="font-medium">Phone Number</FormLabel>
                   <FormControl>
                     <Input type="text" placeholder="764378888888" {...field} />
                   </FormControl>

@@ -115,7 +115,7 @@ const PaymentConfirmed = () => {
                   key={index}
                   className="grid grid-cols-6 text-center text-sm font-medium border-b bg-white"
                 >
-                  <div className="py-2 border-r font-bold">{booking.nights} Stays</div>
+                  <div className="py-2 border-r font-bold">{booking.nights} night(s)</div>
                   <div className="py-2 border-r font-bold">
                     {booking.check_in_date
                       ? formatDate(new Date(booking.check_in_date))

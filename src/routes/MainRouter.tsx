@@ -15,7 +15,7 @@ import Rooms from '@/pages/admin/Rooms';
 import BookingPage from '@/pages/admin/Booking';
 
 import BasicInfo from '@/pages/user/BasicInfo';
-import ProfileLayout from "@/components/layout/ProfileLayout";
+import ProfileLayout from '@/components/layout/ProfileLayout';
 import User from '@/pages/admin/User';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
@@ -33,8 +33,6 @@ const MainRouter = () => {
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
-        <Route path="/bookings/:id" element={<BookingCheckout />} />
-        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
       </Route>
 
       {/* Public routes without layout */}
@@ -55,6 +53,8 @@ const MainRouter = () => {
           <Route path="Setting" element={<AccountSecuritySettings />} />
           <Route path="payment/:booking_id" element={<PaymentInfo />} />
         </Route>
+        <Route path="/booking-checkout" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
       </Route>
 
       {/* Protected admin routes */}

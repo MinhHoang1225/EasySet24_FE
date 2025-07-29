@@ -1,32 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
-import { getRoomById, createBooking } from '@/services/bookingService';
-
+import { getRoomById } from '@/services/bookingService';
 import { RoomData } from '@/types/room';
 import { API_URL } from '@/constants/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { motion } from 'framer-motion';
-import { convertExpiryToDate } from '@/utils/formatDate';
+import { useDispatch } from 'react-redux';
+import { setRoomDetail } from '@/redux/room/roomSlice';
 
 export default function RoomDetailPage() {
-  const { id, checkInAndOut } = useParams<{ id: string; checkInAndOut: string }>();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
 
   const [room, setRoom] = useState<RoomData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
 
-  // const [checkIn, checkOut] = (checkInAndOut || '').split('&');
+  const [searchParams] = useSearchParams();
+  const checkInDate = searchParams.get('checkIn');
+  const checkOutDate = searchParams.get('checkOut');
 
-  // const checkInDate =convertExpiryToDate(checkIn);
-  // const checkOutDate =convertExpiryToDate(checkOut);
-  /* Fake data (waiting for get */
-  const checkInDate = '2025-08-27';
-  const checkOutDate = '2025-08-29';
   useEffect(() => {
     if (!id) return;
 
@@ -34,43 +32,48 @@ export default function RoomDetailPage() {
       try {
         const room = await getRoomById(id);
         setRoom(room);
-        console.log(room);
       } catch (err) {
         console.error(err);
+        toast({
+          title: 'Error loading room',
+          description: 'Something went wrong while fetching room data.',
+          variant: 'destructive',
+        });
       } finally {
         setLoading(false);
       }
     };
 
     loadRoom();
-  }, [id]);
-  const handleBooking = async () => {
+  }, [id, toast]);
+  const handleBookNow = () => {
     if (!room) return;
 
-    try {
-      const result = await createBooking({
-        roomId: room.room_id,
-        checkInDate,
-        checkOutDate,
-        totalGuests: 1,
-      });
-
-      const userId = result.user_id;
+    if (!checkInDate || !checkOutDate) {
       toast({
-        title: 'Your booking was completed successfully!',
+        title: 'Missing dates',
+        description: 'Please select check-in and check-out dates.',
+        variant: 'destructive',
       });
-
-      setTimeout(() => {
-        navigate(`/bookings/${userId}`);
-      }, 100);
-    } catch (err: any) {
-      console.error(err);
+      return;
     }
+
+    const bookingInfo = {
+      room,
+      checkInDate,
+      checkOutDate,
+      guest: 1, 
+    };
+
+    dispatch(setRoomDetail(bookingInfo));
+
+    localStorage.setItem('roomDetail', JSON.stringify(bookingInfo));
+
+    navigate('/booking-checkout');
   };
 
   if (loading) return <div className="p-4">Loading...</div>;
   if (!room) return <div className="p-4">Room not found.</div>;
-
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   return (
@@ -125,7 +128,7 @@ export default function RoomDetailPage() {
                 </span>
                 <span className="ml-1 font-bold">per night</span>
               </div>
-              <Button onClick={handleBooking} className="h-10 mt-2 w-36" type="button">
+              <Button onClick={handleBookNow} className="h-10 mt-2 w-36" type="button">
                 Book Now
               </Button>
             </div>

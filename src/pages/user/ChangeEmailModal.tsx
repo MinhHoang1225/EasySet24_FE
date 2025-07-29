@@ -21,7 +21,7 @@ const AccountSecuritySettings: React.FC = () => {
   ];
 
   return (
-    <Card className="w-full w-full mx-auto">
+    <Card className="w-full h-full mx-auto">
       <CardHeader>
         <h2 className="text-xl font-semibold">Settings</h2>
         <h4>Sign in and security</h4>
