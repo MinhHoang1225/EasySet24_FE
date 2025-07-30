@@ -23,7 +23,7 @@ const BasicInfo = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const localUser = localStorage.getItem("user")
+        const localUser = localStorage.getItem('user') || sessionStorage.getItem('user')
         if (!localUser) return
 
         const parsed = JSON.parse(localUser)
@@ -35,7 +35,7 @@ const BasicInfo = () => {
           firstName: res.first_name || "",
           lastName: res.last_name || "",
           mobile: res.phone || "",
-          dob: res.date_of_birth || "",
+          dob: res.date_of_birth ? res.date_of_birth.split("T")[0] : "", 
           gender: res.gender || "",
           email: res.email || "",
           avatar: res.avatar_url || "/default-avatar.jpg",
@@ -52,24 +52,25 @@ const BasicInfo = () => {
     if (!user || !formData) return
     try {
       setLoading(true)
-
+      const dob = new Date(formData.dob)
+      const dobStr = `${dob.getFullYear()}-${String(dob.getMonth() + 1).padStart(2, "0")}-${String(dob.getDate()).padStart(2, "0")}`
       const data = new FormData()
       data.append("first_name", formData.firstName)
       data.append("last_name", formData.lastName)
       data.append("email", formData.email)
       data.append("phone", formData.mobile)
-      data.append("date_of_birth", formData.dob)
+      data.append("date_of_birth", dobStr)
       data.append("gender", formData.gender)
       data.append("role", user.role)
       data.append("is_active", user.is_active?.toString() ?? "true")
 
       if (formData.avatar instanceof File) {
         data.append("avatar", formData.avatar)
+      } else if (typeof formData.avatar === "string") {
+        data.append("avatar_url", formData.avatar)
       }
-
       const res = await updateUser(user.user_id, data)
-      const updatedUser = res // ✅ Đã là res.data
-
+      const updatedUser = res
       console.log("💬 Update response", updatedUser)
 
       setUser(updatedUser)
@@ -80,7 +81,7 @@ const BasicInfo = () => {
         dob: updatedUser.date_of_birth || "",
         gender: updatedUser.gender || "",
         email: updatedUser.email || "",
-        avatar: updatedUser.avatar_url || "/default-avatar.jpg",
+        avatar: updatedUser.avatar_url || "",
       })
 
       setIsEditing(false)
@@ -100,7 +101,7 @@ const BasicInfo = () => {
       dob: user.date_of_birth || "",
       gender: user.gender || "",
       email: user.email || "",
-      avatar: user.avatar_url || "/default-avatar.jpg",
+      avatar: user.avatar_url || "",
     })
     setIsEditing(false)
   }
@@ -108,8 +109,8 @@ const BasicInfo = () => {
   if (!formData) return <div>Loading...</div>
 
   return (
-    <div className="flex flex-col w-[912px] rounded-[8px] p-8 gap-6 bg-white border border-gray-300">
-      <h2 className="text-xl font-bold">Basic Information</h2>
+    <div className="flex flex-col p-6 rounded-lg bg-white min-h-[505px]">
+      <h2 className="text-black text-2xl font-bold mb-1">Basic Information</h2>
 
       {isEditing ? (
         <BasicInfoEdit
