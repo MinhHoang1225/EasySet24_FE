@@ -15,9 +15,10 @@ import Rooms from '@/pages/admin/Rooms';
 import BookingPage from '@/pages/admin/Booking';
 import User from '@/pages/admin/User';
 import Rate from '@/pages/admin/Rate';
+import FrontDesk from '@/pages/admin/FrontDesk';
 
 import BasicInfo from '@/pages/user/BasicInfo';
-import ProfileLayout from "@/components/layout/ProfileLayout";
+import ProfileLayout from '@/components/layout/ProfileLayout';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
@@ -25,6 +26,7 @@ import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
 import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
+import CheckAvailable from '@/components/manualBooking/CheckAvailable';
 
 const MainRouter = () => {
   return (
@@ -35,7 +37,7 @@ const MainRouter = () => {
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
         <Route path="/bookings/:id" element={<BookingCheckout />} />
-        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
       </Route>
 
       {/* Public routes without layout */}
@@ -68,11 +70,12 @@ const MainRouter = () => {
         }
       >
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="front-desk" element={<FrontDesk />} />
+        <Route path="front-desk/check-available" element={<CheckAvailable />} />     
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
-        <Route path="rate" element={<Rate />}/>
-        
+        <Route path="rate" element={<Rate />} />
       </Route>
 
       {/* Catch-all */}
