@@ -11,9 +11,13 @@ export const useRooms = (page = 1, perPage = 12) => {
     const fetchRooms = async () => {
       try {
         const data = await getAllRooms(page, perPage);
-
+        console.log(data);
+        const test = data[1];
+        console.log(typeof test);
         setTimeout(() => {
           setRooms(data);
+          console.log('->>>>>.....');
+          console.log(typeof setRooms);
           setLoading(false);
         }, 500);
       } catch (err) {
