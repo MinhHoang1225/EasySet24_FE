@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchBar from '@/components/common/SearchBar';
 import { useRooms } from '@/hooks/useRooms';
@@ -7,11 +7,27 @@ import { getAccessToken } from '@/lib/auth';
 import LandingPage from './LandingPage';
 import Loading from '@/components/common/Loading';
 import { motion } from 'framer-motion';
+import { RoomSearchFormValues } from '@/types/index';
 
 const Home: React.FC = () => {
   const token = getAccessToken();
   const navigate = useNavigate();
   const { rooms, loading } = useRooms(1, 12);
+
+  const handleSearch = useCallback(
+    (params: RoomSearchFormValues) => {
+      console.log('Search Params:', params);
+      const queryString = new URLSearchParams({
+        check_in: params.check_in.toISOString(),
+        check_out: params.check_out.toISOString(),
+        max_people: params.people?.toString() || '1',
+        room_level: params.room_level?.toString() || '',
+      }).toString();
+      console.log('Query String:', queryString);
+      navigate(`/rooms?${queryString}`);
+    },
+    [navigate]
+  );
 
   const handleCardClick = (roomId: number) => {
     navigate(`/rooms/${roomId}`);
@@ -22,7 +38,8 @@ const Home: React.FC = () => {
   return (
     <>
       <img src="/assets/images/banner-guest.png" alt="Banner" className="block w-full h-auto" />
-      <SearchBar />
+      {/* Truyền handleSearch vào SearchBar */}
+      <SearchBar onSearch={handleSearch} />
       <section className="flex-col items-center mx-10 mb-16">
         <h2 className="mb-2 text-3xl font-bold">Explore Stays In Trending Destinations</h2>
         <p className="mb-8 text-lg font-semibold">Find hot Stays!</p>
