@@ -44,9 +44,13 @@ export interface Pagination{
 }
 
 export interface Rate {
-  room_type_name: string;
+  room_id: number;
+  room_number: string;
+  room_type: string;
+  room_level: string;
   original_price: string;
   total_rooms: string;
-  occupied_rooms: string;
+  number_of_booking: string;
   total_revenue: string;
+  best_seller_room: boolean
 }

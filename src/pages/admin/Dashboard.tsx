@@ -1,5 +1,6 @@
 import React, { useState, useEffect, use } from 'react';
 import { format } from 'date-fns';
+import dayjs from 'dayjs';
 import { Button } from '../../components/ui/button';
 import { Star } from 'lucide-react';
 import { DashboardStatus, DashboardDeal, DashboardFeedback, DashboardChart } from '@/types/admin';
@@ -10,8 +11,34 @@ import {
   getDashboardTop5mostBookedRooms,
   getDashboardHotelFeedback,
 } from '@/services/admin';
-import { OverviewType, OverviewTitle, RoomType, Month } from '@/constants/enums';
+import { OverviewType, OverviewTitle, RoomType } from '@/constants/enums';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+const currentYear = dayjs().year();
+const currentMonth = dayjs().month() + 1;
+
+const months = [
+  { label: 'January', value: '1' },
+  { label: 'February', value: '2' },
+  { label: 'March', value: '3' },
+  { label: 'April', value: '4' },
+  { label: 'May', value: '5' },
+  { label: 'June', value: '6' },
+  { label: 'July', value: '7' },
+  { label: 'August', value: '8' },
+  { label: 'September', value: '9' },
+  { label: 'October', value: '10' },
+  { label: 'November', value: '11' },
+  { label: 'December', value: '12' },
+];
+const years = Array.from({ length: 10 }, (_, i) => currentYear - i);
 
 const Dashboard: React.FC = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -31,31 +58,40 @@ const Dashboard: React.FC = () => {
   const [feedback, setFeedback] = useState<DashboardFeedback[]>([]);
   const [hotelFeedback, setHotelFeedback] = useState<DashboardFeedback[]>([]);
   const [chart, setChart] = useState<DashboardChart[]>([]);
+  const [month, setMonth] = useState(String(currentMonth));
+  const [year, setYear] = useState(String(currentYear));
+  const [noData, setNoData] = useState(false);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [statusData, dealsData, feedbackData, chartData, hotelFeedbackData] =
+        const [statusData, dealsData, feedbackData, chartRawData, hotelFeedbackData] =
           await Promise.all([
             getDashboardStatus(),
             getDashboardDeals(),
             getDashboardFeedback(),
-            getDashboardTop5mostBookedRooms(),
+            getDashboardTop5mostBookedRooms(month, Number(year)),
             getDashboardHotelFeedback(),
           ]);
+
+        const formattedChartData = chartRawData.map((item) => ({
+          name: item.room_name,
+          value: Number(item.total_bookings),
+        }));
 
         setStatus(statusData);
         setDeals(dealsData);
         setFeedback(feedbackData);
-        setChart(chartData);
+        setChart(formattedChartData);
         setHotelFeedback(hotelFeedbackData);
+        setNoData(formattedChartData.length === 0);
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
       }
     };
 
     fetchDashboardData();
-  }, []);
+  }, [month, year]); // Gọi lại khi chọn tháng/năm mới
 
   const overviewData = status
     ? [
@@ -147,19 +183,55 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
         <div className="grid grid-cols-5 gap-4 m-5">
-          <div className='col-span-3'>
-
+          <div className="col-span-3">
             <div className="bg-white p-6 rounded-lg h-[565px]">
               <div className="flex justify-between">
                 <h2 className="mb-4 text-xl text-adminLayout-dashboard-100">
                   Top 5 Most Booked Rooms
                 </h2>
+                <div className="flex gap-4 items-center">
+                  <Select value={month} onValueChange={setMonth}>
+                    <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300">
+                      <SelectValue placeholder="Chọn tháng" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {months.map((m) => (
+                        <SelectItem key={m.value} value={m.value.toString()}>
+                          {m.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={year} onValueChange={setYear}>
+                    <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300">
+                      <SelectValue placeholder="Chọn năm" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {years.map((y) => (
+                        <SelectItem key={y} value={y.toString()} disabled={y > currentYear}>
+                          {y}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <ResponsiveContainer width="100%" height="85%">
-                <BarChart data={data}>
+              {noData && (
+                <div className="text-center text-gray-500 m-2 ">
+                  No data for month {month}/{year}
+                </div>
+              )}
+              <ResponsiveContainer width="100%" height="75%">
+                <BarChart data={chart}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis unit="" />
+                  <YAxis
+                    tickFormatter={(value) => `${value}`}
+                    domain={[0, (dataMax) => Math.ceil(dataMax / 5) * 20]}
+                    allowDecimals={false}
+                    tickCount={5}
+                  />
                   <Tooltip formatter={(value: number) => `${value}`} />
                   <Bar dataKey="value" fill="#3B82F6" radius={[4, 4, 0, 0]} />
                 </BarChart>
