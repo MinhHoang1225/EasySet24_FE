@@ -4,12 +4,12 @@ import { Dialog, DialogTrigger, DialogContent } from '@/components/ui/dialog';
 import FeedbackForm from '@/components/layout/profile/FeedbackForm';
 
 export default function HelpSection() {
-  return (
-    <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-black">Help</h1>
-      <p className="mb-4 text-sm font-normal text-black">
-        Have Questions Or Feedback For Us? We're listening.
-      </p>
+    return (
+        <div className="p-6 rounded-lg bg-white min-h-[505px]">
+        <h1 className="text-black text-2xl font-bold mb-1">Help</h1>
+        <p className="text-black text-sm font-normal mb-4">
+            Have Questions Or Feedback For Us? We're listening.
+        </p>
 
       <div className="flex flex-col max-w-xs space-y-3 ">
         <Button

@@ -10,13 +10,19 @@ export const useRooms = (page = 1, perPage = 12) => {
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const res = await getAllRooms(page, perPage);
-        setRooms(res.data.data);
-        console.log(res.data.data);
+        const data = await getAllRooms(page, perPage);
+        console.log(data);
+        const test = data[1];
+        console.log(typeof test);
+        setTimeout(() => {
+          setRooms(data);
+          console.log('->>>>>.....');
+          console.log(typeof setRooms);
+          setLoading(false);
+        }, 500);
       } catch (err) {
         setError('Error fetching rooms');
         console.error(err);
-      } finally {
         setLoading(false);
       }
     };

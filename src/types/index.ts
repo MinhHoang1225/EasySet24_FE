@@ -51,9 +51,9 @@ export interface Room {
   name: string;
   room_type_id: number;
   status: RoomStatus;
-  price: number;
+  price: string;
   description: string;
-  image_url?: string;
+  images: string[];
   room_type_name?: string;
   room_level_name?: string;
 }
@@ -85,10 +85,11 @@ export interface Amenity {
   icon: string;
   description: string;
   created_at: string;
+  room_id: number;
 }
 
 export interface RoomWithDetails extends Room {
-  images?: string[];
+  images: string[];
   roomType?: string;
   roomLevel?: string;
   floor?: string;
@@ -150,8 +151,8 @@ export interface Payment {
   status: PaymentStatus;
   paid_at: string;
   card_name: string;
-  card_number:number;
-  exp_date:Date; 
+  card_number: number;
+  exp_date: Date;
 }
 
 export interface CreatePaymentDTO {
@@ -160,10 +161,8 @@ export interface CreatePaymentDTO {
   method: PaymentMethod;
   card_name: string;
   card_number: string;
-  exp_date: string; 
+  exp_date: string;
 }
-
-
 
 export interface FavoriteRoom {
   favorite_room_id: number;
@@ -190,17 +189,17 @@ export interface FilterForm {
 export interface UrlSearchParams {
   check_in?: string;
   check_out?: string;
-  people?: string;
-  room_type?: string;
-  [key: string]: string | undefined;
+  people?: number;
+  room_level?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface FilterSearchParams {
-  check_in: Date;
-  check_out: Date;
-  room_type: string;
-  rooms: number;
-  max_people: number;
+  priceRange?: [number, number];
+  facilities?: string[];
+  guestRating?: string;
+  floor?: string;
 }
 
 export interface FilterState {

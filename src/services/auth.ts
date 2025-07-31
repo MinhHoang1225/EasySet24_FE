@@ -10,6 +10,10 @@ export const register = async (data: RegisterPayload): Promise<RegisterResponse>
   const res = await api.post('/api/register', data);
   return res.data;
 };
+export const logout = async (refreshToken: string) => {
+  const res = await api.post('/api/logout', { refreshToken });
+  return res.data;
+};
 
 // service api handle change credential info
 

@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { verifyEmailChange } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
-import { useToast } from '@/components/ui/use-toast'; // ✅ dùng ShadCN toast
+import { useToast } from '@/hooks/use-toast';
 
 const schema = z.object({
   code: z
@@ -63,11 +63,6 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
       onOpenChange(false);
     } catch (error: any) {
       console.error('Failed to verify email:', error);
-      toast({
-        title: 'Verification failed',
-        description: 'Please check the code and try again.',
-        variant: 'destructive',
-      });
     }
   };
 
@@ -75,9 +70,10 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-green-900">Email Verification</DialogTitle>
+          <DialogTitle className="font-bold">Email Settings</DialogTitle>
         </DialogHeader>
-        <p className="text-sm">
+        <p className='text-center font-bold text-sm'>Check your Email</p>
+        <p className="text-center text-sm">
           We’ve sent a verification code to <strong>{email}</strong>
         </p>
 

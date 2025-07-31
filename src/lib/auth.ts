@@ -15,3 +15,9 @@ export function resetSession() {
   localStorage.clear();
 
 }
+export const removeAuthData = () => {
+  localStorage.removeItem('user');
+  localStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('token');
+};

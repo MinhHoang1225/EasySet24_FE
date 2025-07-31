@@ -1,6 +1,7 @@
 import api from '@/lib/axios';
-import { Room } from '@/types/room';
+import { Room, RoomHome } from '@/types/room';
 import { RoomWithDetails, RoomListResponse } from '@/types/index';
+import { FilterOptions, RoomFilters, FilteredRoom, ApiResponse } from '@/types/room';
 
 export const getAllRooms = async (params?: {
   page?: number;
@@ -95,4 +96,34 @@ export const searchAvailableRooms = async (params: {
 }) => {
   const res = await api.post('/api/rooms/search', params);
   return res.data;
+};
+
+export const getFilterOptions = async (): Promise<FilterOptions> => {
+  try {
+    const res = await api.get<ApiResponse<FilterOptions>>('/api/rooms/filter-options');
+    return res.data.data;
+  } catch (error) {
+    console.error('Error fetching filter options:', error);
+    throw new Error('Failed to fetch filter options');
+  }
+};
+
+export const filterRooms = async (
+  filters: RoomFilters
+): Promise<{ rooms: FilteredRoom[]; hasDeals: boolean }> => {
+  try {
+    const queryParams = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value.toString());
+      }
+    });
+
+    const res = await api.get(`/api/rooms/filter?${queryParams.toString()}`);
+    return res.data.data;
+  } catch (error) {
+    console.error('Error filtering rooms:', error);
+    throw error;
+  }
 };
