@@ -2,9 +2,17 @@ import api from '@/lib/axios';
 import { Room } from '@/types/room';
 import { RoomWithDetails, RoomListResponse } from '@/types/index';
 
-export const getAllRooms = async (): Promise<Room[]> => {
-  const res = await api.get('/api/admin/rooms');
-  return res.data.data;
+export const getAllRooms = async (params?: {
+  page?: number;
+  limit?: number;
+  status?: string;
+}): Promise<{ data: Room[]; total: number; totalPages: number }> => {
+  const res = await api.get('/api/admin/rooms', { params });
+  return {
+    data: res.data.data,
+    total: res.data.pagination?.totalItems ?? 0,
+    totalPages: res.data.pagination?.totalPages ?? 1,
+  };
 };
 
 export const getRoomById = async (id: string): Promise<Room> => {
@@ -12,13 +20,63 @@ export const getRoomById = async (id: string): Promise<Room> => {
   return res.data.room;
 };
 
-export const createRoom = async (newRoom: Partial<Room>) => {
-  const res = await api.post('/api/admin/rooms', newRoom);
+export const createRoom = async (newRoom: any) => {
+  const formData = new FormData();
+  formData.append('name', String(newRoom.name || ''));
+  formData.append('status', String(newRoom.status || 'available'));
+  formData.append('description', String(newRoom.description || ''));
+  formData.append('room_type_id', String(parseInt(newRoom.room_type_id, 10)));
+  formData.append('room_level_id', String(parseInt(newRoom.room_level_id, 10)));
+  formData.append('floor_id', String(parseInt(newRoom.floor_id, 10)));
+  const amenitiesArray = Array.isArray(newRoom.amenities) ? newRoom.amenities.filter(Boolean) : [];
+
+  amenitiesArray.forEach((amenity: string) => {
+    formData.append('amenities[]', amenity);
+  });
+  if (newRoom.images && newRoom.images.length > 0) {
+    Array.from(newRoom.images as FileList).forEach((file, idx) => {
+      const ext = file.name.substring(file.name.lastIndexOf('.'));
+      const baseName = String(newRoom.name || 'room');
+      const newFileName =
+        newRoom.images.length > 1 ? `${baseName}-${idx + 1}${ext}` : `${baseName}${ext}`;
+      const renamedFile = new File([file], newFileName, { type: file.type });
+      formData.append('image_url', renamedFile);
+    });
+  }
+  const res = await api.post('/api/admin/rooms', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return res.data;
 };
 
-export const updateRoom = async (id: number, updatedRoom: Partial<Room>) => {
-  const res = await api.put(`/api/admin/rooms/${id}`, updatedRoom);
+export const updateRoom = async (id: number, updatedRoom: any) => {
+  const formData = new FormData();
+  formData.append('name', String(updatedRoom.name || ''));
+  formData.append('status', String(updatedRoom.status || 'available'));
+  formData.append('description', String(updatedRoom.description || ''));
+  formData.append('room_type_id', String(parseInt(updatedRoom.room_type_id, 10)));
+  formData.append('room_level_id', String(parseInt(updatedRoom.room_level_id, 10)));
+  formData.append('floor_id', String(Number(updatedRoom.floor_id)));
+  const amenitiesArray = Array.isArray(updatedRoom.amenities)
+    ? updatedRoom.amenities.filter(Boolean)
+    : [];
+
+  amenitiesArray.forEach((amenity: string) => {
+    formData.append('amenities[]', amenity);
+  });
+  if (updatedRoom.images && updatedRoom.images.length > 0) {
+    Array.from(updatedRoom.images as FileList).forEach((file, idx) => {
+      const ext = file.name.substring(file.name.lastIndexOf('.'));
+      const baseName = String(updatedRoom.name || 'room');
+      const newFileName =
+        updatedRoom.images.length > 1 ? `${baseName}-${idx + 1}${ext}` : `${baseName}${ext}`;
+      const renamedFile = new File([file], newFileName, { type: file.type });
+      formData.append('image_url', renamedFile);
+    });
+  }
+  const res = await api.put(`/api/admin/rooms/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return res.data;
 };
 
