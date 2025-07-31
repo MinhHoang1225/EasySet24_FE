@@ -11,6 +11,7 @@ import {
   FilterState,
   ChangedFilters,
 } from '@/types/index';
+import { useFilterOptions } from '@/hooks/useFilterOptions';
 
 const parseSearchParams = (search: string): UrlSearchParams => {
   const urlParams = new URLSearchParams(search);
@@ -24,12 +25,14 @@ const parseSearchParams = (search: string): UrlSearchParams => {
 const useRoomFilter = () => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
+
   const [filterState, setFilterState] = useState<FilterState>({
     range: [0, 1000],
     selectedFacilities: [],
     guestRating: '',
-    roomType: '',
-    floor: '',
+    roomType: undefined,
+    floor: undefined,
   });
   const [changedFilters, setChangedFilters] = useState<ChangedFilters>({
     range: false,
@@ -46,17 +49,7 @@ const useRoomFilter = () => {
 
   useEffect(() => {
     const params = parseSearchParams(location.search);
-    console.log('URL Params:', params); 
-
-    setFilterState((prev) => ({
-      ...prev,
-      roomType: params.room_type || '',
-    }));
-
-    setChangedFilters((prev) => ({
-      ...prev,
-      roomType: !!params.room_type,
-    }));
+    console.log('URL Params:', params);
   }, [location.search]);
 
   const updateFilter = useCallback(<K extends keyof FilterState>(key: K, value: FilterState[K]) => {
@@ -91,16 +84,16 @@ const useRoomFilter = () => {
       params.append('max_price', String(filterState.range[1]));
     }
     if (changedFilters.selectedFacilities && filterState.selectedFacilities.length > 0) {
-      params.append('facilities', filterState.selectedFacilities.join(','));
+      params.append('amenities', filterState.selectedFacilities.join(',')); 
     }
     if (changedFilters.guestRating && filterState.guestRating !== 'all') {
       params.append('guest_rating', filterState.guestRating);
     }
-    if (changedFilters.roomType && filterState.roomType) {
-      params.append('room_type_filter', filterState.roomType);
+    if (changedFilters.roomType && filterState.roomType !== undefined) {
+      params.append('room_type_filter', String(filterState.roomType));
     }
-    if (changedFilters.floor && filterState.floor) {
-      params.append('floor', filterState.floor);
+    if (changedFilters.floor && filterState.floor !== undefined) {
+      params.append('floor', String(filterState.floor));
     }
 
     return params.toString();
@@ -112,7 +105,7 @@ const useRoomFilter = () => {
       setError(null);
       try {
         const queryString = buildApiParams();
-        console.log('API Query String:', queryString); 
+        console.log('API Query String:', queryString);
 
         const response = await axios.get<RoomListResponse>(
           `http://localhost:8000/api/rooms/filter?${queryString}`
@@ -121,12 +114,12 @@ const useRoomFilter = () => {
         console.log('Rooms fetched:', response.data.data.rooms);
       } catch (err) {
         console.error('Failed to fetch rooms:', err);
-        setError('Failed to fetch rooms');
+        setError(filterError || 'Failed to fetch rooms');
       } finally {
         setLoading(false);
       }
     }, 500),
-    [buildApiParams]
+    [buildApiParams, filterError]
   );
 
   useEffect(() => {
@@ -137,8 +130,8 @@ const useRoomFilter = () => {
     const newParams: UrlSearchParams = {
       check_in: format(formData.check_in, 'yyyy-MM-dd'),
       check_out: format(formData.check_out, 'yyyy-MM-dd'),
-      people: formData.people.toString(),
-      room_type: formData.room_type,
+      people: formData.people?.toString(),
+      room_level: formData.room_level?.toString() || '',
     };
 
     const newSearchParams = new URLSearchParams(newParams);
@@ -147,11 +140,11 @@ const useRoomFilter = () => {
 
   const updateRange = (newRange: number[]) => updateFilter('range', newRange);
 
-  const updateFacilities = (facilityId: string, checked: boolean) => {
+  const updateFacilities = (amenityId: number, checked: boolean) => {
     setFilterState((prev) => {
       const updated = checked
-        ? [...prev.selectedFacilities, facilityId]
-        : prev.selectedFacilities.filter((id) => id !== facilityId);
+        ? [...prev.selectedFacilities, amenityId]
+        : prev.selectedFacilities.filter((id) => id !== amenityId);
 
       setChangedFilters((prevChanged) => ({ ...prevChanged, selectedFacilities: true }));
 
@@ -160,8 +153,8 @@ const useRoomFilter = () => {
   };
 
   const updateGuestRating = (rating: string) => updateFilter('guestRating', rating);
-  const updateRoomType = (type: string) => updateFilter('roomType', type);
-  const updateFloor = (floor: string) => updateFilter('floor', floor);
+  const updateRoomType = (type: number | undefined) => updateFilter('roomType', type);
+  const updateFloor = (floor: number | undefined) => updateFilter('floor', floor);
 
   const updateMinPrice = (value: number) => {
     updateFilter('range', [
@@ -178,8 +171,8 @@ const useRoomFilter = () => {
     filterState,
     searchParams,
     rooms,
-    loading,
-    error,
+    loading: loading || filterLoading,
+    error: error || filterError,
     openFacilities,
     openRoomType,
     setOpenFacilities,

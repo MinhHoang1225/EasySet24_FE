@@ -1,43 +1,39 @@
-// roomSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { getRoomDetailFromLocalStorage } from '@/utils/storage';
 import { RoomData } from '@/types/room';
-import { RootState } from '../store';
 
-interface RoomDetailState {
+type RoomDetailState = {
   room: RoomData | null;
-  checkInDate: string;   
-  checkOutDate: string;  
   guest: number;
-}
+  checkInDate: string;
+  checkOutDate: string;
+};
 
-const initialState: RoomDetailState = {
+const initialState: RoomDetailState = getRoomDetailFromLocalStorage() || {
   room: null,
+  guest: 1,
   checkInDate: '',
   checkOutDate: '',
-  guest: 1,
 };
 
 const roomSlice = createSlice({
-  name: 'room',
+  name: 'roomDetail',
   initialState,
   reducers: {
-    setRoomDetail: (state, action: PayloadAction<RoomDetailState>) => {
-      state.room = action.payload.room;
-      state.checkInDate = action.payload.checkInDate;
-      state.checkOutDate = action.payload.checkOutDate;
-      state.guest = action.payload.guest;
+    setRoomDetail(state, action: PayloadAction<RoomDetailState>) {
+      return action.payload;
     },
-    clearRoomDetail: (state) => {
-      state.room = null;
-      state.checkInDate = '';
-      state.checkOutDate = '';
-      state.guest = 1;
+    clearRoomDetail() {
+      return {
+        room: null,
+        guest: 1,
+        checkInDate: '',
+        checkOutDate: '',
+      };
     },
   },
 });
 
 export const { setRoomDetail, clearRoomDetail } = roomSlice.actions;
-
-export const selectRoomDetail = (state: RootState) => state.roomDetail;
 
 export default roomSlice.reducer;

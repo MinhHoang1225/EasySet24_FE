@@ -1,4 +1,3 @@
-// src/components/HotelRoomFilter.tsx
 import React from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
@@ -11,24 +10,30 @@ import { Card } from '@/components/ui/card';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import useRoomFilter from '@/hooks/useFilter';
-import { FACILITIES, FLOORS, GUEST_RATINGS } from '@/constants/rooms';
+import { useFilterOptions } from '@/hooks/useFilterOptions';
+import { GUEST_RATINGS } from '@/constants/rooms';
 
 const HotelRoomFilter = () => {
   const {
     filterState,
     rooms,
-    loading,
-    error,
+    loading: roomsLoading,
+    error: roomsError,
     openFacilities,
+    openRoomType,
     setOpenFacilities,
+    setOpenRoomType,
     handleSearch,
     updateRange,
     updateFacilities,
     updateGuestRating,
+    updateRoomType,
     updateFloor,
     updateMinPrice,
     updateMaxPrice,
   } = useRoomFilter();
+
+  const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value) || 0;
@@ -42,12 +47,15 @@ const HotelRoomFilter = () => {
 
   return (
     <>
-      <SearchBar onSearch={handleSearch} loading={loading} error={error} />
+      <SearchBar onSearch={handleSearch} loading={roomsLoading} error={roomsError} />
 
       <div className="flex gap-28">
-        <div className="w-[280px] flex-shrink-0 mt-32 ml-7">
+        <div className="w-[280px] flex-shrink-0 ml-7">
           <div className="p-4">
             <h2 className="mb-4 text-2xl font-semibold text-[#565656]">Filter By</h2>
+
+            {filterError && <p className="mb-4 text-red-500">{filterError}</p>}
+            {filterLoading && <p className="mb-4 text-gray-500">Loading filters...</p>}
 
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-7">
@@ -85,36 +93,53 @@ const HotelRoomFilter = () => {
               <Collapsible open={openFacilities} onOpenChange={setOpenFacilities}>
                 <div className="flex flex-col gap-2">
                   <h3 className="text-lg font-semibold text-[#565656]">Room Facilities</h3>
-                  {FACILITIES.slice(0, 4).map((item) => (
-                    <div key={item.id} className="flex items-center space-x-2">
+                  {filterOptions?.amenities?.slice(0, 4).map((item) => (
+                    <div key={item.amenity_id} className="flex items-center space-x-2">
                       <Checkbox
-                        id={item.id}
-                        checked={filterState.selectedFacilities?.includes(item.id) || false}
-                        onCheckedChange={(checked: boolean) => updateFacilities(item.id, checked)}
+                        id={item.amenity_id.toString()}
+                        checked={filterState.selectedFacilities?.includes(item.amenity_id) || false}
+                        onCheckedChange={(checked: boolean) =>
+                          updateFacilities(item.amenity_id, checked)
+                        }
+                        disabled={filterLoading}
                       />
-                      <Label htmlFor={item.id} className="text-xs text-muted-foreground">
-                        {item.label}
+                      <Label
+                        htmlFor={item.amenity_id.toString()}
+                        className="text-xs text-muted-foreground"
+                      >
+                        {item.name}
                       </Label>
                     </div>
-                  ))}
+                  )) || <p className="text-xs text-gray-500">No facilities available</p>}
                   <CollapsibleContent className="space-y-2">
-                    {FACILITIES.slice(4).map((item) => (
-                      <div key={item.id} className="flex items-center space-x-2">
+                    {filterOptions?.amenities?.slice(4).map((item) => (
+                      <div key={item.amenity_id} className="flex items-center space-x-2">
                         <Checkbox
-                          id={item.id}
-                          checked={filterState.selectedFacilities?.includes(item.id) || false}
-                          onCheckedChange={(checked: boolean) => updateFacilities(item.id, checked)}
+                          id={item.amenity_id.toString()}
+                          checked={
+                            filterState.selectedFacilities?.includes(item.amenity_id) || false
+                          }
+                          onCheckedChange={(checked: boolean) =>
+                            updateFacilities(item.amenity_id, checked)
+                          }
+                          disabled={filterLoading}
                         />
-                        <Label htmlFor={item.id} className="text-xs text-muted-foreground">
-                          {item.label}
+                        <Label
+                          htmlFor={item.amenity_id.toString()}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {item.name}
                         </Label>
                       </div>
-                    ))}
+                    )) || (
+                      <p className="text-xs text-gray-500">No additional facilities available</p>
+                    )}
                   </CollapsibleContent>
                   <CollapsibleTrigger asChild>
                     <Button
                       variant="link"
                       className="flex items-center gap-1 px-0 py-0 h-auto w-fit text-[10px] text-root-primary-500 hover:underline"
+                      disabled={filterLoading}
                     >
                       {openFacilities ? 'Show Less' : 'Show More'}
                       {openFacilities ? (
@@ -127,12 +152,14 @@ const HotelRoomFilter = () => {
                 </div>
               </Collapsible>
 
+              {/* Guests Rating */}
               <div className="flex flex-col gap-2">
                 <h3 className="text-lg font-semibold text-[#565656]">Guests Rating</h3>
                 <RadioGroup
                   value={filterState.guestRating || ''}
                   onValueChange={updateGuestRating}
                   className="flex flex-col"
+                  disabled={filterLoading}
                 >
                   {GUEST_RATINGS.map((option) => (
                     <div key={option.id} className="flex items-center space-x-2">
@@ -145,36 +172,41 @@ const HotelRoomFilter = () => {
                 </RadioGroup>
               </div>
 
+              {/* Floor */}
               <div className="flex flex-col gap-2">
                 <h3 className="text-lg font-semibold text-[#565656]">Floor</h3>
                 <RadioGroup
-                  value={filterState.floor || ''}
-                  onValueChange={updateFloor}
+                  value={filterState.floor?.toString() || ''}
+                  onValueChange={(value) => updateFloor(value ? Number(value) : undefined)}
                   className="flex flex-col"
+                  disabled={filterLoading}
                 >
-                  {FLOORS.map((floorNum) => (
-                    <div key={floorNum} className="flex items-center space-x-1">
-                      <RadioGroupItem value={floorNum} id={`floor-${floorNum}`} />
+                  {filterOptions?.floors?.map((floor) => (
+                    <div key={floor.floor_id} className="flex items-center space-x-1">
+                      <RadioGroupItem
+                        value={floor.floor_id.toString()}
+                        id={`floor-${floor.floor_id}`}
+                      />
                       <Label
-                        htmlFor={`floor-${floorNum}`}
+                        htmlFor={`floor-${floor.floor_id}`}
                         className="text-xs text-muted-foreground"
                       >
-                        Floor {floorNum}
+                        {floor.name}
                       </Label>
                     </div>
-                  ))}
+                  )) || <p className="text-xs text-gray-500">No floors available</p>}
                 </RadioGroup>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex-1 mt-10">
+        <div className="flex-1 ">
           <div className="p-4">
-            {loading ? (
+            {roomsLoading ? (
               <p className="text-center text-gray-500">Loading rooms...</p>
-            ) : error ? (
-              <p className="text-center text-red-500">{error}</p>
+            ) : roomsError ? (
+              <p className="text-center text-red-500">{roomsError}</p>
             ) : rooms.length === 0 ? (
               <p className="text-center text-gray-500">No rooms found matching your criteria.</p>
             ) : (

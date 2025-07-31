@@ -109,6 +109,7 @@ export default function BookingCheckoutPage() {
         totalGuests: 1,
       });
       console.log('Booking..:', booking);
+
       const bookingDetailList = await getUserBookings(booking.user_id);
       const bookingDetail = bookingDetailList?.find((b) => b.booking_id === booking.booking_id);
 
@@ -152,7 +153,7 @@ export default function BookingCheckoutPage() {
           <div className="w-full lg:flex-1 space-y-6">
             <GuestInfoCard form={form} />
             <PaymentMethodCard control={form.control} />
-            <BookingDetailsCard onErrorChange={setBookingError} />
+            <BookingDetailsCard  />
             <Card className="flex flex-col items-end relative">
               <BankCard form={form} />
               <Button

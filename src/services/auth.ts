@@ -15,8 +15,9 @@ export const logout = async (refreshToken: string) => {
   return res.data;
 };
 
-export const refreshToken = async (refreshToken:string)=>{
+export const refreshTokenApi = async (refreshToken:string)=>{
   const res = await api.post ('/api/refresh-token',{refreshToken});
+  console.log('dat:',res.data)
   return res.data;
 }
 // service api handle change credential info

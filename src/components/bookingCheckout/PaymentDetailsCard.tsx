@@ -4,6 +4,7 @@ import { formatCurrency } from '@/utils/currency';
 import { Check } from 'lucide-react';
 import { RoomData } from '@/types/room';
 import { differenceInDays } from 'date-fns';
+import dayjs from 'dayjs';
 interface PaymentDetailsCardProps {
   room: RoomData | null;
   checkInDate: string;
@@ -17,9 +18,8 @@ const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 }) => {
   const nights =
     checkInDate && checkOutDate
-      ? differenceInDays(new Date(checkOutDate), new Date(checkInDate))
+      ? dayjs(checkOutDate).startOf('day').diff(dayjs(checkInDate).startOf('day'), 'day')
       : 0;
-
   const pricePerNight = Number(room?.price || 0);
   const originalPrice = pricePerNight * nights;
   const discount = originalPrice * (room?.discount_rate || 0);

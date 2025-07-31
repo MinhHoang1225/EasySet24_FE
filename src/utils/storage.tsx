@@ -25,3 +25,34 @@ export const clearAuthStorage = () => {
   sessionStorage.removeItem("token");
   sessionStorage.removeItem("user");
 };
+
+// 
+export const persistRoomDetailToLocalStorage = (
+  room: any,
+  guest: number,
+  checkInDate?: string,
+  checkOutDate?: string
+) => {
+  try {
+    const data = { room, guest, checkInDate: checkInDate || '', checkOutDate: checkOutDate || '' };
+    localStorage.setItem('booking-room-detail', JSON.stringify(data));
+  } catch (err) {
+    console.error('Error saving booking data:', err);
+  }
+};
+
+export const getRoomDetailFromLocalStorage = () => {
+  try {
+    const saved = localStorage.getItem('booking-room-detail');
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch (err) {
+    console.error('Error parsing booking data from localStorage:', err);
+    return null;
+  }
+};
+
+export const clearRoomDetailFromLocalStorage = () => {
+  console.log('thành cong xóa')
+  localStorage.removeItem('booking-room-detail');
+};

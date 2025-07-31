@@ -24,7 +24,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setData({ ...data, avatar: file }); // <- Lưu file thật
+      setData({ ...data, avatar: file });
     }
   };
 
@@ -57,13 +57,23 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
           </div>
 
           <div>
-            <label className="text-sm font-bold">Date of birth</label>
+            <label className="text-sm font-bold">Mobile number</label>
             <input
-              type="date"
               className="w-full border rounded px-3 py-2"
-              value={data.dob}
-              onChange={(e) => handleChange("dob", e.target.value)}
+              value={data.mobile}
+              onChange={(e) => handleChange("mobile", e.target.value)}
             />
+          </div>
+
+          <div>
+            <label className="text-sm font-bold">Date of birth</label>
+              <input
+                type="date"
+                className="w-full border rounded px-3 py-2"
+                value={data.dob}
+                max={new Date().toISOString().split("T")[0]}
+                onChange={(e) => handleChange("dob", e.target.value)}
+              />
           </div>
 
           <div>
@@ -96,7 +106,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
             src={
               data.avatar || data.avatar
                 ? `${API_URL}${data.avatar || data.avatar}`
-                : "/default-avatar.png" // fallback khi chưa có avatar
+                : "/default-avatar.png"
             }
             alt="avatar"
             className="w-28 h-28 rounded-full border"
@@ -111,7 +121,6 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
               Upload New Photo
             </span>
           </Button>
-          {/* Hidden input for file selection */}
           <input
             ref={fileInputRef}
             type="file"

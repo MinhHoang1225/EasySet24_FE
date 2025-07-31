@@ -14,21 +14,3 @@ export const convertExpiryToDate = (expiry: string): string => {
   return `${year}-${String(month).padStart(2, "0")}-01`; // always set day = 01
 };
 
-// utils/date.ts
-export const getDatesInRange = (start: Date, end: Date): Date[] => {
-  const dates: Date[] = [];
-  const current = new Date(start);
-  while (current <= end) {
-    dates.push(new Date(current));
-    current.setDate(current.getDate() + 1);
-  }
-  return dates;
-};
-
-export const flattenDateRanges = (
-  ranges: { from: string; to: string }[]
-): Date[] => {
-  return ranges.flatMap(({ from, to }) =>
-    getDatesInRange(new Date(from), new Date(to))
-  );
-};
