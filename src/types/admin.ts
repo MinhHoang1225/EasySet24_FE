@@ -8,7 +8,7 @@ export interface DashboardStatus {
 
 export interface DashboardDeal {
   room_type_name: string;
-  default_price: string; 
+  price: string; 
   total_deals: number;
   total_rooms: string;
   used_rooms: string;
@@ -41,4 +41,12 @@ export interface Pagination{
   perPage: number;
   totalPages: number;
   totalItems: number;
+}
+
+export interface Rate {
+  room_type_name: string;
+  original_price: string;
+  total_rooms: string;
+  occupied_rooms: string;
+  total_revenue: string;
 }

@@ -22,7 +22,7 @@ const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 
   const pricePerNight = Number(room?.price || 0);
   const originalPrice = pricePerNight * nights;
-  const discount = pricePerNight * (room?.discount_rate || 0);
+  const discount = originalPrice * (room?.discount_rate || 0);
   const total = originalPrice - discount;
 
   return (

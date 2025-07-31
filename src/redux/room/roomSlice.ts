@@ -5,8 +5,8 @@ import { RootState } from '../store';
 
 interface RoomDetailState {
   room: RoomData | null;
-  checkInDate: string;   // hoặc string | null
-  checkOutDate: string;  // hoặc string | null
+  checkInDate: string;   
+  checkOutDate: string;  
   guest: number;
 }
 

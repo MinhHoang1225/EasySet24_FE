@@ -19,7 +19,7 @@ interface MenuItemProps {
 
 const menuItems: MenuItemProps[] = [
   { icon: User, label: 'My Account', href: '/user/profile' },
-  { icon: CreditCard, label: 'Payments', href: '/user/payment/:booking_id' },
+  { icon: CreditCard, label: 'Payments', href: '/user/payment' },
   { icon: Settings, label: 'Settings', href: '/user/settings' },
   { icon: HelpCircle, label: 'Support', href: '/support' },
 ];
@@ -45,7 +45,7 @@ export default function CustomerProfile() {
       {/* Avatar + Email */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <img
-          src="./public/assets/images/avatar.png"
+          src="/assets/images/avatar.png"
           alt="avatar"
           className="object-cover w-12 h-12 rounded-full"
         />

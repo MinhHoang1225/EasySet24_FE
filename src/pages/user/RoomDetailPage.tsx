@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useDispatch } from 'react-redux';
 import { setRoomDetail } from '@/redux/room/roomSlice';
+import Loading from '@/components/common/Loading';
 
 export default function RoomDetailPage() {
   const dispatch = useDispatch();
@@ -18,8 +19,8 @@ export default function RoomDetailPage() {
   const { toast } = useToast();
 
   const [room, setRoom] = useState<RoomData | null>(null);
-  const [loading, setLoading] = useState(true);
   const [showAll, setShowAll] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [searchParams] = useSearchParams();
   const checkInDate = searchParams.get('checkIn');
@@ -29,6 +30,7 @@ export default function RoomDetailPage() {
     if (!id) return;
 
     const loadRoom = async () => {
+      setIsSubmitting(true);
       try {
         const room = await getRoomById(id);
         setRoom(room);
@@ -40,7 +42,7 @@ export default function RoomDetailPage() {
           variant: 'destructive',
         });
       } finally {
-        setLoading(false);
+        setIsSubmitting(false);
       }
     };
 
@@ -57,22 +59,26 @@ export default function RoomDetailPage() {
       });
       return;
     }
+    setIsSubmitting(true);
 
     const bookingInfo = {
       room,
       checkInDate,
       checkOutDate,
-      guest: 1, 
+      guest: 1,
     };
 
     dispatch(setRoomDetail(bookingInfo));
 
     localStorage.setItem('roomDetail', JSON.stringify(bookingInfo));
-
+    toast({
+      description: 'Go to booking checkout page to complete booking!',
+    });
+    setTimeout(()=>{
     navigate('/booking-checkout');
+    },300)
   };
 
-  if (loading) return <div className="p-4">Loading...</div>;
   if (!room) return <div className="p-4">Room not found.</div>;
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
@@ -128,8 +134,13 @@ export default function RoomDetailPage() {
                 </span>
                 <span className="ml-1 font-bold">per night</span>
               </div>
-              <Button onClick={handleBookNow} className="h-10 mt-2 w-36" type="button">
-                Book Now
+              <Button
+                onClick={handleBookNow}
+                className="h-10 mt-2 w-36"
+                type="button"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? <Loading variant="spinner" size="md" /> : 'Book Now'}
               </Button>
             </div>
           </div>

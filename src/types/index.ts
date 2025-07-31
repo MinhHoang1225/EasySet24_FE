@@ -53,7 +53,7 @@ export interface Room {
   status: RoomStatus;
   price: number;
   description: string;
-  image_url?: string;
+  images?: string[];
   room_type_name?: string;
   room_level_name?: string;
 }
@@ -150,8 +150,8 @@ export interface Payment {
   status: PaymentStatus;
   paid_at: string;
   card_name: string;
-  card_number:number;
-  exp_date:Date; 
+  card_number: number;
+  exp_date: Date;
 }
 
 export interface CreatePaymentDTO {
@@ -160,10 +160,8 @@ export interface CreatePaymentDTO {
   method: PaymentMethod;
   card_name: string;
   card_number: string;
-  exp_date: string; 
+  exp_date: string;
 }
-
-
 
 export interface FavoriteRoom {
   favorite_room_id: number;

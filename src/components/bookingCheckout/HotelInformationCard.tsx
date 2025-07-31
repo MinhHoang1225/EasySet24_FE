@@ -35,7 +35,7 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
         <Card className="w-full">
           <CardHeader className="space-y-2">
             <div>
-              <h2 className="text-md font-semibold p-0">Fist Hotel G</h2>
+              <h2 className="text-md font-semibold p-0">{room?.name}</h2>
               <p className="text-xs text-root-gray-500 p-0">{room?.description}</p>
               <div className="flex justify-between mt-4">
                 <div className="flex items-center">

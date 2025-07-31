@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { EmailRequestModal } from '@/components/common/EmailRequestModal';
-import { PasswordSettingModal } from '@/components/common/PasswordSettingModal';
+import { EmailRequestModal } from '@/components/layout/profile/EmailRequestModal';
+import { PasswordSettingModal } from '@/components/layout/profile/PasswordSettingModal';
 import { ChevronRight } from 'lucide-react';
 
 const AccountSecuritySettings: React.FC = () => {

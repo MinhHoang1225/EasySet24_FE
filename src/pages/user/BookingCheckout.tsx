@@ -8,7 +8,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { setRoomDetail } from '@/redux/room/roomSlice';
 
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Form } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 
@@ -28,6 +28,7 @@ import { handlePayment } from '@/services/payment';
 import { createBooking, getUserBookings } from '@/services/bookingService';
 
 import { CreatePaymentDTO } from '@/types';
+import Loading from '@/components/common/Loading';
 
 const BookingSchema = z.object({
   firstName: z.string().min(1, 'Full name is required'),
@@ -49,8 +50,10 @@ export default function BookingCheckoutPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
 
-  const { room, checkInDate, checkOutDate, guest } = useSelector(
+  const { room, checkInDate, checkOutDate, guest} = useSelector(
     (state: RootState) => state.roomDetail
   );
   const [showAll, setShowAll] = useState(false);
@@ -97,7 +100,7 @@ export default function BookingCheckoutPage() {
       });
       return;
     }
-
+    setIsSubmitting(true);
     try {
       const booking = await createBooking({
         roomId: room.room_id,
@@ -122,43 +125,47 @@ export default function BookingCheckoutPage() {
 
       toast({
         title: 'Booking Confirmed',
-        description: 'Thank you! Your booking is now confirmed.',
+        description:
+          'Thank you! Your booking is now confirmed.Please check email to review all information!',
       });
 
       navigate(`/payment-confirmed/${booking.booking_id}`);
     } catch (error) {
       console.error('❌ Payment failed:', error);
-      toast({
-        title: 'Payment Error',
-        description: 'There was an error processing your payment. Please try again.',
-        variant: 'destructive',
-      });
     }
+    setIsSubmitting(false);
   };
   if (!room) return <div>Room not found.</div>;
 
   return (
+    <>
     <Form {...form}>
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col lg:flex-row gap-6 px-6 py-10 mx-auto"
       >
-        <div className="w-full lg:w-[519px]">
-          <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
-          <PaymentDetailsCard room={room} checkInDate={checkInDate} checkOutDate={checkOutDate} />
-        </div>
-        <div className="w-full lg:flex-1 space-y-6">
-          <GuestInfoCard form={form} />
-          <PaymentMethodCard control={form.control} />
-          <BookingDetailsCard />
-          <Card className="flex flex-col items-end relative">
-            <BankCard form={form} />
-            <Button type="submit" className="m-5 w-full max-w-[200px] relative">
-              Pay Now
-            </Button>
-          </Card>
+        <div className="flex gap-5">
+          <div className="w-full lg:w-[519px]">
+            <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
+            <PaymentDetailsCard room={room} checkInDate={checkInDate} checkOutDate={checkOutDate} />
+          </div>
+          <div className="w-full lg:flex-1 space-y-6">
+            <GuestInfoCard form={form} />
+            <PaymentMethodCard control={form.control} />
+            <BookingDetailsCard onErrorChange={setBookingError} />
+            <Card className="flex flex-col items-end relative">
+              <BankCard form={form} />
+              <Button
+                type="submit"
+                className="m-5 w-full max-w-[200px] relative" disabled={isSubmitting || !!bookingError || !checkInDate || !checkOutDate}
+              >
+                {isSubmitting ? <Loading variant="spinner" size="md" /> : 'Pay Now'}
+              </Button>
+            </Card>
+          </div>
         </div>
       </form>
     </Form>
+    </>
   );
 }

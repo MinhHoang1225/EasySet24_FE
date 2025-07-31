@@ -30,5 +30,15 @@ export const getUserBookings = async (user_id: number): Promise<BookingDetail[]>
   return res.data;
 };
 
+export const fetchDisabledDates = async (roomId: number) => {
+  const response = await api.get(`/api/rooms/${roomId}/disabled-dates`);
+  console.log('dta date:',response.data)
+  return response.data as { from: string; to: string }[];
+};
+
+
+
+
+
 
 

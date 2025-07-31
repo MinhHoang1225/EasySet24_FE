@@ -13,10 +13,11 @@ import UserLayout from '@/layouts/UserLayout';
 import Dashboard from '@/pages/admin/Dashboard';
 import Rooms from '@/pages/admin/Rooms';
 import BookingPage from '@/pages/admin/Booking';
+import User from '@/pages/admin/User';
+import Rate from '@/pages/admin/Rate';
 
 import BasicInfo from '@/pages/user/BasicInfo';
-import ProfileLayout from '@/components/layout/ProfileLayout';
-import User from '@/pages/admin/User';
+import ProfileLayout from "@/components/layout/ProfileLayout";
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
@@ -51,7 +52,7 @@ const MainRouter = () => {
           <Route path="profile" element={<BasicInfo />} />
           <Route path="feedback" element={<FeedbackForm />} />
           <Route path="Setting" element={<AccountSecuritySettings />} />
-          <Route path="payment/:booking_id" element={<PaymentInfo />} />
+          <Route path="payment" element={<PaymentInfo />} />
         </Route>
         <Route path="/booking-checkout" element={<BookingCheckout />} />
         <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
@@ -69,7 +70,9 @@ const MainRouter = () => {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
-        <Route path="users" element={<User />} />
+        <Route path="guests" element={<User />} />
+        <Route path="rate" element={<Rate />}/>
+        
       </Route>
 
       {/* Catch-all */}
