@@ -9,13 +9,17 @@ import {
   Sliders,
   ChevronRight,
   LogOut,
+  Notebook,
+  Heart
 } from 'lucide-react';
 import { removeAuthData } from '@/lib/auth';
 
 const navItems = [
   { icon: <User size={16} />, text: 'My Account', to: '/user/profile' },
+  { icon: <Notebook size={16} />, text: 'Booking histories', to: '/user/bookingHistories' },
+  { icon: <Heart size={16} />, text: 'Favourite Rooms', to: '/user/favouriteRooms' },
   { icon: <Sliders size={16} />, text: 'Preferences', to: '/user/preferences' },
-  { icon: <CreditCard size={16} />, text: 'Payment', to: '/user/payment/:booking_id' },
+  { icon: <CreditCard size={16} />, text: 'Payment', to: '/user/payment' },
   { icon: <Star size={16} />, text: 'Feedback', to: '/user/feedback' },
   { icon: <Settings size={16} />, text: 'Setting', to: '/user/setting' },
 ];
@@ -68,9 +72,8 @@ const Sidebar: FC<Props> = ({ user, currentPath }) => {
 
       <button
         onClick={onLogout}
-        className="flex items-center gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-[#07689F] font-medium"
+        className="flex items-center gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-root-primary-500 font-bold"
       >
-        <LogOut size={16} />
         Sign Out
       </button>
     </aside>
