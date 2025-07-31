@@ -38,6 +38,25 @@ type Props = {
 };
 
 export default function AddRoomForm({ open, onClose, onSave, initialValues }: Props) {
+  useEffect(() => {
+    if (!open) {
+      form.reset({
+        name: '',
+        status: 'available',
+        description: '',
+        room_type_id: '',
+        room_level_id: '',
+        floor_id: '',
+        amenities: [],
+        image_urls: [],
+      });
+      setOldImages([]);
+      setNewImages([]);
+      setShowClear(false);
+    }
+  }, [open]);
+  const [oldImages, setOldImages] = useState<string[]>([]);
+  const [newImages, setNewImages] = useState<File[]>([]);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,7 +75,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
   const [amenitiesOpen, setAmenitiesOpen] = useState(false);
 
   useEffect(() => {
-    if (initialValues) {
+    if (open && initialValues) {
       let image_urls = initialValues.image_urls;
       if (!image_urls && Array.isArray(initialValues.images)) {
         image_urls = initialValues.images.filter((img) => typeof img === 'string');
@@ -75,14 +94,28 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
       };
       form.reset(fixedValues);
       setShowClear(initialValues.name?.length > 0);
+      setOldImages(image_urls || []);
+      setNewImages([]);
     }
-  }, [initialValues, form]);
+  }, [open, initialValues, form]);
+
+  const handleRemoveOldImage = (url: string) => {
+    setOldImages((prev) => prev.filter((img) => img !== url));
+  };
+  const handleRemoveNewImage = (idx: number) => {
+    setNewImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    setNewImages((prev) => [...prev, ...Array.from(files)]);
+  };
 
   const onSubmit = (data: FormValues) => {
-    const files = form.getValues('images');
-    const payload: FormValues = {
+    onSave({
       ...data,
-      images: files,
+      image_urls: oldImages,
+      images: newImages,
       room_type_id: String(Number(data.room_type_id)),
       room_level_id: String(Number(data.room_level_id)),
       floor_id: String(Number(data.floor_id)),
@@ -90,12 +123,15 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
       status: 'available',
       name: String(data.name).trim(),
       description: String(data.description || ''),
-    };
-    onSave(payload);
+    });
     onClose();
   };
 
-  const imageUrls = form.watch('image_urls') || [];
+  const getImageUrl = (url: string) => {
+    console.log('getImageUrl', url);
+    if (/^https?:\/\//.test(url)) return url;
+    return `http://localhost:3000${url.startsWith('/') ? '' : '/'}${url}`;
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -203,9 +239,11 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                     <FormLabel>Room type</FormLabel>
                     <FormControl>
                       <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
-                        <option value="" hidden={!!field.value}>
-                          Select room type
-                        </option>
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select room type
+                          </option>
+                        )}
                         {ROOM_TYPES.map((type, idx) => (
                           <option key={type.id} value={idx + 1}>
                             {type.label}
@@ -226,9 +264,11 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                     <FormLabel>Room level</FormLabel>
                     <FormControl>
                       <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
-                        <option value="" hidden={!!field.value}>
-                          Select room level
-                        </option>
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select room level
+                          </option>
+                        )}
                         {ROOM_LEVEL.map((level, idx) => (
                           <option key={level.id} value={idx + 1}>
                             {level.label}
@@ -270,9 +310,11 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                     <FormLabel>Floor</FormLabel>
                     <FormControl>
                       <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
-                        <option value="" hidden={!!field.value}>
-                          Select floor
-                        </option>
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select floor
+                          </option>
+                        )}
                         {(FLOORS as any[]).map((floor) =>
                           typeof floor === 'object' &&
                           floor !== null &&
@@ -299,31 +341,46 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
             <FormField
               control={form.control}
               name="images"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Images</FormLabel>
                   <FormControl>
                     <>
-                      <Input
-                        type="file"
-                        multiple
-                        accept="image/*"
-                        onChange={(e) => {
-                          const files = e.target.files;
-                          if (!files) return;
-                          const urls = Array.from(files).map((file) => URL.createObjectURL(file));
-                          form.setValue('image_urls', urls);
-                          field.onChange(files);
-                        }}
-                      />
+                      <Input type="file" multiple accept="image/*" onChange={handleFileChange} />
                       <div className="flex gap-2 mt-2 flex-wrap">
-                        {imageUrls.map((url, index) => (
-                          <img
-                            key={index}
-                            src={url}
-                            alt={`Image ${index}`}
-                            className="w-20 h-20 object-cover rounded"
-                          />
+                        {/* Ảnh cũ */}
+                        {oldImages.map((url, idx) => (
+                          <div key={url} className="relative group">
+                            <img
+                              src={getImageUrl(url)}
+                              alt={`Old ${idx}`}
+                              className="w-20 h-20 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              onClick={() => handleRemoveOldImage(url)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        {/* Ảnh mới */}
+                        {newImages.map((file, idx) => (
+                          <div key={idx} className="relative group">
+                            <img
+                              src={URL.createObjectURL(file)}
+                              alt={`New ${idx}`}
+                              className="w-20 h-20 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              onClick={() => handleRemoveNewImage(idx)}
+                            >
+                              ×
+                            </button>
+                          </div>
                         ))}
                       </div>
                     </>

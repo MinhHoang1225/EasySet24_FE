@@ -203,7 +203,7 @@ export default function BookingPage() {
                         <path d="M16 11V9a4 4 0 0 0-8 0v2" />
                       </svg>
                     </span>
-                    <div className="text-xs text-gray-400"></div>
+                    <div className="text-xs text-gray-400">Room</div>
                     <div className="font-medium text-gray-700">#{selectedBooking.roomNumber}</div>
                   </div>
                   <div className="flex flex-col items-center">
@@ -243,9 +243,7 @@ export default function BookingPage() {
                   </div>
                 </div>
                 <div className="bg-white rounded-xl p-6 shadow-sm flex-1 relative flex flex-col items-center justify-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-4 flex items-center gap-2">
-                    Status
-                  </div>
+                  <div className="text-2xl font-bold text-blue-600 mb-4">Status</div>
                   <div>
                     <span
                       className={`inline-block px-4 py-2 rounded-full text-base font-semibold shadow-sm ${statusClasses[selectedBooking.status] || 'bg-gray-100 text-gray-500'}`}

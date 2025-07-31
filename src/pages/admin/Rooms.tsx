@@ -50,8 +50,11 @@ export default function Rooms() {
 
   useEffect(() => {
     setCurrentPage(1);
-    fetchRooms(1, filter);
   }, [filter]);
+
+  useEffect(() => {
+    fetchRooms(currentPage, filter);
+  }, [currentPage, filter]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
