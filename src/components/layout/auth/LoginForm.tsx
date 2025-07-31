@@ -119,7 +119,7 @@ export default function LoginForm() {
             control={form.control}
             name="rememberMe"
             render={({ field }) => (
-              <FormItem className="flex items-center space-x-2">
+              <FormItem className="flex items-center space-x-2 pb-2">
                 <FormControl>
                   <input
                     type="checkbox"
@@ -128,7 +128,7 @@ export default function LoginForm() {
                     className="w-5 h-5 border border-gray-300 flex items-center justify-center mt-2"
                   />
                 </FormControl>
-                <FormLabel className="text-sm font-normal m-0">Remember me</FormLabel>
+                <FormLabel className="text-sm font-normal m-0 ">Remember me</FormLabel>
                 <FormMessage />
               </FormItem>
             )}
