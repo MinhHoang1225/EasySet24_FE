@@ -25,7 +25,6 @@ const Dashboard: React.FC = () => {
   const currentYear = dayjs().year();
   const currentMonth = dayjs().month() + 1;
   const [loading, setLoading] = useState(false);
-  const [date, setDate] = useState(new Date());
   const [status, setStatus] = useState<DashboardStatus | null>(null);
   const [deals, setDeals] = useState<DashboardDeal[]>([]);
   const [feedback, setFeedback] = useState<DashboardFeedback[]>([]);
@@ -39,11 +38,6 @@ const Dashboard: React.FC = () => {
     value: (i + 1).toString(),
   }));
   const years = Array.from({ length: 10 }, (_, i) => (currentYear - i).toString());
-
-  useEffect(() => {
-    const interval = setInterval(() => setDate(new Date()), 60000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const fetchStaticData = async () => {
@@ -127,7 +121,7 @@ const Dashboard: React.FC = () => {
     <div>
       <div className="flex justify-between items-center bg-white px-6 py-3">
         <div />
-        <p className="text-sm text-adminLayout-grey-600">{format(date, 'EEEE, MMMM d, yyyy')}</p>
+        <p className="text-sm text-adminLayout-grey-600">{format(new(Date), 'EEEE, MMMM d, yyyy')}</p>
         <Button className="text-white bg-adminLayout-primary-500 text-sm">Create Booking</Button>
       </div>
 
