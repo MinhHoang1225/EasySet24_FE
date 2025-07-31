@@ -3,10 +3,9 @@ import type {
   DashboardStatus,
   DashboardDeal,
   DashboardFeedback,
-  DashboardChart,
   GuestList,
   Pagination,
-  Rate
+  Rate,
 } from '@/types/admin';
 
 export const getDashboardStatus = async (): Promise<DashboardStatus> => {
@@ -24,8 +23,19 @@ export const getDashboardFeedback = async (): Promise<DashboardFeedback[]> => {
   return res.data;
 };
 
-export const getDashboardTop5mostBookedRooms = async (): Promise<DashboardChart[]> => {
-  const res = await api.get('/api/admin/dashboard-most-booked');
+export const getDashboardTop5mostBookedRooms = async (
+  month: string,
+  year: number
+): Promise<
+  {
+    room_id: number;
+    room_name: string;
+    total_bookings: string;
+  }[]
+> => {
+  const res = await api.get('/api/admin/dashboard-most-booked', {
+    params: { month, year },
+  });
   return res.data;
 };
 
@@ -34,33 +44,47 @@ export const getDashboardHotelFeedback = async (): Promise<DashboardFeedback[]> 
   return res.data;
 };
 
-export const getGuestList = async (page: number, perPage: number): Promise<{data: GuestList[]; pagination: Pagination;}> => {
-  const res = await api.get('/api/admin/guest-list', 
-    {params: {
+export const getGuestList = async (
+  page: number,
+  perPage: number
+): Promise<{ data: GuestList[]; pagination: Pagination }> => {
+  const res = await api.get('/api/admin/guest-list', {
+    params: {
       page,
       limit: perPage,
     },
   });
   return {
-    data: res.data.guests, 
+    data: res.data.guests,
     pagination: res.data.pagination,
-  }
+  };
 };
 
-export const updateUserStatus = async (user_id:number, status:string) => {
+export const updateUserStatus = async (user_id: number, status: string) => {
   const res = await api.patch(`/api/admin/users/${user_id}/status`, { status });
   return res.data;
 };
 
-export const getRate = async (page: number, perPage: number): Promise<{data: Rate[]; pagination: Pagination;}> => {
-  const res = await api.get('/api/admin/rate',
-    {params: {
+export const getRate = async (
+  page: number,
+  perPage: number,
+  month: string,
+  year: number
+): Promise<{ rate: Rate[]; pagination: Pagination; best_seller_room: string; total_room:number; total_renevue: number}> => {
+  const res = await api.get('/api/admin/rate', {
+    params: {
       page,
       limit: perPage,
+      month,
+      year,
     },
   });
+
   return {
-    data: res.data.rate,
+    rate: res.data.rate,
     pagination: res.data.pagination,
-  }
-}
+    best_seller_room: res.data.best_seller_room?.room_number ?? '',
+    total_room: res.data.total_room,
+    total_renevue: res.data.total_nenevue
+  };
+};
