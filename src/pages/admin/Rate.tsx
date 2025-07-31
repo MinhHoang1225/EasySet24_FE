@@ -45,7 +45,7 @@ export default function RateAdmin() {
   const [totalPages, setTotalPages] = useState(1);
   const [bestSeller, setBestSeller] = useState('');
   const [totalRoom, setTotalRoom] = useState(0);
-  const [totalRenevue, setTotalNevenue] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
   const perPage = 10;
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function RateAdmin() {
         setBestSeller(res.best_seller_room || '');
         setTotalPages(res.pagination?.totalPages || 1);
         setTotalRoom(res.total_room || 0);
-        setTotalNevenue(res.total_renevue || 0);
+        setTotalRevenue(res.total_renevue || 0);
       } catch (err) {
         console.error('Failed to fetch rate:', err);
       } finally {
@@ -73,8 +73,8 @@ export default function RateAdmin() {
       {/* Filter controls */}
       <div className="flex gap-4 items-center">
         <Select value={month} onValueChange={setMonth}>
-          <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300">
-            <SelectValue placeholder="Chọn tháng" />
+          <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300 items_center justify-center gap-3 pt-3">
+            <SelectValue placeholder="Select month" />
           </SelectTrigger>
           <SelectContent>
             {months.map(({ label, value }) => (
@@ -86,8 +86,8 @@ export default function RateAdmin() {
         </Select>
 
         <Select value={year} onValueChange={setYear}>
-          <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300">
-            <SelectValue placeholder="Chọn năm" />
+          <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300  items_center justify-center gap-3 pt-3">
+            <SelectValue placeholder="Select year" />
           </SelectTrigger>
           <SelectContent>
             {years.map((y) => (
@@ -113,7 +113,7 @@ export default function RateAdmin() {
           <div>
             <div className="text-sm text-gray-500 mb-1">Total Revenue</div>
             <div className="text-2xl font-semibold text-adminLayout-primary-600">
-              ${totalRenevue}
+              {formatUSD(totalRevenue)}
             </div>
           </div>
         </div>
@@ -136,13 +136,7 @@ export default function RateAdmin() {
             {loading ? (
               <tr>
                 <td colSpan={6} className="p-4 text-center text-gray-400">
-                  Loading...
-                </td>
-              </tr>
-            ) : rate.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-4 text-center text-gray-400">
-                  No data for {month}/{year}
+                  <span className="animate-pulse">Loading data...</span>
                 </td>
               </tr>
             ) : (
