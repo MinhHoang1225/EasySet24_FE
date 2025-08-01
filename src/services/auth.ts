@@ -1,5 +1,7 @@
+import axios from 'axios';
 import api from './api';
 import type { LoginPayload, LoginResponse, RegisterPayload, RegisterResponse } from "@/types/auth";
+import { API_URL } from '@/constants/api';
 
 export const login = async (data: LoginPayload): Promise<LoginResponse> => {
   const res = await api.post('/api/login', data);
@@ -15,11 +17,6 @@ export const logout = async (refreshToken: string) => {
   return res.data;
 };
 
-export const refreshTokenApi = async (refreshToken:string)=>{
-  const res = await api.post ('/api/refresh-token',{refreshToken});
-  console.log('dat:',res.data)
-  return res.data;
-}
 // service api handle change credential info
 
 export const requestEmailChange = async (data: {userId:number, newEmail: string }) => {

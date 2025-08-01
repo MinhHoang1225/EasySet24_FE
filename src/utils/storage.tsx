@@ -13,10 +13,11 @@ export const getUser = (): any | null => {
   }
 };
 
-export const setAuthStorage = (token: string, user: any, remember: boolean = false) => {
+export const setAuthStorage = (token: string, user: any, refreshToken:string, remember: boolean = false) => {
   const storage = remember ? localStorage : sessionStorage;
   storage.setItem("token", token);
   storage.setItem("user", JSON.stringify(user));
+  storage.setItem("refreshToken",refreshToken)
 };
 
 export const clearAuthStorage = () => {
@@ -31,28 +32,35 @@ export const persistRoomDetailToLocalStorage = (
   room: any,
   guest: number,
   checkInDate?: string,
-  checkOutDate?: string
+  checkOutDate?: string,
+  formData?: any
 ) => {
   try {
-    const data = { room, guest, checkInDate: checkInDate || '', checkOutDate: checkOutDate || '' };
+    const data = {
+      room,
+      guest,
+      checkInDate: checkInDate || '',
+      checkOutDate: checkOutDate || '',
+      formData: formData || {},
+    };
     localStorage.setItem('booking-room-detail', JSON.stringify(data));
   } catch (err) {
-    console.error('Error saving booking data:', err);
+    console.error('❌ Error saving booking data:', err);
   }
 };
+
 
 export const getRoomDetailFromLocalStorage = () => {
   try {
     const saved = localStorage.getItem('booking-room-detail');
-    if (!saved) return null;
-    return JSON.parse(saved);
+    return saved ? JSON.parse(saved) : null;
   } catch (err) {
-    console.error('Error parsing booking data from localStorage:', err);
+    console.error('❌ Error parsing booking data from localStorage:', err);
     return null;
   }
 };
 
 export const clearRoomDetailFromLocalStorage = () => {
-  console.log('thành cong xóa')
+  console.log('✅ Đã xóa dữ liệu đặt phòng');
   localStorage.removeItem('booking-room-detail');
 };
