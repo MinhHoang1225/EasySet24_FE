@@ -214,7 +214,6 @@ export default function CheckAvailable() {
       ...data,
       roomId: selectedRoom?.id,
     });
-    // TODO: Replace with actual API call
     alert('Booking confirmed! (Simulated)');
     setIsBookingOpen(false);
     setSelectedRoom(null);
@@ -377,10 +376,16 @@ export default function CheckAvailable() {
                       : '—'}
                   </td>
                   <td className="px-4 py-2">${room.price || '—'}</td>
-                  <td className="px-4 py-2">{room.status || '—'}</td>
-                  <td className="px-4 py-2">
+                   <td className="px-4 py-2">
                     <Button
                       className="text-sm bg-adminLayout-primary-100 text-adminLayout-primary-600 hover:bg-adminLayout-primary-200 rounded-full px-4 py-1"
+                    >
+                      {room.status || '—'}
+                    </Button>
+                  </td>
+                  <td className="px-4 py-2">
+                    <Button
+                      className="text-sm bg-adminLayout-primary-100 text-adminLayout-primary-600 hover:bg-adminLayout-primary-200 rounded-full px-4 py-1 font-semibold"
                       onClick={() => handleBookNow(room)}
                     >
                       Book Now

@@ -8,7 +8,6 @@ import { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
-import { ROOM_LEVEL, RoomLevel } from '@/constants/rooms';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -20,18 +19,19 @@ import {
 } from '@/components/ui/select';
 import { RoomSearchFormValues } from '@/types';
 import { useSearchParams } from 'react-router-dom';
+import { cn } from '@/lib/utils';
+import { useFilterOptions } from '@/hooks/useFilterOptions';
+import { RoomLevel } from '@/constants/rooms';
 
 const searchSchema = z
   .object({
     check_in: z.date({ required_error: 'Please select check-in date' }),
     check_out: z.date({ required_error: 'Please select check-out date' }),
-    people: z.number().min(1, 'At least 1 person').max(6, 'Maximum 6 people'),
-    room_level: z.enum([RoomLevel.VIP, RoomLevel.LUXURY, RoomLevel.STANDARD], {
-      errorMap: () => ({ message: 'Please choose a room level' }),
-    }),
+    people: z.number().min(1, 'At least 1 person').max(6, 'Maximum 6 people').optional(),
+    room_level: z.number().optional(),
   })
-  .refine((data) => data.check_out > data.check_in, {
-    message: 'Check-out date must be after check-in date',
+  .refine((data) => !data.check_in || !data.check_out || data.check_out > data.check_in, {
+    message: 'Check-out must be after check-in',
     path: ['check_out'],
   });
 
@@ -41,20 +41,25 @@ interface RoomSearchBarProps {
   error?: string | null;
 }
 
-export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBarProps) {
+export default function RoomSearchBar({
+  onSearch,
+  loading: propLoading,
+  error: propError,
+}: RoomSearchBarProps) {
   const [searchParams] = useSearchParams();
+  const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions(); // Use the hook
 
   const form = useForm<RoomSearchFormValues>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
       check_in: undefined,
       check_out: undefined,
-      people: 2,
-      room_level: RoomLevel.VIP,
+      people: undefined,
+      room_level: undefined,
     },
   });
 
-  const { handleSubmit, watch, control, setValue, reset } = form;
+  const { handleSubmit, watch, setValue, reset, formState, trigger } = form;
   const checkIn = watch('check_in');
   const checkOut = watch('check_out');
 
@@ -64,46 +69,46 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
     const peopleParam = searchParams.get('people');
     const roomLevelParam = searchParams.get('room_level');
 
-    const formData: Partial<RoomSearchFormValues> = {};
+    const formData: Partial<RoomSearchFormValues> = {
+      people: 1,
+    };
 
     if (checkInParam) {
-      try {
-        formData.check_in = new Date(checkInParam);
-      } catch {
-        console.error('Invalid check_in date:', checkInParam);
+      const date = new Date(checkInParam);
+      if (!isNaN(date.getTime())) {
+        formData.check_in = date;
       }
     }
 
     if (checkOutParam) {
-      try {
-        formData.check_out = new Date(checkOutParam);
-      } catch {
-        console.error('Invalid check_out date:', checkOutParam);
+      const date = new Date(checkOutParam);
+      if (!isNaN(date.getTime())) {
+        formData.check_out = date;
       }
     }
 
-    if (peopleParam) {
-      formData.people = parseInt(peopleParam, 10) || 2;
+    if (peopleParam && !isNaN(parseInt(peopleParam, 10))) {
+      formData.people = parseInt(peopleParam, 10);
     }
 
-    if (
-      roomLevelParam &&
-      [RoomLevel.VIP, RoomLevel.LUXURY, RoomLevel.STANDARD].includes(roomLevelParam as RoomLevel)
-    ) {
-      formData.room_level = roomLevelParam as RoomLevel;
+    if (roomLevelParam && !isNaN(parseInt(roomLevelParam, 10))) {
+      formData.room_level = parseInt(roomLevelParam, 10);
     }
 
-    reset({
-      check_in: formData.check_in || undefined,
-      check_out: formData.check_out || undefined,
-      people: formData.people || 2,
-      room_level: formData.room_level || RoomLevel.VIP,
-    });
+    reset(formData);
   }, [searchParams, reset]);
 
   const onSubmit = (data: RoomSearchFormValues) => {
-    onSearch(data);
+    console.log('Form data on submit:', data);
+    console.log('Form errors:', formState.errors);
+    onSearch({
+      ...data,
+      people: data.people ?? undefined,
+      room_level: data.room_level ?? undefined,
+    });
   };
+
+  const dateError = formState.errors.check_in?.message || formState.errors.check_out?.message;
 
   return (
     <FormProvider {...form}>
@@ -117,34 +122,42 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
           </p>
         </div>
 
-        {error && <p className="mb-4 text-sm text-red-500">{error}</p>}
+        {filterError && <div className="mb-4 text-red-500">{filterError}</div>}
 
         <div className="relative flex items-end ml-auto md:mt-0">
           {/* People */}
           <FormField
-            control={control}
+            control={form.control}
             name="people"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-sm font-bold text-black">People</FormLabel>
                 <Select
-                  onValueChange={(value) => field.onChange(Number(value))}
-                  value={field.value.toString()}
+                  onValueChange={(value) => {
+                    const parsedValue = parseInt(value, 10);
+                    if (!isNaN(parsedValue)) {
+                      field.onChange(parsedValue);
+                    } else {
+                      field.onChange(1);
+                    }
+                  }}
+                  value={field.value?.toString()}
+                  disabled={filterLoading}
                 >
                   <FormControl>
                     <SelectTrigger className="flex items-center justify-between py-4 pr-20 text-sm border-none rounded-none shadow-none text-neutral-950 bg-neutral-50">
                       <Users className="w-6 h-6 mx-2 text-root-gray-500" />
-                      <span className="w-[159px] text-left truncate">
-                        {field.value === 1 ? '1 person' : `${field.value} people`}
+                      <span className="w-[120px] text-left truncate">
+                        {field.value ? `${field.value} people` : 'Select people'}
                       </span>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="rounded-none">
-                    {[1, 2, 3, 4, 5, 6].map((num) => (
+                    {filterOptions?.maxPeople?.map((num) => (
                       <SelectItem key={num} value={num.toString()}>
                         {num} {num === 1 ? 'person' : 'people'}
                       </SelectItem>
-                    ))}
+                    )) || <SelectItem value="1">1 person</SelectItem>}
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -154,27 +167,35 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
 
           {/* Room Level */}
           <FormField
-            control={control}
+            control={form.control}
             name="room_level"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-sm font-bold text-black">Room Level</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select
+                  onValueChange={(value) => {
+                    const parsedValue = parseInt(value, 10);
+                    field.onChange(isNaN(parsedValue) ? undefined : parsedValue);
+                  }}
+                  value={field.value?.toString() ?? ''}
+                  disabled={filterLoading}
+                >
                   <FormControl>
                     <SelectTrigger className="flex items-center justify-between py-4 pr-20 text-sm border-none rounded-none shadow-none text-neutral-950 bg-neutral-50">
                       <Home className="w-6 h-6 mx-2 text-root-gray-500" />
                       <span className="w-[136px] text-left truncate">
-                        {ROOM_LEVEL.find((type) => type.id === field.value)?.label ||
-                          'Select room level'}
+                        {filterOptions?.roomLevels?.find(
+                          (level) => level.room_level_id === (field.value as number)
+                        )?.name ?? 'Select room level'}
                       </span>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="rounded-none">
-                    {ROOM_LEVEL.map((type) => (
-                      <SelectItem key={type.id} value={type.id}>
-                        {type.label}
+                    {filterOptions?.roomLevels?.map((level) => (
+                      <SelectItem key={level.room_level_id} value={level.room_level_id.toString()}>
+                        {level.name}
                       </SelectItem>
-                    ))}
+                    )) || <SelectItem value="0">No options available</SelectItem>}
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -190,10 +211,20 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
                 <FormControl>
                   <div className="flex items-center justify-between py-4 text-sm cursor-pointer pr-28 bg-neutral-50 text-neutral-950">
                     <CalendarIcon className="w-6 h-6 mx-2 text-root-gray-500" />
-                    <span className="w-full text-left truncate">
-                      {checkIn && checkOut
-                        ? `${format(checkIn, 'dd/MM/yyyy')} - ${format(checkOut, 'dd/MM/yyyy')}`
-                        : 'Select date range'}
+                    <span className="w-[210px] text-left truncate">
+                      {dateError ? (
+                        <span className="text-red-500">{dateError}</span>
+                      ) : (
+                        <span
+                          className={cn(
+                            checkIn && checkOut ? 'text-neutral-950' : 'text-root-gray-500'
+                          )}
+                        >
+                          {checkIn && checkOut
+                            ? `${format(checkIn, 'dd/MM/yyyy')} - ${format(checkOut, 'dd/MM/yyyy')}`
+                            : 'Select date range'}
+                        </span>
+                      )}
                     </span>
                   </div>
                 </FormControl>
@@ -202,9 +233,18 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
                 <DayPicker
                   mode="range"
                   selected={{ from: checkIn, to: checkOut }}
-                  onSelect={(range: DateRange | undefined) => {
-                    if (range?.from) setValue('check_in', range.from);
-                    if (range?.to) setValue('check_out', range.to);
+                  onSelect={async (range: DateRange | undefined) => {
+                    if (range?.from) {
+                      setValue('check_in', range.from, { shouldValidate: true });
+                    } else {
+                      setValue('check_in', undefined, { shouldValidate: true });
+                    }
+                    if (range?.to) {
+                      setValue('check_out', range.to, { shouldValidate: true });
+                    } else {
+                      setValue('check_out', undefined, { shouldValidate: true });
+                    }
+                    await trigger(['check_in', 'check_out']);
                   }}
                   numberOfMonths={1}
                   disabled={(date) => date < new Date()}
@@ -219,9 +259,9 @@ export default function RoomSearchBar({ onSearch, loading, error }: RoomSearchBa
             <Button
               type="submit"
               className="h-full text-base font-semibold text-white rounded-r-md rounded-l-[0px] py-4 px-28 bg-root-primary-500 hover:bg-root-primary-600"
-              disabled={loading}
+              disabled={propLoading || filterLoading}
             >
-              {loading ? 'Searching...' : 'Search'}
+              {propLoading || filterLoading ? 'Searching...' : 'Search'}
             </Button>
           </div>
         </div>
