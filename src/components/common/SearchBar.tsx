@@ -3,7 +3,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CalendarIcon, Home, Users } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns'; 
 import { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
 import { DayPicker } from 'react-day-picker';
@@ -25,8 +25,8 @@ import { RoomLevel } from '@/constants/rooms';
 
 const searchSchema = z
   .object({
-    check_in: z.date({ required_error: 'Please select check-in date' }),
-    check_out: z.date({ required_error: 'Please select check-out date' }),
+    check_in: z.date().optional(), 
+    check_out: z.date().optional(), 
     people: z.number().min(1, 'At least 1 person').max(6, 'Maximum 6 people').optional(),
     room_level: z.number().optional(),
   })
@@ -47,7 +47,7 @@ export default function RoomSearchBar({
   error: propError,
 }: RoomSearchBarProps) {
   const [searchParams] = useSearchParams();
-  const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions(); // Use the hook
+  const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
 
   const form = useForm<RoomSearchFormValues>({
     resolver: zodResolver(searchSchema),
@@ -99,16 +99,23 @@ export default function RoomSearchBar({
   }, [searchParams, reset]);
 
   const onSubmit = (data: RoomSearchFormValues) => {
-    console.log('Form data on submit:', data);
-    console.log('Form errors:', formState.errors);
-    onSearch({
+    const today = new Date();
+    const defaultCheckOut = addDays(today, 7); 
+
+    const finalData: RoomSearchFormValues = {
       ...data,
+      check_in: data.check_in ?? today, 
+      check_out: data.check_out ?? defaultCheckOut,
       people: data.people ?? undefined,
       room_level: data.room_level ?? undefined,
-    });
+    };
+
+    console.log('Form data on submit:', finalData);
+    console.log('Form errors:', formState.errors);
+    onSearch(finalData);
   };
 
-  const dateError = formState.errors.check_in?.message || formState.errors.check_out?.message;
+  const dateError = formState.errors.check_out?.message; 
 
   return (
     <FormProvider {...form}>

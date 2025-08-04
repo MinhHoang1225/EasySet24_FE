@@ -1,4 +1,5 @@
-import React from 'react';
+import * as React from 'react';
+import { useNavigate } from 'react-router-dom'; 
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +13,7 @@ import SearchBar from '@/components/common/SearchBar';
 import useRoomFilter from '@/hooks/useFilter';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 import { GUEST_RATINGS } from '@/constants/rooms';
+import Loading from '@/components/common/Loading';
 
 const HotelRoomFilter = () => {
   const {
@@ -34,6 +36,7 @@ const HotelRoomFilter = () => {
   } = useRoomFilter();
 
   const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
+  const navigate = useNavigate(); // Khởi tạo useNavigate
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value) || 0;
@@ -45,11 +48,15 @@ const HotelRoomFilter = () => {
     updateMaxPrice(value);
   };
 
+  const handleCardClick = (roomId: number) => {
+    navigate(`/rooms/${roomId}`); // Điều hướng đến trang chi tiết
+  };
+
   return (
     <>
       <SearchBar onSearch={handleSearch} loading={roomsLoading} error={roomsError} />
 
-      <div className="flex gap-28">
+      <div className="flex gap-12">
         <div className="w-[280px] flex-shrink-0 ml-7">
           <div className="p-4">
             <h2 className="mb-4 text-2xl font-semibold text-[#565656]">Filter By</h2>
@@ -152,7 +159,6 @@ const HotelRoomFilter = () => {
                 </div>
               </Collapsible>
 
-              {/* Guests Rating */}
               <div className="flex flex-col gap-2">
                 <h3 className="text-lg font-semibold text-[#565656]">Guests Rating</h3>
                 <RadioGroup
@@ -172,7 +178,6 @@ const HotelRoomFilter = () => {
                 </RadioGroup>
               </div>
 
-              {/* Floor */}
               <div className="flex flex-col gap-2">
                 <h3 className="text-lg font-semibold text-[#565656]">Floor</h3>
                 <RadioGroup
@@ -201,10 +206,20 @@ const HotelRoomFilter = () => {
           </div>
         </div>
 
-        <div className="flex-1 ">
+        <div className="flex-1">
           <div className="p-4">
             {roomsLoading ? (
-              <p className="text-center text-gray-500">Loading rooms...</p>
+              <div className="space-y-4">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <Loading
+                    key={index}
+                    variant="card"
+                    cardVariant="horizontal"
+                    size="md"
+                    className="w-full"
+                  />
+                ))}
+              </div>
             ) : roomsError ? (
               <p className="text-center text-red-500">{roomsError}</p>
             ) : rooms.length === 0 ? (
@@ -228,8 +243,10 @@ const HotelRoomFilter = () => {
                     floor={room.floor}
                     maxPeople={room.max_people}
                     finalPrice={parseFloat(room.final_price)}
-                    status={room.status}
+                    deal={room.deal}
                     amenities={room.amenities}
+                    onClick={() => handleCardClick(room.room_id)} 
+                    className="cursor-pointer"
                   />
                 ))}
               </div>

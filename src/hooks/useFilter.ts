@@ -52,11 +52,6 @@ const useRoomFilter = () => {
     console.log('URL Params:', params);
   }, [location.search]);
 
-  const updateFilter = useCallback(<K extends keyof FilterState>(key: K, value: FilterState[K]) => {
-    setFilterState((prev) => ({ ...prev, [key]: value }));
-    setChangedFilters((prev) => ({ ...prev, [key]: true }));
-  }, []);
-
   const buildApiParams = useCallback(() => {
     const params = new URLSearchParams();
 
@@ -84,7 +79,7 @@ const useRoomFilter = () => {
       params.append('max_price', String(filterState.range[1]));
     }
     if (changedFilters.selectedFacilities && filterState.selectedFacilities.length > 0) {
-      params.append('amenities', filterState.selectedFacilities.join(',')); 
+      params.append('amenities', filterState.selectedFacilities.join(','));
     }
     if (changedFilters.guestRating && filterState.guestRating !== 'all') {
       params.append('guest_rating', filterState.guestRating);
@@ -100,7 +95,7 @@ const useRoomFilter = () => {
   }, [location.search, filterState, changedFilters]);
 
   const fetchRooms = useCallback(
-    debounce(async () => {
+    debounce(async (filters: FilterState) => {
       setLoading(true);
       setError(null);
       try {
@@ -123,10 +118,11 @@ const useRoomFilter = () => {
   );
 
   useEffect(() => {
-    fetchRooms();
-  }, [fetchRooms]);
+    fetchRooms(filterState);
+  }, [fetchRooms, filterState]); 
 
   const handleSearch = (formData: RoomSearchFormValues) => {
+    setLoading(true); 
     const newParams: UrlSearchParams = {
       check_in: format(formData.check_in, 'yyyy-MM-dd'),
       check_out: format(formData.check_out, 'yyyy-MM-dd'),
@@ -136,18 +132,32 @@ const useRoomFilter = () => {
 
     const newSearchParams = new URLSearchParams(newParams);
     setSearchParams(newSearchParams);
+    fetchRooms(filterState);
   };
+
+  const updateFilter = useCallback(
+    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+      setLoading(true); 
+      setFilterState((prev) => {
+        const newState = { ...prev, [key]: value };
+        setChangedFilters((prevChanged) => ({ ...prevChanged, [key]: true }));
+        fetchRooms(newState);
+        return newState;
+      });
+    },
+    [fetchRooms]
+  );
 
   const updateRange = (newRange: number[]) => updateFilter('range', newRange);
 
   const updateFacilities = (amenityId: number, checked: boolean) => {
+    setLoading(true);
     setFilterState((prev) => {
       const updated = checked
         ? [...prev.selectedFacilities, amenityId]
         : prev.selectedFacilities.filter((id) => id !== amenityId);
-
       setChangedFilters((prevChanged) => ({ ...prevChanged, selectedFacilities: true }));
-
+      fetchRooms({ ...prev, selectedFacilities: updated });
       return { ...prev, selectedFacilities: updated };
     });
   };
