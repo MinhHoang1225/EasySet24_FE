@@ -1,3 +1,11 @@
+export enum Amenity {
+  FREE_WIFI = 'Free Wi-Fi',
+  BREAKFAST_INCLUDED = 'Breakfast Included',
+  PETS_WELCOME = 'Pets are Welcome',
+  FREE_PARKING = 'Free Parking',
+  FREE_LAUNDRY_SERVICE = 'free laundry service',
+  FREE_ENTRANCE_EXERCISE_CENTRE = 'Free Entrance Exercise Centre',
+}
 export enum RoomStatus {
   AVAILABLE = 'available',
   BOOKED = 'booked',
@@ -41,7 +49,7 @@ export const FACILITIES = [
   { id: 'airConditioner', label: 'Air Conditioner' },
 ];
 
-export const FLOORS = ['1', '2', '3', '4', '5'];
+export const FLOORS = [1, 2, 3, 4, 5];
 
 export const GUEST_RATINGS = [
   { id: 'all', label: 'All' },
