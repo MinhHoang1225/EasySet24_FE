@@ -24,6 +24,9 @@ const Card = React.forwardRef<
       start_date?: string;
       end_date?: string;
     };
+    discountRate?: number;
+    alwaysLiked?: boolean;
+    onRemove?: () => void;  
     amenities?: {
       room_id?: number;
       amenity_id: number;
@@ -51,26 +54,32 @@ const Card = React.forwardRef<
       maxPeople,
       finalPrice,
       deal,
+      alwaysLiked,
+      onRemove,
       amenities = [],
-      checkInDate,
-      checkOutDate,
-      status = 'booked',
-      rating = 0,
-      hasFeedback = false,
       ...props
     },
     ref
   ) => {
-    const [isLiked, setIsLiked] = React.useState<boolean>(name ? isRoomLiked(name) : false);
+    const [isLiked, setIsLiked] = React.useState<boolean>(
+      alwaysLiked ? true : name ? isRoomLiked(name) : false
+    );
 
     React.useEffect(() => {
-      if (name) {
+      if (alwaysLiked) {
+        setIsLiked(true);
+      } else if (name) {
         setIsLiked(isRoomLiked(name));
       }
-    }, [name]);
+    }, [alwaysLiked, name]);
 
     const handleHeartClick = (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (alwaysLiked && onRemove) {
+    onRemove();
+    return;
+  }
+      if (alwaysLiked) return;
       if (name) {
         const newLikeState = toggleRoomLike(name);
         setIsLiked(newLikeState);
