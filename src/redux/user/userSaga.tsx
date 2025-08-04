@@ -15,7 +15,7 @@ import { SagaIterator } from 'redux-saga';
 
 function* handleFetchUser(action: PayloadAction<string>): SagaIterator {
   try {
-    const user = yield call(getUser, Number(action.payload)); // Convert to number
+    const user = yield call(getUser, Number(action.payload));
     yield put(fetchUserSuccess(user));
   } catch (error: any) {
     yield put(fetchUserFailure(error.message || 'Fetch failed'));
