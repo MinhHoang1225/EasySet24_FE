@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Eye } from 'lucide-react';
 import Pagination from '@/components/ui/pagination';
 
 import { fetchUserList, fetchCheckInStatus, fetchCheckOutStatus } from '@/services/guest';
@@ -7,9 +9,14 @@ import { fetchUserList, fetchCheckInStatus, fetchCheckOutStatus } from '@/servic
 type Guest = {
   reservationId: string;
   name: string;
+  email?: string;
+  phone?: string;
   roomNumber: string;
   totalAmount: number | string;
   status: string;
+  checkInDate?: string;
+  checkOutDate?: string;
+  bookedDate?: string;
 };
 
 const statusClasses: Record<string, string> = {
@@ -27,6 +34,7 @@ export default function BookingPage() {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState<Guest | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -42,9 +50,15 @@ export default function BookingPage() {
               booking.booking_details.map((detail: any) => ({
                 reservationId: booking.booking_id?.toString() || '',
                 name: user.name || user.email,
+                email: user.email,
+                phone: user.phone || '',
                 roomNumber: detail.room?.name || '',
                 totalAmount: booking.total_price || 0,
-                status: 'check_in',
+                status: booking.status || 'checked_in',
+                checkInDate: detail.check_in_date || '',
+                checkOutDate: detail.check_out_date || '',
+                pricePerUnit: detail.price_per_unit || '',
+                bookedDate: booking.created_at || '',
               }))
             )
           );
@@ -60,9 +74,15 @@ export default function BookingPage() {
               booking.booking_details.map((detail: any) => ({
                 reservationId: booking.booking_id?.toString() || '',
                 name: user.name || user.email,
+                email: user.email,
+                phone: user.phone || '',
                 roomNumber: detail.room?.name || '',
                 totalAmount: booking.total_price || 0,
-                status: 'check_out',
+                status: booking.status || 'checked_out',
+                checkInDate: detail.check_in_date || '',
+                checkOutDate: detail.check_out_date || '',
+                pricePerUnit: detail.price_per_unit || '',
+                bookedDate: booking.created_at || '',
               }))
             )
           );
@@ -79,10 +99,15 @@ export default function BookingPage() {
               (booking.booking_details || []).forEach((detail: any) => {
                 guests.push({
                   reservationId: booking.booking_id?.toString() || '',
-                  name: user.email,
+                  name: user.name || user.email,
+                  email: user.email,
+                  phone: user.phone || '',
                   roomNumber: detail.room?.name || '',
                   totalAmount: booking.total_price,
                   status: booking.status,
+                  checkInDate: detail.check_in_date || '',
+                  checkOutDate: detail.check_out_date || '',
+                  bookedDate: booking.created_at || '',
                 });
               });
             });
@@ -103,6 +128,147 @@ export default function BookingPage() {
 
   return (
     <div className="p-4 bg-white">
+      <Dialog open={!!selectedBooking} onOpenChange={() => setSelectedBooking(null)}>
+        <DialogContent className="max-w-3xl p-0 bg-[#F7F9FB]">
+          {selectedBooking && (
+            <div className="p-6 space-y-6">
+              <div className="bg-white rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div className="text-3xl font-bold text-blue-600">
+                  # {selectedBooking.roomNumber}
+                </div>
+                {/* <div className="text-base text-gray-500 mb-2">
+                  Booked on{' '}
+                  {selectedBooking.bookedDate
+                    ? new Date(selectedBooking.bookedDate).toLocaleDateString()
+                    : '-'}
+                </div> */}
+                <div className="grid grid-cols-4 gap-4 text-center mt-4">
+                  <div className="flex flex-col items-center">
+                    <span className="text-2xl mb-1">
+                      <svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="#5D6679"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                    </span>
+                    <div className="text-xs text-gray-400">Check-in</div>
+                    <div className="font-medium text-gray-700">
+                      {selectedBooking.checkInDate
+                        ? new Date(selectedBooking.checkInDate).toLocaleDateString()
+                        : '-'}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-2xl mb-1">
+                      <svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="#5D6679"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                    </span>
+                    <div className="text-xs text-gray-400">Check-out</div>
+                    <div className="font-medium text-gray-700">
+                      {selectedBooking.checkOutDate
+                        ? new Date(selectedBooking.checkOutDate).toLocaleDateString()
+                        : '-'}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-2xl mb-1">
+                      <svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="#5D6679"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 7V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1" />
+                        <path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7" />
+                        <path d="M16 11V9a4 4 0 0 0-8 0v2" />
+                      </svg>
+                    </span>
+                    <div className="text-xs text-gray-400">Room</div>
+                    <div className="font-medium text-gray-700">#{selectedBooking.roomNumber}</div>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-2xl mb-1">
+                      <svg
+                        width="24"
+                        height="24"
+                        fill="none"
+                        stroke="#5D6679"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4l3 3" />
+                      </svg>
+                    </span>
+                    <div className="text-xs text-gray-400">Total</div>
+                    <div className="font-medium text-gray-700">${selectedBooking.totalAmount}</div>
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm flex-1 relative">
+                  <div className="text-2xl font-bold text-blue-600 mb-4">Guest Information</div>
+                  <div className="mb-2">
+                    <span className="font-semibold text-gray-700">Guest Name:</span>{' '}
+                    <span className="text-gray-600">{selectedBooking.name}</span>
+                  </div>
+                  <div className="mb-2">
+                    <span className="font-semibold text-gray-700">Email:</span>{' '}
+                    <span className="text-gray-600">{selectedBooking.email || '-'}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-gray-700">Phone:</span>{' '}
+                    <span className="text-gray-600">{selectedBooking.phone || '-'}</span>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-6 shadow-sm flex-1 relative flex flex-col items-center justify-center">
+                  <div className="text-2xl font-bold text-blue-600 mb-4">Status</div>
+                  <div>
+                    <span
+                      className={`inline-block px-4 py-2 rounded-full text-base font-semibold shadow-sm ${statusClasses[selectedBooking.status] || 'bg-gray-100 text-gray-500'}`}
+                    >
+                      {selectedBooking.status}
+                      <svg
+                        className="inline ml-1 -mt-1"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="#5D6679"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M6 9l2 2 4-4" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <div className="flex items-center gap-2 mb-6">
         <Button
           variant="outline"
@@ -150,6 +316,7 @@ export default function BookingPage() {
               <th className="p-3 font-medium">Room Number</th>
               <th className="p-3 font-medium">Total amount</th>
               <th className="p-3 font-medium">Status</th>
+              <th className="p-3 font-medium">Action</th>
             </tr>
           </thead>
           <tbody className="text-adminLayout-grey-30">
@@ -185,6 +352,16 @@ export default function BookingPage() {
                     >
                       {guest.status}
                     </span>
+                  </td>
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setSelectedBooking(guest)}
+                      title="Xem chi tiết booking"
+                    >
+                      <Eye className="w-5 h-5 text-gray-500" />
+                    </Button>
                   </td>
                 </tr>
               ))

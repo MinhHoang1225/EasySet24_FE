@@ -16,7 +16,11 @@ const statusClasses: Record<Room['status'], string> = {
 const itemsPerPage = 8;
 
 export default function Rooms() {
-  const [rooms, setRooms] = useState<Room[]>([]);
+  const [rooms, setRooms] = useState<{ data: Room[]; total: number; totalPages: number }>({
+    data: [],
+    total: 0,
+    totalPages: 1,
+  });
   const [filter, setFilter] = useState<'All' | Room['status']>('All');
   const [showForm, setShowForm] = useState(false);
   const [editRoom, setEditRoom] = useState<Room | null>(null);
@@ -26,13 +30,19 @@ export default function Rooms() {
   const menuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
-    fetchRooms();
-  }, []);
+    fetchRooms(currentPage, filter);
+  }, [currentPage]);
 
-  const fetchRooms = async () => {
+  const fetchRooms = async (page = 1, filterStatus: 'All' | Room['status'] = 'All') => {
     try {
-      const rooms = await getAllRooms();
-      setRooms(rooms);
+      const params: any = { page, limit: itemsPerPage };
+      if (filterStatus !== 'All') params.status = filterStatus;
+      const res = await getAllRooms(params);
+      setRooms({
+        data: res.data,
+        total: res.total,
+        totalPages: res.totalPages,
+      });
     } catch (error) {
       console.error('Failed to fetch rooms:', error);
     }
@@ -41,6 +51,10 @@ export default function Rooms() {
   useEffect(() => {
     setCurrentPage(1);
   }, [filter]);
+
+  useEffect(() => {
+    fetchRooms(currentPage, filter);
+  }, [currentPage, filter]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -53,18 +67,20 @@ export default function Rooms() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpen]);
 
-  const filteredRooms = filter === 'All' ? rooms : rooms.filter((r) => r.status === filter);
-  const totalPages = Math.ceil(filteredRooms.length / itemsPerPage);
-  const pageRooms = filteredRooms.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const totalPages = rooms.totalPages;
+  const pageRooms = rooms.data;
 
   const handleAddRoom = async (newRoom: FormValues) => {
     try {
-      const res = await createRoom(newRoom);
-      setRooms((prev) => [...prev, res.room]);
+      const payload = {
+        ...newRoom,
+        amenities: Array.isArray(newRoom.amenities) ? newRoom.amenities : [],
+        image_urls: newRoom.image_urls || [],
+      };
+      await createRoom(payload);
       setShowForm(false);
+      await fetchRooms(currentPage, filter);
+      alert('Room added successfully!');
     } catch (error) {
       alert('Failed to create room.');
       console.error(error);
@@ -73,10 +89,16 @@ export default function Rooms() {
 
   const handleEditRoom = async (updated: FormValues) => {
     try {
-      if (!updated.room_id) return;
-      const res = await updateRoom(updated.room_id, updated);
-      setRooms((prev) => prev.map((r) => (r.id === updated.room_id ? res.room : r)));
+      if (!editRoom || !editRoom.room_id) return;
+      const payload = {
+        ...updated,
+        amenities: Array.isArray(updated.amenities) ? updated.amenities : [],
+        image_urls: updated.image_urls || [],
+      };
+      await updateRoom(editRoom.room_id, payload);
       setEditRoom(null);
+      alert('Room updated successfully!');
+      fetchRooms(currentPage, filter);
     } catch (error) {
       alert('Failed to update room.');
       console.error(error);
@@ -87,9 +109,8 @@ export default function Rooms() {
     if (!confirmed) return;
 
     try {
-      console.log(room_id);
       await deleteRoom(room_id);
-      setRooms((prev) => prev.filter((r) => r.room_id !== room_id));
+      fetchRooms(currentPage, filter);
     } catch (error) {
       alert('Failed to delete room.');
       console.error(error);
@@ -97,19 +118,26 @@ export default function Rooms() {
   };
 
   const mapRoomToFormValues = (room: Room): FormValues => ({
-    room_id: room.room_id,
     name: room.name,
     status: room.status,
     description: room.description ?? '',
-    room_type_id: room.room_type_id,
+    room_type_id: String(room.room_type_id),
+    room_level_id: room.room_level_id ? String(room.room_level_id) : '',
     floor_id: room.floor_id,
     images: null,
-    amenities: room.amenities?.map((a) => a.name) ?? [],
+    amenities: Array.isArray(room.amenities)
+      ? room.amenities.map((a: any) => (typeof a === 'string' ? a : a.name)).filter(Boolean)
+      : typeof room.amenities === 'string' && room.amenities
+        ? (room.amenities as string)
+            .split(',')
+            .map((a: string) => a.trim())
+            .filter(Boolean)
+        : [],
     image_urls: room.image_urls ?? [],
   });
 
   return (
-    <div className="p-4">
+    <div className="p-4 bg-white">
       <AddRoomForm open={showForm} onClose={() => setShowForm(false)} onSave={handleAddRoom} />
 
       {editRoom && (
@@ -134,8 +162,7 @@ export default function Rooms() {
               }
               onClick={() => setFilter(value as any)}
             >
-              {value} (
-              {(value === 'All' ? rooms : rooms.filter((r) => r.status === value))?.length ?? 0})
+              {value} {filter === value ? `(${rooms.total})` : ''}
             </Button>
           ))}
         </div>
@@ -147,32 +174,38 @@ export default function Rooms() {
         </Button>
       </div>
 
-      {rooms.length === 0 ? (
+      {rooms.data.length === 0 ? (
         <div className="text-center text-adminLayout-grey-40 py-8">No rooms found.</div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-adminLayout-grey-200">
           <table className="w-full text-left text-sm bg-white">
-            <thead className="bg-adminLayout-grey-50 text-adminLayout-grey-500 border">
+            <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
               <tr>
-                <th className="p-3 font-medium">Room number</th>
-                <th className="p-3 font-medium">Room type</th>
-                <th className="p-3 font-medium">Room floor</th>
-                <th className="p-3 font-medium">Room facility</th>
+                <th className="p-3 font-medium">Room Number</th>
+                <th className="p-3 font-medium">Room Type</th>
+                <th className="p-3 font-medium">Room Level</th>
+                <th className="p-3 font-medium">Room Floor</th>
+                <th className="p-3 font-medium">Room Amenities</th>
+                <th className="p-3 font-medium">Original Price</th>
                 <th className="p-3 font-medium">Status</th>
                 <th className="p-3 font-medium">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-adminLayout-grey-30">
               {pageRooms.map((room) => (
                 <tr key={room.room_id} className="border-b hover:bg-adminLayout-grey-50">
                   <td className="p-3 font-medium">{room.name}</td>
-                  <td className="p-3">{'Single bed'}</td>
+                  <td className="p-3">{room.room_type_name}</td>
+                  <td className="p-3">{room.room_level_name ?? '-'}</td>
                   <td className="p-3">{`Floor ${room.floor_id ?? '-'}`}</td>
                   <td className="p-3">
                     {Array.isArray(room.amenities) && room.amenities.length > 0
-                      ? room.amenities.map((a) => a.name).join(', ')
+                      ? room.amenities
+                          .map((a: any) => (typeof a === 'string' ? a : a.name))
+                          .join(', ')
                       : '-'}
-                  </td>{' '}
+                  </td>
+                  <td className="p-3">${room.room_type_price}</td>
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}
@@ -185,13 +218,15 @@ export default function Rooms() {
                       <Button variant="ghost" size="icon" onClick={() => setEditRoom(room)}>
                         <Pencil className="w-3 h-3 text-black" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteRoom(room.room_id)}
-                      >
-                        <Trash2 className="w-3 h-3 text-black" />
-                      </Button>
+                      {room.status === 'available' && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteRoom(room.room_id)}
+                        >
+                          <Trash2 className="w-3 h-3 text-black" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
