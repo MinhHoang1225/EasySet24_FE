@@ -1,17 +1,4 @@
 import { cn } from '@/lib/utils';
-import {
-  Heart,
-  Users,
-  Wifi,
-  Car,
-  BedDouble,
-  AirVent,
-  Utensils,
-  Coffee,
-  Dumbbell,
-  Bath,
-  Home,
-} from 'lucide-react';
 
 interface LoadingProps {
   variant: 'spinner' | 'skeleton' | 'card';
@@ -162,10 +149,13 @@ function CardSkeleton({
             <div className="space-y-2">
               <div className="w-1/2 h-5 bg-gray-200 rounded" />
               <div className="w-1/3 h-4 bg-gray-200 rounded" />
-              <div className="flex gap-2">
-                <div className="w-10 h-4 bg-gray-200 rounded" />
-                <div className="w-10 h-4 bg-gray-200 rounded" />
-                <div className="w-10 h-4 bg-gray-200 rounded" />
+              <div className="grid grid-cols-2 gap-x-14 gap-y-2">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <div className="w-5 h-5 bg-gray-200 rounded-full" />
+                    <div className="w-16 h-4 bg-gray-200 rounded" />
+                  </div>
+                ))}
               </div>
             </div>
             <div className="space-y-2">
