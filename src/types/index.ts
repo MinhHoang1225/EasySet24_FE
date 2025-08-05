@@ -6,7 +6,6 @@ import {
   PaymentMethod,
   PaymentStatus,
 } from '@/constants/enums';
-
 import { RoomLevel } from '@/constants/rooms';
 
 export interface User {
@@ -83,22 +82,42 @@ export interface Amenity {
   amenity_id: number;
   name: string;
   icon: string;
-  description: string;
-  created_at: string;
-  room_id: number;
+  created_at: string | null;
+  usage_count?: string;
 }
 
 export interface RoomWithDetails extends Room {
   images: string[];
-  roomType?: string;
-  roomLevel?: string;
-  floor?: string;
+  room_type_name?: string;
+  room_level_name?: string;
+  floor_name?: string;
   max_people?: number;
-  final_price: string;
-  deal?: {
-    discount_percentage?: number;
-  };
+  room_type_price?: string;
+  room_level_price?: string;
+  floor_id?: number;
+  room_level_id?: number;
   amenities?: Amenity[];
+}
+
+export interface HotelFeedback {
+  hotel_feedback_id: number;
+  user_id: number;
+  rating: number;
+  comment: string;
+  submitted_at: string;
+  avatar_url: string;
+  full_name: string;
+}
+
+export interface HomepageData {
+  rooms: RoomWithDetails[];
+  topAmenities: Amenity[];
+  topFeedbacks: HotelFeedback[];
+}
+
+export interface HomepageResponse {
+  message: string;
+  data: HomepageData;
 }
 
 export interface RoomListResponse {
