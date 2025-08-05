@@ -97,6 +97,14 @@ export interface RoomWithDetails extends Room {
   floor_id?: number;
   room_level_id?: number;
   amenities?: Amenity[];
+  final_price?: string;
+  deal?: {
+    deal_id: number;
+    deal_name: string;
+    discount_rate: number;
+    start_date: string;
+    end_date: string;
+  } | null;
 }
 
 export interface HotelFeedback {
@@ -123,6 +131,13 @@ export interface HomepageResponse {
 export interface RoomListResponse {
   data: {
     rooms: RoomWithDetails[];
+    hasDeals: boolean;
+    pagination: {
+      currentPage: number;
+      perPage: number;
+      totalPages: number;
+      totalItems: number;
+    };
   };
 }
 
