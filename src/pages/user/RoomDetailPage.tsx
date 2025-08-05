@@ -23,8 +23,8 @@ export default function RoomDetailPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [searchParams] = useSearchParams();
-  const checkInDate = searchParams.get('checkIn');
-  const checkOutDate = searchParams.get('checkOut');
+const checkInDate = searchParams.get('check_in');
+const checkOutDate = searchParams.get('check_out');
 
   useEffect(() => {
     if (!id) return;

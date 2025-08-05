@@ -25,7 +25,7 @@ import { convertExpiryToDate } from '@/utils/formatDate';
 
 import { PaymentMethod } from '@/constants/enums';
 import { handlePayment } from '@/services/payment';
-import { createBooking, getUserBookings } from '@/services/bookingService';
+import { createBooking, getIdBookings, getUserBookings } from '@/services/bookingService';
 
 import { CreatePaymentDTO } from '@/types';
 import Loading from '@/components/common/Loading';
@@ -113,13 +113,12 @@ export default function BookingCheckoutPage() {
         totalGuests: 1,
       });
       console.log('Booking..:', booking);
+      const bookingDetailList = await getIdBookings(booking.booking_id);
 
-      const bookingDetailList = await getUserBookings(booking.user_id);
-      const bookingDetail = bookingDetailList?.find((b) => b.booking_id === booking.booking_id);
-
+      localStorage.setItem('lastBookingId', booking.booking_id.toString());
       const payload: CreatePaymentDTO = {
         booking_id: booking?.booking_id,
-        amount: bookingDetail?.total_discounted_price || 0,
+        amount: bookingDetailList?.total_discounted_price || 0,
         method: data.paymentMethod,
         card_name: data.cardName,
         card_number: data.cardNumber,

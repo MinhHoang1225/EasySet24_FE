@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SearchBar from '@/components/common/SearchBar';
 import { useRooms } from '@/hooks/useRooms';
 import { Card } from '@/components/ui/card';
@@ -29,8 +29,13 @@ const Home: React.FC = () => {
     [navigate]
   );
 
+  // truyền param cho room detail
+  const location = useLocation();
+
   const handleCardClick = (roomId: number) => {
-    navigate(`/rooms/${roomId}`);
+    const currentQueryString = location.search || '';
+    console.log('Navigate to:', `/rooms/${roomId}${currentQueryString}`);
+    navigate(`/rooms/${roomId}${currentQueryString}`);
   };
 
   if (token) return <LandingPage />;

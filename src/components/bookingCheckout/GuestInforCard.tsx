@@ -17,13 +17,14 @@ import { Button } from '../ui/button';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { getUser } from '@/services/profile';
 import { getCurrentUser } from '@/lib/auth';
+import { useNavigate } from 'react-router-dom';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
 }
-
 export default function GuestInfoCard({ form }: GuestInfoCardProps) {
   const [user, setUser] = useState<any>(null);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
   const mainGuestOptions = [
@@ -80,11 +81,18 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
             </div>
           </div>
-          <Button variant="outline" type="button" className="justify-between">
-            <span className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              type="button"
+              className="justify-between"
+              onClick={() => {
+              navigate('/user/bookingHistories');
+              }}
+            >
+              <span className="flex items-center gap-1">
               Booking history <ChevronRight className="h-4 w-4" />
-            </span>
-          </Button>
+              </span>
+            </Button>
         </div>
         <FormField
           control={form.control}

@@ -1,72 +1,48 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
 import { ArrowLeftFromLine, CalendarDays } from 'lucide-react';
-import { getUserBookings } from '@/services/bookingService';
+import { getIdBookings} from '@/services/bookingService'; // đổi từ getUserBookings
 import type { BookingDetail } from '@/types/booking';
 import { formatDate } from '@/utils/formatDate';
 import { useToast } from '@/hooks/use-toast';
-import { getCurrentUser } from '@/lib/auth';
 
 const PaymentConfirmed = () => {
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const { toast } = useToast();
 
-  const fetchBooking = useCallback(async () => {
-    const user=getCurrentUser();
-    const storedUserId = user.id;
-
-    if (!storedUserId) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing User Info',
-        description: 'No user_id found in localStorage. Please log in again.',
-      });
-      return;
-    }
-
-    const userId = Number(storedUserId);
-    if (isNaN(userId)) {
-      toast({
-        variant: 'destructive',
-        title: 'Invalid user_id format',
-        description: 'Please try again or re-login.',
-      });
-      return;
-    }
-
-    try {
-      const res = await getUserBookings(userId);
-      console.log('📦 Bookings fetched:', res);
-
-      if (!res || res.length === 0) {
+  useEffect(() => {
+    const fetchBooking = async () => {
+      const id = localStorage.getItem('lastBookingId');
+      if (!id) {
         toast({
-          title: 'No Booking Found',
-          description: 'You haven’t made any bookings yet.',
+          variant: 'destructive',
+          title: 'Missing booking ID',
+          description: 'No booking found. Please try again.',
         });
         return;
       }
 
-      setBooking(res[res.length - 1]);
-    } catch (error) {
-      console.error('❌ Fetch booking failed:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Failed to fetch booking',
-        description: 'Something went wrong. Please try again later.',
-      });
-    }
-  }, [toast]);
+      try {
+        const res = await getIdBookings(Number(id));
+        setBooking(res); 
+      } catch (error) {
+        console.error('❌ Fetch booking failed:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Failed to fetch booking',
+          description: 'Something went wrong. Please try again later.',
+        });
+      }
+    };
 
-  useEffect(() => {
     fetchBooking();
-  }, [fetchBooking]);
+  }, []);
 
   if (!booking) {
     return <p className="text-center mt-10">Loading booking info...</p>;
   }
-
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-10 rounded-md mt-6 mb-6">
       <div className="space-y-1">
@@ -74,7 +50,7 @@ const PaymentConfirmed = () => {
           Your Hotel Reservation <span className="text-root-primary-500 font-bold">Booked</span>
         </h2>
         <p className="text-sm">
-          Contact EasySet24 If you Need to Change in Basic Information with {' '}
+          Contact EasySet24 If you Need to Change in Basic Information with{' '}
           <strong>{booking.booking_id}</strong> Booking Number.
         </p>
       </div>
@@ -90,7 +66,7 @@ const PaymentConfirmed = () => {
             <div className="absolute top-4 left-4 p-4">
               <h3 className="text-lg font-bold drop-shadow">
                 Booking No. {booking.booking_id} Details
-</h3>
+              </h3>
               <p className="text-sm">Check your information here!</p>
             </div>
 
@@ -117,14 +93,10 @@ const PaymentConfirmed = () => {
                 >
                   <div className="py-2 border-r font-bold">{booking.nights} night(s)</div>
                   <div className="py-2 border-r font-bold">
-                    {booking.check_in_date
-                      ? formatDate(new Date(booking.check_in_date))
-                      : '--'}
+                    {booking.check_in_date ? formatDate(new Date(booking.check_in_date)) : '--'}
                   </div>
                   <div className="py-2 border-r font-bold">
-                    {booking.check_out_date
-                      ? formatDate(new Date(booking.check_out_date))
-                      : '--'}
+                    {booking.check_out_date ? formatDate(new Date(booking.check_out_date)) : '--'}
                   </div>
                   <div className="py-2 border-r font-bold">{detail.room_type || '--'}</div>
                   <div className="py-2 border-r font-bold">{detail.room_level || '--'}</div>
@@ -154,7 +126,7 @@ const PaymentConfirmed = () => {
         <p className="text-sm font-medium">Pay Attention</p>
         <p className="text-sm">
           This booking is considered final and may only be canceled by the hotel in cases of
-unforeseen circumstances or natural disasters.
+          unforeseen circumstances or natural disasters.
         </p>
       </div>
     </div>

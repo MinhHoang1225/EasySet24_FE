@@ -4,7 +4,7 @@ import createSagaMiddleware from 'redux-saga';
 import { useDispatch } from 'react-redux';
 
 import roomReducer from './room/roomSlice';
-import userReducer from './user/userSlice'; 
+// import userReducer from './user/userSlice'; 
 import rootSaga from './rootSaga';
 
 const sagaMiddleware = createSagaMiddleware();
@@ -12,7 +12,7 @@ const sagaMiddleware = createSagaMiddleware();
 export const store = configureStore({
   reducer: {
     roomDetail: roomReducer,
-    user: userReducer,
+    // user: userReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({ thunk: false }).concat(sagaMiddleware),
