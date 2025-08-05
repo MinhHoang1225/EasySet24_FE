@@ -30,12 +30,8 @@ const Home: React.FC = () => {
   );
 
   // truyền param cho room detail
-  const location = useLocation();
-
   const handleCardClick = (roomId: number) => {
-    const currentQueryString = location.search || '';
-    console.log('Navigate to:', `/rooms/${roomId}${currentQueryString}`);
-    navigate(`/rooms/${roomId}${currentQueryString}`);
+    navigate(`/rooms/${roomId}`);
   };
 
   if (token) return <LandingPage />;

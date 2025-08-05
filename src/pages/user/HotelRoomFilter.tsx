@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom'; 
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,11 +14,14 @@ import useRoomFilter from '@/hooks/useFilter';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 import { GUEST_RATINGS } from '@/constants/rooms';
 import Loading from '@/components/common/Loading';
+import Pagination from '@/components/ui/pagination';
 
 const HotelRoomFilter = () => {
   const {
     filterState,
     rooms,
+    pagination,
+    handlePageChange,
     loading: roomsLoading,
     error: roomsError,
     openFacilities,
@@ -36,7 +39,7 @@ const HotelRoomFilter = () => {
   } = useRoomFilter();
 
   const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
-  const navigate = useNavigate(); // Khởi tạo useNavigate
+  const navigate = useNavigate();
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value) || 0;
@@ -47,9 +50,13 @@ const HotelRoomFilter = () => {
     const value = Number(e.target.value) || 1000;
     updateMaxPrice(value);
   };
+// truyền param cho RoomDetail
+  const location = useLocation();
 
   const handleCardClick = (roomId: number) => {
-    navigate(`/rooms/${roomId}`); // Điều hướng đến trang chi tiết
+    const currentQueryString = location.search || '';
+    console.log('Navigate to:', `/rooms/${roomId}${currentQueryString}`);
+    navigate(`/rooms/${roomId}${currentQueryString}`);
   };
 
   return (
@@ -245,10 +252,16 @@ const HotelRoomFilter = () => {
                     finalPrice={parseFloat(room.final_price)}
                     deal={room.deal}
                     amenities={room.amenities}
-                    onClick={() => handleCardClick(room.room_id)} 
+                    onClick={() => handleCardClick(room.room_id)}
                     className="cursor-pointer"
                   />
                 ))}
+                {/* Phân trang */}
+                <Pagination
+                  currentPage={pagination.currentPage}
+                  totalPages={pagination.totalPages}
+                  onPageChange={handlePageChange}
+                />
               </div>
             )}
           </div>

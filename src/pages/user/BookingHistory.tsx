@@ -1,10 +1,10 @@
-import { StatusFilterDropdown } from "@/components/layout/profile/statusFilter";
-import AdminPagination from "@/components/ui/admin-pagination";
-import { Card } from "@/components/ui/card";
-import { getCurrentUser } from "@/lib/auth";
-import { getUserBookings } from "@/services/bookingService";
-import { BookingDetail } from "@/types/booking";
-import { useEffect, useState } from "react";
+import { StatusFilterDropdown } from '@/components/layout/profile/statusFilter';
+import AdminPagination from '@/components/ui/admin-pagination';
+import { Card } from '@/components/ui/card';
+import { getCurrentUser } from '@/lib/auth';
+import { getUserBookings } from '@/services/bookingService';
+import { BookingDetail } from '@/types/booking';
+import { useEffect, useState } from 'react';
 
 export default function BookingHistory() {
   const [bookings, setBookings] = useState<BookingDetail[]>([]);
@@ -21,10 +21,10 @@ export default function BookingHistory() {
       const userId = user?.id;
       try {
         const status = filterStatus === 'all' ? undefined : filterStatus;
-       const res = await getUserBookings(userId, page, limit, status);
+        const res = await getUserBookings(userId, page, limit, status);
         setBookings(res.data);
         setTotal(Number(res.total));
-            } catch (error) {
+      } catch (error) {
         console.error('Failed to fetch bookings:', error);
       } finally {
         setLoading(false);
@@ -38,7 +38,7 @@ export default function BookingHistory() {
 
   const handleFilterChange = (value: string) => {
     setFilterStatus(value);
-    setPage(1); 
+    setPage(1);
   };
 
   return (
@@ -76,7 +76,7 @@ export default function BookingHistory() {
               finalPrice={booking.total_discounted_price}
               checkInDate={new Date(booking.check_in_date).toLocaleDateString()}
               checkOutDate={new Date(booking.check_out_date).toLocaleDateString()}
-              status={status}
+              bookingstatus={status}
             />
           );
         })

@@ -24,6 +24,9 @@ const Card = React.forwardRef<
       start_date?: string;
       end_date?: string;
     };
+    discountRate?: number;
+    alwaysLiked?: boolean;
+    onRemove?: () => void;
     amenities?: {
       room_id?: number;
       amenity_id: number;
@@ -32,7 +35,7 @@ const Card = React.forwardRef<
     }[];
     checkInDate?: string;
     checkOutDate?: string;
-    status?: 'booked' | 'checked_in' | 'checked_out' | 'cancelled';
+    bookingstatus?: 'booked' | 'checked_in' | 'checked_out' | 'cancelled';
     rating?: number;
     hasFeedback?: boolean;
   }
@@ -51,34 +54,45 @@ const Card = React.forwardRef<
       maxPeople,
       finalPrice,
       deal,
+      alwaysLiked,
+      onRemove,
       amenities = [],
+      hasFeedback,
+      bookingstatus,
       checkInDate,
       checkOutDate,
-      status = 'booked',
-      rating = 0,
-      hasFeedback = false,
+      rating,
       ...props
     },
     ref
   ) => {
-    const [isLiked, setIsLiked] = React.useState<boolean>(name ? isRoomLiked(name) : false);
+    const [isLiked, setIsLiked] = React.useState<boolean>(
+      alwaysLiked ? true : name ? isRoomLiked(name) : false
+    );
 
     React.useEffect(() => {
-      if (name) {
+      if (alwaysLiked) {
+        setIsLiked(true);
+      } else if (name) {
         setIsLiked(isRoomLiked(name));
       }
-    }, [name]);
+    }, [alwaysLiked, name]);
 
     const handleHeartClick = (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (alwaysLiked && onRemove) {
+        onRemove();
+        return;
+      }
+      if (alwaysLiked) return;
       if (name) {
         const newLikeState = toggleRoomLike(name);
         setIsLiked(newLikeState);
       }
     };
 
-    const getStatusConfig = (status: string) => {
-      switch (status) {
+    const getStatusConfig = (bookingstatus: string) => {
+      switch (bookingstatus) {
         case 'booked':
           return {
             text: 'Booked',
@@ -107,7 +121,7 @@ const Card = React.forwardRef<
       }
     };
 
-    const statusConfig = getStatusConfig(status);
+    const statusConfig = getStatusConfig(bookingstatus ?? 'unknown');
 
     if (variant === 'horizontal' && imageUrl && name && description && price) {
       return (
@@ -369,7 +383,7 @@ const Card = React.forwardRef<
                               key={i}
                               size={20}
                               className={
-                                hasFeedback && i < rating
+                                hasFeedback && i < (rating ?? 0)
                                   ? 'fill-amber-400 text-amber-400'
                                   : 'text-gray-300'
                               }
@@ -380,7 +394,7 @@ const Card = React.forwardRef<
                   </div>
 
                   <div className="relative group">
-                    {status === 'checked_out' && !hasFeedback ? (
+                    {bookingstatus === 'checked_out' && !hasFeedback ? (
                       <button className="px-4 py-2 text-white bg-root-primary-500 rounded-lg flex items-center gap-2">
                         <MessageSquare size={18} />
                         <span className="font-medium">Add Feedback</span>

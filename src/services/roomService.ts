@@ -5,7 +5,7 @@ import { FilterOptions, RoomFilters, FilteredRoom, ApiResponse } from '@/types/r
 
 export const getAllRooms = async (params?: {
   page?: number;
-  limit?: number;
+  perPage?: number;
   status?: string;
 }): Promise<{ data: Room[]; total: number; totalPages: number }> => {
   const res = await api.get('/api/admin/rooms', { params });
