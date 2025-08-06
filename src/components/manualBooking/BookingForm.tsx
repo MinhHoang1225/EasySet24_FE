@@ -1,34 +1,42 @@
-// BookingFormModal.tsx
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import {
+  useForm,
+  SubmitHandler
+} from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
-
+import api, { API_URL } from '@/lib/axios';
+import { cn } from '@/lib/utils';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Calendar } from '@/components/ui/date';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/btn';
-import { Calendar } from '@/components/ui/date';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { API_URL } from '@/lib/axios';
+// import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue
+} from '@/components/ui/select';
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent
+} from '@/components/ui/popover';
+import { CalendarIcon } from 'lucide-react';
 
-const formSchema = z
-  .object({
-    check_in: z.date({ required_error: 'Check-in date is required' }),
-    check_out: z.date({ required_error: 'Check-out date is required' }),
-    name: z.string().min(1, 'Name is required'),
-    phone: z.string().min(1, 'Phone is required'),
-    email: z.string().email('Invalid email'),
-    room_number: z.string(),
-    status: z.string().min(1, 'Status is required'),
-  })
-  .refine((data) => data.check_out > data.check_in, {
-    message: 'Check-out must be after check-in',
-    path: ['check_out'],
-  });
+const formSchema = z.object({
+  check_in: z.date(),
+  check_out: z.date(),
+  name: z.string().min(1, 'Name is required'),
+  phone: z.string().min(1, 'Phone is required'),
+  email: z.string().email('Invalid email'),
+  status: z.enum(['booked', 'checked_in', 'checked_out'])
+});
 
 type BookingFormValues = z.infer<typeof formSchema>;
 
@@ -36,34 +44,36 @@ interface BookingFormModalProps {
   open: boolean;
   onClose: () => void;
   defaultRoomNumber: string;
-  onSubmit: (data: BookingFormValues) => void;
-  roomDataById?: Partial<BookingFormValues>;
   selectedRoom: {
     id: number;
     name: string;
     floor: number;
     amenities: { name: string; icon: string }[];
     price: number;
-    status: string;
     description: string;
   } | null;
+  onSubmit: (data: BookingFormValues) => void;
+  roomDataById?: Partial<BookingFormValues>;
 }
 
 export default function BookingFormModal({
   open,
   onClose,
   defaultRoomNumber,
-  onSubmit,
-  roomDataById,
   selectedRoom,
+  onSubmit,
+  roomDataById
 }: BookingFormModalProps) {
+
+  const { toast } = useToast();
+
   const {
     register,
     handleSubmit,
-    watch,
     setValue,
     reset,
-    formState: { errors },
+    watch,
+    formState: { errors }
   } = useForm<BookingFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -72,150 +82,144 @@ export default function BookingFormModal({
       name: '',
       phone: '',
       email: '',
-      room_number: '',
-      status: '',
-    },
+      status: 'booked'
+    }
   });
 
   useEffect(() => {
-    const checkIn = roomDataById?.check_in || new Date();
-    const checkOut = roomDataById?.check_out || new Date();
-    const name = roomDataById?.name || '';
-    const phone = roomDataById?.phone || '';
-    const email = roomDataById?.email || '';
-    const roomNumber = selectedRoom?.name || defaultRoomNumber;
-    const status = selectedRoom?.status || '';
-
     reset({
-      check_in: checkIn,
-      check_out: checkOut,
-      name,
-      phone,
-      email,
-      room_number: roomNumber,
-      status,
+      check_in: roomDataById?.check_in || new Date(),
+      check_out: roomDataById?.check_out || new Date(),
+      name: roomDataById?.name || '',
+      phone: roomDataById?.phone || '',
+      email: roomDataById?.email || '',
+      status: roomDataById?.status || 'booked'
     });
-
-    setValue('room_number', roomNumber);
-    setValue('status', status);
-  }, [roomDataById, selectedRoom, defaultRoomNumber, reset, setValue]);
+  }, [roomDataById, reset]);
 
   const check_in = watch('check_in');
   const check_out = watch('check_out');
 
+  const onSubmitHandler: SubmitHandler<BookingFormValues> = async (values) => {
+    try {
+      if (!selectedRoom?.id) {
+        toast({ variant: 'destructive', title: 'No room selected!' });
+        return;
+      }
+
+      const body = {
+        roomId: selectedRoom.id,
+        name: values.name,
+        phone: values.phone,
+        email: values.email,
+        checkInDate: format(values.check_in, 'yyyy-MM-dd'),
+        checkOutDate: format(values.check_out, 'yyyy-MM-dd'),
+        status: values.status
+      };
+
+      // call api
+      const token = localStorage.getItem('token');
+      await api.post('/api/bookings/front-desk', body, {
+        headers: { Authorization: token ? `Bearer ${token}` : undefined }
+      });
+
+      toast({
+        title: 'Booked successfully 🎉',
+        description: `${selectedRoom.name} was booked.`,
+      });
+
+      onSubmit(values);
+      onClose();
+
+    } catch (err: any) {
+      console.error(err);
+      toast({
+        variant: 'destructive',
+        title: 'Booking failed!',
+        description: err.response?.data?.message || 'Unexpected error'
+      });
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-w-3xl space-y-6">
+
         {!selectedRoom ? (
-          <div className="bg-adminLayout-primary-100 p-6 rounded-md mb-4 text-center text-adminLayout-adminLayout-grey-500">
+          <div className="p-6 text-center text-gray-500 bg-gray-100 rounded">
             No room selected
           </div>
         ) : (
-          <div className="bg-adminLayout-primary-50 p-6 rounded-md mb-4">
-            <div className="flex flex-col md:flex-row justify-between gap-4">
+          <div className="p-6 bg-gray-50 rounded mb-4">
+            <div className="flex justify-between items-start gap-4">
               <div>
                 <h2 className="text-2xl font-bold">{selectedRoom.name}</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pb-3 pt-3">
+                <div className="grid grid-cols-2 gap-2 pt-3">
                   {selectedRoom.amenities?.map((a, i) => (
-                    <span key={i} className="flex items-center gap-2 text-xs text-adminLayout-grey-600 py-1">
-                      <img
-                        src={`${API_URL}${a.icon}`}
-                        alt={a.name}
-                        className="w-4 h-4 object-contain"
-                      />
-                      <span>{a.name}</span>
+                    <span key={i} className="flex items-center gap-1 text-xs text-gray-600">
+                      <img src={`${API_URL}${a.icon}`} className="w-4 h-4" alt={a.name}/>
+                      {a.name}
                     </span>
                   ))}
                 </div>
-                <p className="text-sm text-adminLayout-grey-500 mb-2 line-clamp-2">
-                  {selectedRoom.description}
-                </p>
+                <p className="text-sm text-gray-500 mt-2 line-clamp-2">{selectedRoom.description}</p>
               </div>
-              <div className="flex flex-col items-end justify-center">
-                <span className="text-green-600 text-2xl font-semibold">${selectedRoom.price}</span>
-                <span className="text-xs text-adminLayout-grey-500">Per night</span>
+              <div className="text-right">
+                <p className="text-green-600 text-xl font-semibold">${selectedRoom.price}</p>
+                <p className="text-xs text-gray-500">Per night</p>
               </div>
             </div>
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(
-            (data) => {
-              console.log('✅ Form submitted:', data);
-              onSubmit(data);
-            },
-            (formErrors) => {
-              console.log('❌ Validation errors:', formErrors);
-            }
-          )}
-          className="space-y-4"
-        >
-          {/* Hidden fields to pass into form data */}
-          <input type="hidden" {...register('room_number')} />
-          <input type="hidden" {...register('status')} />
-
+        <form onSubmit={handleSubmit(onSubmitHandler)} className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>Check in</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'w-full justify-start text-left shadow-none',
-                      !check_in && 'text-muted-foreground'
-                    )}
-                  >
+                  <Button type="button" variant="outline" className={cn('w-full justify-start', !check_in && 'text-muted-foreground')}>
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {check_in ? format(check_in, 'PPP') : 'Pick a date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
+                <PopoverContent className="p-0">
                   <Calendar
                     mode="single"
                     selected={check_in}
-                    onSelect={(date) => date && setValue('check_in', date)}
+                    onSelect={(d) => d && setValue('check_in', d)}
                   />
                 </PopoverContent>
               </Popover>
-              {errors.check_in && <p className="text-red-500 text-sm">{errors.check_in.message}</p>}
+              {errors.check_in && <p className="text-red-500 text-xs">{errors.check_in.message}</p>}
             </div>
 
             <div>
               <Label>Check out</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'w-full justify-start text-left',
-                      !check_out && 'text-muted-foreground'
-                    )}
-                  >
+                  <Button type="button" variant="outline" className={cn('w-full justify-start', !check_out && 'text-muted-foreground')}>
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {check_out ? format(check_out, 'PPP') : 'Pick a date'}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
+                <PopoverContent className="p-0">
                   <Calendar
                     mode="single"
                     selected={check_out}
-                    onSelect={(date) => date && setValue('check_out', date)}
+                    onSelect={(d) => d && setValue('check_out', d)}
                   />
                 </PopoverContent>
               </Popover>
-              {errors.check_out && (
-                <p className="text-red-500 text-sm">{errors.check_out.message}</p>
-              )}
+              {errors.check_out && <p className="text-red-500 text-xs">{errors.check_out.message}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Name</Label>
-              <Input placeholder="Enter guest name" {...register('name')} />
-              {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+              <Label>Guest Name</Label>
+              <Input {...register('name')} placeholder="Enter guest name"/>
+              {errors.name && <p className="text-red-500 text-xs">{errors.name.message}</p>}
             </div>
             <div>
               <Label>Room number</Label>
@@ -226,26 +230,35 @@ export default function BookingFormModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>Phone</Label>
-              <Input {...register('phone')} placeholder="Phone number" />
-              {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+              <Input {...register('phone')} placeholder="Phone number"/>
+              {errors.phone && <p className="text-red-500 text-xs">{errors.phone.message}</p>}
             </div>
-
-            <div>
-              <Label>Status</Label>
-              <Input value={selectedRoom?.status || ''} disabled />
-            </div>
-
             <div>
               <Label>Email</Label>
-              <Input {...register('email')} placeholder="guest@example.com" />
-              {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+              <Input {...register('email')} placeholder="guest@example.com"/>
+              {errors.email && <p className="text-red-500 text-xs">{errors.email.message}</p>}
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} className="text-adminLayout-grey-400">
-              Cancel
-            </Button>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Status</Label>
+              <Select defaultValue="booked" onValueChange={(val) => setValue('status', val as any)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status"/>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="booked">Booked</SelectItem>
+                  <SelectItem value="checked_in">Checked In</SelectItem>
+                  <SelectItem value="checked_out">Checked Out</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.status && <p className="text-red-500 text-xs">{errors.status.message}</p>}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit">Save</Button>
           </div>
         </form>
