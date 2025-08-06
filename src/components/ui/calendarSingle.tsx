@@ -4,7 +4,7 @@ import 'react-day-picker/dist/style.css';
 import { DisabledRange } from '@/utils/dateUtils';
 import dayjs from 'dayjs';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
-dayjs.extend(isSameOrBefore); 
+dayjs.extend(isSameOrBefore);
 
 type CalendarSingleProps = {
   selectedDate?: Date | null;
@@ -71,10 +71,7 @@ const CalendarSingle: React.FC<CalendarSingleProps> = ({
     return days;
   });
 
-  const disabled = [
-    ...disabledDays,
-    ...(minDate ? [{ before: minDate }] : []),
-  ].filter(Boolean);
+  const disabled = [...disabledDays, ...(minDate ? [{ before: minDate }] : [])].filter(Boolean);
 
   return (
     <DayPicker
@@ -83,9 +80,9 @@ const CalendarSingle: React.FC<CalendarSingleProps> = ({
       onSelect={(date) => onChange(date || null)}
       disabled={disabled}
       fromDate={minDate}
+      className="p-3"
     />
   );
 };
-
 
 export default CalendarSingle;

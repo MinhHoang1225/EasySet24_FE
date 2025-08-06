@@ -125,21 +125,15 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
           )}
         />
         <div className="mt-4 relative">
-          <h2 className="text-lg font-bold">Enter your Information</h2>
-          <p className="text-md">Make sure the information in your profile is correct.</p>
-          <Button variant="outline" type="button" className=" border-none absolute right-0 top-8">
-            <span className="flex gap-1">
-              <Pencil />
-              Edit profile
-            </span>
-          </Button>
+          <h2 className="text-lg font-bold">Edit your Information</h2>
+          <p className="text-md">Make sure the information in your profile below is correct.</p>
         </div>
       </Card>
 
       <Card>
         <CardContent className="space-y-4 pt-4">
           <div>
-            <Label className="font-bold">Full Name</Label>
+            <Label className="font-medium">Full Name</Label>
             <div className="flex gap-4">
               <FormField
                 control={form.control}

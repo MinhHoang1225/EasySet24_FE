@@ -105,7 +105,7 @@ const checkOutDate = searchParams.get('check_out');
         </div>
         <section className="grid gap-6 px-4 mt-4 md:grid-rows-2">
           <div className="space-y-4 text-sm leading-relaxed">
-            <h3 className="text-base font-semibold md:text-lg text-primary">Room Details</h3>
+            <h3 className="text-base font-semibold md:text-lg text-primary">{room.name}</h3>
             <p>{room.description}</p>
           </div>
 
