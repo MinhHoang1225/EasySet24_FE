@@ -54,10 +54,10 @@ export default function User() {
 };
 
   return (
-    <div className="bg-white p-4">
-      <div className="overflow-hidden rounded-xl border border-adminLayout-grey-250">
-        <table className="min-w-full table-fixed text-left text-sm bg-white">
-          <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
+    <div className="p-4 bg-white">
+      <div className="overflow-hidden border rounded-xl border-adminLayout-grey-250">
+        <table className="min-w-full text-sm text-left bg-white table-fixed">
+          <thead className="border bg-adminLayout-grey-10 text-adminLayout-grey-20">
             <tr>
               <th className="p-3 font-medium">Guest ID</th>
               <th className="p-3 font-medium">Name</th>
@@ -91,14 +91,13 @@ export default function User() {
                   <td className="p-3">
                     <Select
                       value={guest.status}
-                      onValueChange={(value) =>
-                        handleToggleStatus(guest.guest_number, value)
-                      }
+                      onValueChange={(value) => handleToggleStatus(guest.guest_number, value)}
                       disabled={updatingId === guest.guest_number}
                     >
-                      <SelectTrigger className={`w-[120px] text-xs rounded-full font-medium ${
-                        guest.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                      }`}>
+                      <SelectTrigger
+                        className={`w-[120px] text-xs rounded-full font-medium items_center justify-center gap-3 pt-3
+ ${guest.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+                      >
                         <SelectValue placeholder="Select status" />
                       </SelectTrigger>
                       <SelectContent>

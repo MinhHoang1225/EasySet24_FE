@@ -13,18 +13,17 @@ import {
 } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RoomStatus, RoomType } from '@/constants/rooms';
+import { RoomStatus, ROOM_TYPES, ROOM_LEVEL, Amenity, FLOORS } from '@/constants/rooms';
 import { z } from 'zod';
-import { X } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Room number is required'),
-  status: z.string({ required_error: 'Select room type' }),
+  status: z.string({ required_error: 'Select status' }),
   description: z.string().max(500).optional(),
-  amenities: z.string().optional(),
-  room_type_id: z.number({ required_error: 'Select room type' }),
-  room_level_id: z.number({ required_error: 'Select room level' }),
-  floor_id: z.number({ required_error: 'Select floor' }),
+  amenities: z.array(z.string()).optional(),
+  room_type_id: z.string({ required_error: 'Select room type' }),
+  room_level_id: z.string({ required_error: 'Select room level' }),
+  floor_id: z.string({ required_error: 'Select room level' }),
   images: z.any().optional(),
   image_urls: z.array(z.string()).optional(),
 });
@@ -39,35 +38,100 @@ type Props = {
 };
 
 export default function AddRoomForm({ open, onClose, onSave, initialValues }: Props) {
+  useEffect(() => {
+    if (!open) {
+      form.reset({
+        name: '',
+        status: 'available',
+        description: '',
+        room_type_id: '',
+        room_level_id: '',
+        floor_id: '',
+        amenities: [],
+        image_urls: [],
+      });
+      setOldImages([]);
+      setNewImages([]);
+      setShowClear(false);
+    }
+  }, [open]);
+  const [oldImages, setOldImages] = useState<string[]>([]);
+  const [newImages, setNewImages] = useState<File[]>([]);
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
       status: 'available',
       description: '',
-      room_type_id: 1,
-      room_level_id: 1,
-      floor_id: 1,
+      room_type_id: '',
+      room_level_id: '',
+      floor_id: '',
       amenities: [],
       image_urls: [],
     },
   });
 
   const [showClear, setShowClear] = useState(false);
+  const [amenitiesOpen, setAmenitiesOpen] = useState(false);
 
   useEffect(() => {
-    if (initialValues) {
-      form.reset(initialValues);
+    if (open && initialValues) {
+      let image_urls = initialValues.image_urls;
+      if (!image_urls && Array.isArray(initialValues.images)) {
+        image_urls = initialValues.images.filter((img) => typeof img === 'string');
+      }
+      const fixedValues = {
+        ...initialValues,
+        amenities: Array.isArray(initialValues.amenities)
+          ? initialValues.amenities
+          : initialValues.amenities
+            ? String(initialValues.amenities)
+                .split(',')
+                .map((a) => a.trim())
+                .filter(Boolean)
+            : [],
+        image_urls: image_urls || [],
+      };
+      form.reset(fixedValues);
       setShowClear(initialValues.name?.length > 0);
+      setOldImages(image_urls || []);
+      setNewImages([]);
     }
-  }, [initialValues, form]);
+  }, [open, initialValues, form]);
+
+  const handleRemoveOldImage = (url: string) => {
+    setOldImages((prev) => prev.filter((img) => img !== url));
+  };
+  const handleRemoveNewImage = (idx: number) => {
+    setNewImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    setNewImages((prev) => [...prev, ...Array.from(files)]);
+  };
 
   const onSubmit = (data: FormValues) => {
-    onSave(data);
+    onSave({
+      ...data,
+      image_urls: oldImages,
+      images: newImages,
+      room_type_id: String(Number(data.room_type_id)),
+      room_level_id: String(Number(data.room_level_id)),
+      floor_id: String(Number(data.floor_id)),
+      amenities: Array.isArray(data.amenities) ? data.amenities.filter(Boolean) : [],
+      status: 'available',
+      name: String(data.name).trim(),
+      description: String(data.description || ''),
+    });
     onClose();
   };
 
-  const imageUrls = form.watch('image_urls') || [];
+  const getImageUrl = (url: string) => {
+    console.log('getImageUrl', url);
+    if (/^https?:\/\//.test(url)) return url;
+    return `http://localhost:3000${url.startsWith('/') ? '' : '/'}${url}`;
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -93,40 +157,80 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                             setShowClear(e.target.value.length > 0);
                           }}
                         />
-                        {showClear && !initialValues && (
-                          <Button
-                            type="button"
-                            className="absolute -translate-y-1/2 right-2 top-1/2 text-adminLayout-grey-400 hover:text-adminLayout-red-500"
-                            onClick={() => {
-                              field.onChange('');
-                              setShowClear(false);
-                            }}
-                          >
-                            <X className="w-5 h-5" />
-                          </Button>
-                        )}
                       </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
               {/* Amenities */}
               <FormField
                 control={form.control}
                 name="amenities"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Amenities</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g. TV, Wifi, AC" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  const selected = Array.isArray(field.value) ? field.value : [];
+                  return (
+                    <FormItem>
+                      <FormLabel>Amenities</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <div
+                            className="w-full px-3 py-2 text-sm border rounded-md bg-white cursor-pointer min-h-[38px] flex items-center flex-wrap gap-2"
+                            onClick={() => setAmenitiesOpen((v) => !v)}
+                            tabIndex={0}
+                          >
+                            {selected.length === 0 ? (
+                              <span className="text-gray-400">Select amenities</span>
+                            ) : (
+                              selected.map((amenity) => (
+                                <span
+                                  key={amenity}
+                                  className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full"
+                                >
+                                  {amenity}
+                                </span>
+                              ))
+                            )}
+                          </div>
+                          {amenitiesOpen && (
+                            <div
+                              className="absolute z-10 mt-1 w-full bg-white border rounded-md shadow-lg max-h-40 overflow-y-auto"
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onBlur={() => setAmenitiesOpen(false)}
+                              tabIndex={-1}
+                            >
+                              {Object.values(Amenity).map((amenity) => (
+                                <label
+                                  key={amenity}
+                                  className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    value={amenity}
+                                    checked={selected.includes(amenity)}
+                                    onChange={(e) => {
+                                      let newValue = [...selected];
+                                      if (e.target.checked) {
+                                        if (!newValue.includes(amenity)) newValue.push(amenity);
+                                      } else {
+                                        newValue = newValue.filter((a) => a !== amenity);
+                                      }
+                                      field.onChange(newValue);
+                                    }}
+                                  />
+                                  <span>{amenity}</span>
+                                </label>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
-
+              {/* Room type */}
               <FormField
                 control={form.control}
                 name="room_type_id"
@@ -134,47 +238,15 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormItem>
                     <FormLabel>Room type</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter room type ID"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="room_level_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Room level</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter room level ID"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {/* Status */}
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Status</FormLabel>
-                    <FormControl>
                       <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
-                        {Object.values(RoomStatus).map((status) => (
-                          <option key={status} value={status}>
-                            {status}
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select room type
+                          </option>
+                        )}
+                        {ROOM_TYPES.map((type, idx) => (
+                          <option key={type.id} value={idx + 1}>
+                            {type.label}
                           </option>
                         ))}
                       </select>
@@ -183,8 +255,53 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   </FormItem>
                 )}
               />
+              {/* Room level */}
+              <FormField
+                control={form.control}
+                name="room_level_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Room level</FormLabel>
+                    <FormControl>
+                      <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select room level
+                          </option>
+                        )}
+                        {ROOM_LEVEL.map((level, idx) => (
+                          <option key={level.id} value={idx + 1}>
+                            {level.label}
+                          </option>
+                        ))}
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {/* Status*/}
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <FormControl>
+                      <select
+                        className="w-full px-3 py-2 text-sm border rounded-md bg-gray-100 cursor-not-allowed"
+                        {...field}
+                        disabled
+                      >
+                        <option value="available">available</option>
+                      </select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-              {/* Floor ID */}
+              {/* Floor*/}
               <FormField
                 control={form.control}
                 name="floor_id"
@@ -192,13 +309,27 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormItem>
                     <FormLabel>Floor</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        min={1}
-                        placeholder="Enter floor ID"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
+                      <select className="w-full px-3 py-2 text-sm border rounded-md" {...field}>
+                        {!field.value && (
+                          <option value="" disabled hidden>
+                            Select floor
+                          </option>
+                        )}
+                        {(FLOORS as any[]).map((floor) =>
+                          typeof floor === 'object' &&
+                          floor !== null &&
+                          'id' in floor &&
+                          'label' in floor ? (
+                            <option key={floor.id} value={floor.id}>
+                              {floor.label}
+                            </option>
+                          ) : (
+                            <option key={floor} value={floor}>
+                              {floor}
+                            </option>
+                          )
+                        )}
+                      </select>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -210,30 +341,46 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
             <FormField
               control={form.control}
               name="images"
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Images</FormLabel>
                   <FormControl>
                     <>
-                      <Input
-                        type="file"
-                        multiple
-                        onChange={(e) => {
-                          const files = e.target.files;
-                          if (!files) return;
-                          const urls = Array.from(files).map((file) => URL.createObjectURL(file));
-                          form.setValue('image_urls', urls);
-                          field.onChange(files);
-                        }}
-                      />
+                      <Input type="file" multiple accept="image/*" onChange={handleFileChange} />
                       <div className="flex gap-2 mt-2 flex-wrap">
-                        {imageUrls.map((url, index) => (
-                          <img
-                            key={index}
-                            src={url}
-                            alt={`Image ${index}`}
-                            className="w-20 h-20 object-cover rounded"
-                          />
+                        {/* Ảnh cũ */}
+                        {oldImages.map((url, idx) => (
+                          <div key={url} className="relative group">
+                            <img
+                              src={getImageUrl(url)}
+                              alt={`Old ${idx}`}
+                              className="w-20 h-20 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              onClick={() => handleRemoveOldImage(url)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        {/* Ảnh mới */}
+                        {newImages.map((file, idx) => (
+                          <div key={idx} className="relative group">
+                            <img
+                              src={URL.createObjectURL(file)}
+                              alt={`New ${idx}`}
+                              className="w-20 h-20 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              onClick={() => handleRemoveNewImage(idx)}
+                            >
+                              ×
+                            </button>
+                          </div>
                         ))}
                       </div>
                     </>
