@@ -25,6 +25,7 @@ import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
 import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
+import DealManagementPage from '@/pages/admin/Deal';
 
 const MainRouter = () => {
   return (
@@ -72,6 +73,7 @@ const MainRouter = () => {
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
         <Route path="rate" element={<Rate />}/>
+        <Route path="deals" element={<DealManagementPage />}/>
         
       </Route>
 

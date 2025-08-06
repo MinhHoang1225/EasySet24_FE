@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Deal } from "@/types/deal";
+import DealTable from "@/components/common/DealTable";
+import AddDealDialog from "@/components/common/AddDealDialog";
+import EditDealDialog from "@/components/common/EditDealDialog";
+import {
+  getDealList,
+  createDeal,
+  updateDeal,
+  deleteDeal,
+  getDealsByStatus,
+} from "@/services/deal";
+
+export default function RatePage() {
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
+  const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
+
+  // --- NEW: dùng Search Params để sync URL ---
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusFromURL = searchParams.get("status");
+  const pageFromURL = parseInt(searchParams.get("page") || "1", 10);
+  const limitFromURL = parseInt(searchParams.get("limit") || "10", 10);
+
+  const [statusFilter, setStatusFilter] = useState<string | null>(statusFromURL);
+  const [page, setPage] = useState(pageFromURL);
+  const limit = limitFromURL;
+  const [totalPages, setTotalPages] = useState(1);
+
+  const fetchData = async (pageNum = 1, status = statusFilter) => {
+    setLoading(true);
+    try {
+      let res;
+      if (status) {
+        res = await getDealsByStatus(status, pageNum, limit);
+        console.log("🔍 Đang lọc theo status:", status);
+      } else {
+        res = await getDealList(pageNum, limit);
+      }
+
+      console.log("📦 Data sau lọc (res.items):", res.items);
+      console.log("📄 Tổng số trang:", res.totalPages);
+
+      setDeals(res.items || []);
+      setTotalPages(res.totalPages || 1);
+      setPage(res.page || 1);
+    } catch (err) {
+      console.error("❌ Lỗi fetch deals:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // --- Mỗi khi statusFilter hoặc page thay đổi thì update URL ---
+  useEffect(() => {
+    const params: Record<string, string> = {
+      page: String(page),
+      limit: String(limit),
+    };
+    if (statusFilter) {
+      params.status = statusFilter;
+    }
+    setSearchParams(params);
+    fetchData(page, statusFilter);
+  }, [statusFilter, page]);
+
+  const handleAdd = async (data: Partial<Deal>) => {
+    try {
+      await createDeal(data);
+      setPage(1);
+      await fetchData(1, statusFilter);
+      setShowAddForm(false);
+    } catch (err) {
+      console.error("Error when adding deal:", err);
+    }
+  };
+
+  const handleEdit = async (data: Partial<Deal>) => {
+    if (!editingDeal) return;
+    try {
+      await updateDeal(editingDeal.deal_id, data);
+      await fetchData(page, statusFilter);
+      setShowEditForm(false);
+      setEditingDeal(null);
+    } catch (err) {
+      console.error("Error when updating deal:", err);
+    }
+  };
+
+  const handleDelete = async (deal_id: number) => {
+    if (!confirm("Delete this deal?")) return;
+    try {
+      await deleteDeal(deal_id);
+      if (deals.length === 1 && page > 1) {
+        const newPage = page - 1;
+        setPage(newPage);
+        await fetchData(newPage, statusFilter);
+      } else {
+        await fetchData(page, statusFilter);
+      }
+    } catch (err) {
+      console.error("Error when deleting deal:", err);
+    }
+  };
+
+  const toggleStatusFilter = (label: string) => {
+    const newFilter = statusFilter === label ? null : label;
+    setStatusFilter(newFilter);
+    setPage(1);
+  };
+
+  const renderStatusButton = (label: string) => {
+    const isActive = statusFilter === label;
+    let activeClasses = "";
+
+    if (label === "Ongoing") activeClasses = "bg-blue-100 text-blue-600";
+    else if (label === "Finished") activeClasses = "bg-red-100 text-red-500";
+    else if (label === "New") activeClasses = "bg-green-100 text-green-600";
+
+    return (
+      <button
+        key={label}
+        onClick={() => toggleStatusFilter(label)}
+        className={`px-4 py-2 border rounded-full font-medium ${
+          isActive ? activeClasses : "text-gray-600 border-gray-300"
+        }`}
+      >
+        {label}
+      </button>
+    );
+  };
+
+  return (
+    <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full">
+      <div className="flex items-center justify-between">
+        <div className="space-x-2">
+          {["Ongoing", "Finished", "New"].map(renderStatusButton)}
+        </div>
+        <button
+          onClick={() => setShowAddForm(true)}
+          className="px-4 py-2 rounded bg-blue-600 text-white"
+        >
+          Add deal
+        </button>
+      </div>
+
+      {loading ? (
+        <p>Loading...</p>
+      ) : deals.length === 0 ? (
+        <p>No deals available.</p>
+      ) : (
+        <DealTable
+          items={deals}
+          onEdit={(deal) => {
+            setEditingDeal(deal);
+            setShowEditForm(true);
+          }}
+          onDelete={handleDelete}
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      )}
+
+      <AddDealDialog
+        open={showAddForm}
+        onClose={() => setShowAddForm(false)}
+        onSubmit={handleAdd}
+      />
+
+      <EditDealDialog
+        open={showEditForm}
+        onClose={() => {
+          setShowEditForm(false);
+          setEditingDeal(null);
+        }}
+        onSubmit={handleEdit}
+        deal={editingDeal}
+      />
+    </div>
+  );
+}
