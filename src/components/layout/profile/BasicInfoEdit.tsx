@@ -1,8 +1,12 @@
-import { useRef } from "react"
+import { useRef, useState, useEffect } from "react"
 import { BasicInfoData } from "@/pages/user/BasicInfo"
 import { Button } from "@/components/ui/button"
 import { CameraIcon } from "lucide-react"
 import { API_URL } from "@/constants/api"
+import DatePicker from "react-datepicker"
+import "react-datepicker/dist/react-datepicker.css"
+import dayjs from "dayjs"
+
 type Props = {
   data: BasicInfoData
   setData: (data: BasicInfoData) => void
@@ -13,20 +17,74 @@ type Props = {
 
 const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [previewAvatar, setPreviewAvatar] = useState<string | null>(null)
+
+  const selectedDob = data.dob ? dayjs(data.dob, "YYYY-MM-DD").toDate() : null
+
   const handleChange = (key: keyof BasicInfoData, value: string) => {
     setData({ ...data, [key]: value })
+  }
+
+  const handleDateChange = (date: Date | null) => {
+    if (date) {
+      const formatted = dayjs(date).format("YYYY-MM-DD")
+      handleChange("dob", formatted)
+    } else {
+      handleChange("dob", "")
+    }
   }
 
   const handleFileClick = () => {
     fileInputRef.current?.click()
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setData({ ...data, avatar: file });
+  useEffect(() => {
+    return () => {
+      if (previewAvatar) {
+        URL.revokeObjectURL(previewAvatar)
+      }
+    }
+  }, [previewAvatar])
+
+  const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (/^\d*$/.test(value)) {
+      handleChange("mobile", value);
     }
   };
+
+const handleMobileBlur = () => {
+  if (data.mobile.length > 0 && data.mobile.length < 11) {
+    alert("Mobile number must be at least 11 digits");
+  }
+};
+
+const handleMobilePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  const paste = e.clipboardData.getData("text");
+  if (!/^\d+$/.test(paste)) {
+    e.preventDefault();
+  }
+};
+const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const allowedTypes = ["image/jpeg", "image/png"];
+  if (!allowedTypes.includes(file.type)) {
+    alert("Chỉ chấp nhận ảnh JPG hoặc PNG!");
+    e.target.value = "";
+    return;
+  }
+  const maxSize = 2 * 1024 * 1024;
+  if (file.size > maxSize) {
+    alert("Kích thước ảnh tối đa 2MB!");
+    e.target.value = "";
+    return;
+  }
+  setData({ ...data, avatar: file });
+  setPreviewAvatar(URL.createObjectURL(file));
+};
+
+
 
   return (
     <div className="space-y-8">
@@ -59,21 +117,28 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
           <div>
             <label className="text-sm font-bold">Mobile number</label>
             <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
               className="w-full border rounded px-3 py-2"
               value={data.mobile}
-              onChange={(e) => handleChange("mobile", e.target.value)}
+              onChange={handleMobileChange}
+              onBlur={handleMobileBlur}
+              onPaste={handleMobilePaste}
             />
           </div>
 
-          <div>
+          <div className="flex flex-col">
             <label className="text-sm font-bold">Date of birth</label>
-              <input
-                type="date"
-                className="w-full border rounded px-3 py-2"
-                value={data.dob}
-                max={new Date().toISOString().split("T")[0]}
-                onChange={(e) => handleChange("dob", e.target.value)}
-              />
+            <DatePicker
+              selected={selectedDob}
+              onChange={handleDateChange}
+              dateFormat="dd/MM/yyyy"
+              placeholderText="dd/mm/yyyy"
+              className="w-full border rounded px-3 py-2"
+              maxDate={new Date()}
+              dropdownMode="select"
+            />
           </div>
 
           <div>
@@ -104,13 +169,16 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
 
           <img
             src={
-              data.avatar || data.avatar
-                ? `${API_URL}${data.avatar || data.avatar}`
+              previewAvatar
+                ? previewAvatar
+                : typeof data.avatar === "string"
+                ? `${API_URL}${data.avatar}`
                 : "/default-avatar.png"
             }
             alt="avatar"
-            className="w-28 h-28 rounded-full border"
+            className="w-28 h-28 rounded-full border object-cover"
           />
+
           <Button
             type="button"
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-root-primary-500 rounded"
@@ -121,12 +189,13 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
               Upload New Photo
             </span>
           </Button>
+
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept=".png,.jpg"
             className="hidden"
-            onChange={handleFileChange}
+            onChange={handleAvatarUpload}
           />
         </div>
       </div>
