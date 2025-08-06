@@ -3,7 +3,7 @@ import type {
   HotelFeedback, 
   Favorite,
   Pagination,
-  DeleteFavoriteRoomResponse
+  FavoriteRoomResponse
 } from '@/types/profile';
 
 export const submitHotelFeedback = async (payload: {user_id: number; rating: number; comment: string}): Promise<HotelFeedback> => {
@@ -45,7 +45,12 @@ export const getFavoriteRoom = async (
   };
 };
 
-export const deleteFavoriteRoom = async (room_id: string): Promise<DeleteFavoriteRoomResponse> => {
+export const deleteFavoriteRoom = async (room_id: string): Promise<FavoriteRoomResponse> => {
   const res = await api.delete(`/api/profile/delete-favorite-room/${room_id}`);
   return res.data;
 };
+
+export const addFavoriteRoom = async (room_id:string): Promise<FavoriteRoomResponse> => {
+  const res = await api.post(`/api/profile/add-favorite-room/${room_id}`);
+  return res.data;
+}

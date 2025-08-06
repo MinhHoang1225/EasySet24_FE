@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
-import { isRoomLiked, toggleRoomLike } from '@/lib/room';
+import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
 
 const Card = React.forwardRef<
@@ -26,7 +26,9 @@ const Card = React.forwardRef<
     };
     discountRate?: number;
     alwaysLiked?: boolean;
+    roomId: string;
     onRemove?: () => void;
+    onAdd?: () => void;
     amenities?: {
       room_id?: number;
       amenity_id: number;
@@ -55,7 +57,9 @@ const Card = React.forwardRef<
       finalPrice,
       deal,
       alwaysLiked,
+      roomId,
       onRemove,
+      onAdd,
       amenities = [],
       hasFeedback,
       bookingstatus,
@@ -66,28 +70,31 @@ const Card = React.forwardRef<
     },
     ref
   ) => {
-    const [isLiked, setIsLiked] = React.useState<boolean>(
-      alwaysLiked ? true : name ? isRoomLiked(name) : false
-    );
+    const [isLiked, setIsLiked] = React.useState<boolean>(false);
 
     React.useEffect(() => {
-      if (alwaysLiked) {
-        setIsLiked(true);
-      } else if (name) {
-        setIsLiked(isRoomLiked(name));
-      }
-    }, [alwaysLiked, name]);
+      const fetchLikedStatus = async () => {
+        if (alwaysLiked) {
+          setIsLiked(true);
+        } else if (roomId) {
+          const liked = await isRoomLiked(roomId);
+          setIsLiked(liked);
+        }
+      };
 
-    const handleHeartClick = (e: React.MouseEvent) => {
+      fetchLikedStatus();
+    }, [alwaysLiked, roomId]);
+
+    const handleHeartClick = async (e: React.MouseEvent) => {
       e.stopPropagation();
-      if (alwaysLiked && onRemove) {
-        onRemove();
-        return;
-      }
       if (alwaysLiked) return;
-      if (name) {
-        const newLikeState = toggleRoomLike(name);
-        setIsLiked(newLikeState);
+      const newState = !isLiked;
+      setIsLiked(newState);
+
+      if (newState) {
+        if (onAdd) onAdd();
+      } else {
+        if (onRemove) onRemove();
       }
     };
 
