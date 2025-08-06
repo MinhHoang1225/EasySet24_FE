@@ -17,7 +17,6 @@ import {
 
 const statusClasses: Record<Room['status'], string> = {
   available: 'bg-adminLayout-primary-50 text-adminLayout-primary-400',
-  booked: 'bg-adminLayout-red-50 text-adminLayout-red-400',
   occupied: 'bg-adminLayout-success-50 text-adminLayout-success-400',
   maintenance: 'bg-adminLayout-warning-50 text-adminLayout-warning-400',
 };
@@ -203,7 +202,7 @@ export default function Rooms() {
     status: room.status,
     description: room.description ?? '',
     room_type_id: String(room.room_type_id),
-    room_level_id: room.room_level_id ? String(room.room_level_id) : '',
+    room_level_id: String(room.room_level_id),
     floor_id: room.floor_id !== undefined && room.floor_id !== null ? String(room.floor_id) : '',
     images: null,
     amenities: Array.isArray(room.amenities)

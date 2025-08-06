@@ -11,14 +11,14 @@ export interface Room {
   name: string;
   room_type_id: number;
   room_type_name?: string;
-  room_level_id?: number;
+  room_level_id: number;
   room_level_name?: string;
   floor_id?: number;
   amenities?: any[];
   images?: string[];
   image_urls?: string[];
   room_type_price?: number;
-  status: 'available' | 'booked' | 'occupied' | 'maintenance';
+  status: 'available' | 'occupied' | 'maintenance';
   description?: string;
   deal?: Deal | null;
 }
