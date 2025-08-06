@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,12 +16,10 @@ import { Button } from '@/components/ui/button';
 import { verifyEmailChange } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
+import Loading from '@/components/common/Loading';
 
 const schema = z.object({
-  code: z
-    .string()
-    .length(6, 'Code must be 6 digits')
-    .regex(/^\d+$/, 'Code must be numeric'),
+  code: z.string().length(6, 'Code must be 6 digits').regex(/^\d+$/, 'Code must be numeric'),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -44,16 +42,19 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
   });
 
   const user = getCurrentUser();
-  const { toast } = useToast(); // ✅ thêm hook toast
+  const { toast } = useToast();
+
+  const [isloading, setIsLoading] = useState(false);
 
   const onSubmit = async (data: FormData) => {
+    setIsLoading(true);
+
     try {
       await verifyEmailChange({
         userId: user?.id,
         newEmail: email,
         otp: parseInt(data.code, 10),
       });
-
       toast({
         title: 'Email updated',
         description: 'Your email has been successfully updated.',
@@ -64,6 +65,7 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
     } catch (error: any) {
       console.error('Failed to verify email:', error);
     }
+    setIsLoading(false);
   };
 
   return (
@@ -72,7 +74,7 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="font-bold">Email Settings</DialogTitle>
         </DialogHeader>
-        <p className='text-center font-bold text-sm'>Check your Email</p>
+        <p className="text-center font-bold text-sm">Check your Email</p>
         <p className="text-center text-sm">
           We’ve sent a verification code to <strong>{email}</strong>
         </p>
@@ -93,7 +95,7 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
               )}
             />
             <Button type="submit" className="w-full">
-              Verify Code
+              {isloading ? <Loading variant="spinner" size="md" /> : 'Verify Code'}
             </Button>
           </form>
         </Form>

@@ -13,7 +13,7 @@ export default function FavoriteRoom() {
   const [favoriteRoom, setFavoriteRoom] = useState<Favorite[]>([]);
   const [deletingRoomId, setDeletingRoomId] = useState<string | null>(null);
 
-  const perPage = 6;
+  const perPage = 4;
   const { toast } = useToast();
   useEffect(() => {
     const fetchFavoriteRoom = async () => {
@@ -64,7 +64,7 @@ export default function FavoriteRoom() {
         <div className="text-sm font-normal">{totalRoom} rooms in your favorites list</div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
         {loading ? (
           <div className="col-span-full text-center text-gray-400">
             <span className="animate-pulse">Loading data...</span>
@@ -80,7 +80,8 @@ export default function FavoriteRoom() {
               roomLevel={room.room_level}
               description={room.room_description}
               className="w-64"
-              alwaysLiked
+              isLiked={true}
+              roomId={room.room_id}
               onRemove={async () => handleDelete(room.room_id)}
             />
           ))

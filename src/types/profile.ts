@@ -15,7 +15,7 @@ export interface Favorite {
   image_url: string
 }
 
-export interface DeleteFavoriteRoomResponse {
+export interface FavoriteRoomResponse {
   message: string;
 }
 
@@ -25,3 +25,5 @@ export interface Pagination{
   totalPages: number;
   totalItems: number;
 }
+
+

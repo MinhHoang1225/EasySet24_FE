@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SearchBar from '@/components/common/SearchBar';
 import { useRooms } from '@/hooks/useRooms';
 import { Card } from '@/components/ui/card';
@@ -29,6 +29,7 @@ const Home: React.FC = () => {
     [navigate]
   );
 
+  // truyền param cho room detail
   const handleCardClick = (roomId: number) => {
     navigate(`/rooms/${roomId}`);
   };
