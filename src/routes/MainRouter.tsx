@@ -26,7 +26,7 @@ import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
 import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
 import FavoriteRoom from '@/pages/user/FavoriteRoom';
-
+import GanttChart from '@/pages/GanttChart';
 const MainRouter = () => {
   return (
     <Routes>
@@ -56,7 +56,7 @@ const MainRouter = () => {
           <Route path="feedback" element={<FeedbackForm />} />
           <Route path="Setting" element={<AccountSecuritySettings />} />
           <Route path="payment" element={<PaymentInfo />} />
-          <Route path='favouriteRooms' element={<FavoriteRoom />} />
+          <Route path="favouriteRooms" element={<FavoriteRoom />} />
         </Route>
       </Route>
 
@@ -73,12 +73,12 @@ const MainRouter = () => {
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
+        <Route path="front-desk" element={<GanttChart />}></Route>
         <Route path="rate" element={<Rate />} />
       </Route>
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>
-
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
 
