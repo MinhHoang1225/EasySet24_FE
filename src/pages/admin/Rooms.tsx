@@ -76,11 +76,12 @@ export default function Rooms() {
   const [selectedDealMap, setSelectedDealMap] = useState<Record<number, any | null>>({});
   const [showDropdownMap, setShowDropdownMap] = useState<Record<number, boolean>>({});
   const [deals, setDeals] = useState<any[]>([]);
+
   useEffect(() => {
     const fetchDeals = async () => {
       try {
         const res = await getAllDeals();
-        setDeals(res.data || []);
+        setDeals(res.data.items || []);
       } catch (error) {
         console.error('Failed to fetch deals:', error);
       }
@@ -311,7 +312,7 @@ export default function Rooms() {
                   <td className="p-3">
                     <div className="flex items-center gap-2">
                       <select
-                        className="w-full border rounded py-2 bg-white"
+                        className="w-full border rounded px-1 py-2 bg-white"
                         value={room.deal?.deal_id || ''}
                         onChange={async (e) => {
                           const selectedId = Number(e.target.value);
