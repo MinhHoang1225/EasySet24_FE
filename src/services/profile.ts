@@ -1,4 +1,6 @@
 import api from './api';
+import { store } from "@/redux/store";
+import { fetchUser } from "@/redux/userSlice";
 import type { 
   HotelFeedback, 
   Favorite,
@@ -14,19 +16,16 @@ import { UserData } from '@/types/auth';
 
 export const updateUser = async (id: number, data: FormData | Partial<UserData>) => {
   const headers = data instanceof FormData
-    ? { 'Content-Type': 'multipart/form-data' }
+    ? { "Content-Type": "multipart/form-data" }
     : undefined;
 
   const res = await api.put(`/api/users/${id}`, data, { headers });
-
-  console.log("💬 API response", res);
+  store.dispatch(fetchUser());
   return res.data?.data || res.data;
 };
 
 export const getUser = async (id: number): Promise<UserData> => {
   const res = await api.get(`/api/users/${id}`);
-  console.log("💬 API response", res.data);
-  window.dispatchEvent(new Event("userUpdated"));
   return res.data;
 };
 

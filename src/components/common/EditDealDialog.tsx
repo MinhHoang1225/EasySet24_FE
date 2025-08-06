@@ -1,4 +1,3 @@
-// components/EditDealDialog.tsx
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import DealForm from "./DealForm"
 
@@ -12,14 +11,7 @@ type Props = {
 export default function EditDealDialog({ open, onClose, onSubmit, deal }: Props) {
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent >
-        <style>
-          {`
-            [data-state="open"] > button.absolute.right-4.top-4 {
-              display: none;
-            }
-          `}
-        </style>
+      <DialogContent className="hide-dialog-close">
         <DialogHeader>
           <DialogTitle>Edit Deal</DialogTitle>
         </DialogHeader>
@@ -28,3 +20,4 @@ export default function EditDealDialog({ open, onClose, onSubmit, deal }: Props)
     </Dialog>
   )
 }
+

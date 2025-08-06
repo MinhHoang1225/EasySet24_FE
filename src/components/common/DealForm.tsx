@@ -1,9 +1,21 @@
-import React, { useState, useEffect } from "react"
-import { Deal } from "@/types/deal"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+import * as React from "react"
+import { z } from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import DatePicker from "react-datepicker"
 import "react-datepicker/dist/react-datepicker.css"
+
+import { Deal } from "@/types/deal"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage
+} from "@/components/ui/form"
 
 type Props = {
   initialData?: Partial<Deal>
@@ -11,164 +23,187 @@ type Props = {
   onCancel: () => void
 }
 
-export default function DealForm({ initialData = {}, onSave, onCancel }: Props) {
-  const todayISO = new Date().toISOString().split("T")[0] // yyyy-MM-dd
+const formSchema = z.object({
+  deal_name: z.string().min(1, "Deal name is required"),
+  start_date: z.date({ required_error: "Start date is required" }),
+  end_date: z.date({ required_error: "End date is required" }),
+  discount_rate_input: z.string().optional(),
+  discount_rate: z.number().min(0).max(1).optional(),
+  status: z.string().optional(),
+})
 
-  const [formData, setFormData] = useState(() => {
-    const isAddMode = !initialData.deal_id;
+export default function DealForm({ initialData, onSave, onCancel }: Props) {
+  const today = new Date()
 
-    const discount_rate_input =
-      initialData.discount_rate !== undefined
-        ? (initialData.discount_rate * 100).toString()
-        : "";
+  const safeData = initialData || {}
 
-    return {
-      ...initialData,
-      start_date: isAddMode
-        ? todayISO
-        : initialData.start_date?.slice(0, 10) || "",
-      end_date: isAddMode
-        ? todayISO
-        : initialData.end_date?.slice(0, 10) || "",
-      discount_rate_input,
-    };
-  });
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      deal_name: safeData.deal_name || "",
+      start_date: safeData.start_date ? new Date(safeData.start_date) : today,
+      end_date: safeData.end_date ? new Date(safeData.end_date) : today,
+      discount_rate_input:
+        safeData.discount_rate !== undefined
+          ? (safeData.discount_rate * 100).toString()
+          : "",
+      discount_rate: safeData.discount_rate ?? undefined,
+      status: safeData.start_date
+        ? new Date(safeData.start_date) <= today
+          ? "Ongoing"
+          : "New"
+        : "New",
+    },
+  })
 
-  useEffect(() => {
-    if (formData.start_date) {
-      const today = new Date().toISOString().split("T")[0]
-      const status =
-        formData.start_date <= today ? "Ongoing" : "New"
-      setFormData((prev) => ({ ...prev, status }))
+  // Cập nhật status khi đổi start_date
+  React.useEffect(() => {
+    const start = form.watch("start_date")
+    if (start) {
+      const status = start <= today ? "Ongoing" : "New"
+      form.setValue("status", status)
     }
-  }, [formData.start_date])
+  }, [form.watch("start_date")])
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    if (name === "discount_rate") {
-      let cleaned = value.replace(/[^0-9.]/g, "");
-      const parts = cleaned.split(".");
-      if (parts.length > 2) {
-        cleaned = parts[0] + "." + parts.slice(1).join("");
-      }
-
-      let num = parseFloat(cleaned);
-      if (!isNaN(num) && num > 100) cleaned = "100";
-
-      setFormData((prev) => ({
-        ...prev,
-        discount_rate_input: cleaned,
-        discount_rate: cleaned
-          ? Math.round((parseFloat(cleaned) / 100) * 10000) / 10000
-          : undefined,
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
-
-  const handleDateChange = (name: "start_date" | "end_date", date: Date | null) => {
-    if (!date) return
-    const isoDate = date.toISOString().split("T")[0]
-    setFormData((prev) => ({
-      ...prev,
-      [name]: isoDate,
-    }))
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const discountValue = Number(formData.discount_rate)
-    const adjustedData = {
-      ...formData,
-      discount_rate: isNaN(discountValue) ? 0 : discountValue,
-    }
-    onSave(adjustedData)
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
+    const discountValue = values.discount_rate ?? 0
+    onSave({
+      ...safeData,
+      deal_name: values.deal_name,
+      start_date: values.start_date.toISOString().split("T")[0],
+      end_date: values.end_date.toISOString().split("T")[0],
+      discount_rate: discountValue,
+      status: values.status,
+    })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 p-4">
-      {/* Deal Name */}
-      <div>
-        <label className="block text-sm mb-1">Deal Name</label>
-        <Input
-          type="text"
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="grid grid-cols-2 gap-4 p-4"
+      >
+        {/* Deal Name */}
+        <FormField
+          control={form.control}
           name="deal_name"
-          value={formData.deal_name || ""}
-          onChange={handleChange}
-          placeholder="Enter deal name"
-          required
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Deal Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Enter deal name" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </div>
 
-      {/* Status */}
-      <div>
-        <label className="block text-sm mb-1">Status</label>
-        <Input
-          readOnly
-          value={formData.status || ""}
-          className={`bg-gray-50 text-sm
-            ${formData.status === "Ongoing" ? "text-blue-600" : ""}
-            ${formData.status === "New" ? "text-green-600" : ""}
-            ${formData.status === "Finished" ? "text-red-600" : ""}
-          `}
+        {/* Status */}
+        <FormItem>
+          <FormLabel>Status</FormLabel>
+          <FormControl>
+            <Input
+              readOnly
+              value={form.watch("status") || ""}
+              className={`bg-gray-50 text-sm
+                ${form.watch("status") === "Ongoing" ? "text-blue-600" : ""}
+                ${form.watch("status") === "New" ? "text-green-600" : ""}
+                ${form.watch("status") === "Finished" ? "text-red-600" : ""}
+              `}
+            />
+          </FormControl>
+        </FormItem>
+
+        {/* Start Date */}
+        <FormField
+          control={form.control}
+          name="start_date"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Start Date</FormLabel>
+              <FormControl>
+                <DatePicker
+                  selected={field.value}
+                  onChange={(date) => date && field.onChange(date)}
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="dd/mm/yyyy"
+                  minDate={today}
+                  maxDate={form.watch("end_date") || undefined}
+                  className="w-full border rounded px-3 py-2 text-sm"
+                  dropdownMode="select"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </div>
 
-      {/* Start Date */}
-      <div>
-        <label className="block text-sm mb-1">Start Date</label>
-        <DatePicker
-          selected={formData.start_date ? new Date(formData.start_date) : null}
-          onChange={(date) => handleDateChange("start_date", date)}
-          dateFormat="dd/MM/yyyy"
-          placeholderText="dd/mm/yyyy"
-          className="w-full border rounded px-3 py-2 text-sm"
-          dropdownMode="select"
-          minDate={new Date()} // Không nhỏ hơn hôm nay
-          maxDate={formData.end_date ? new Date(formData.end_date) : undefined} // Không lớn hơn end_date
+        {/* End Date */}
+        <FormField
+          control={form.control}
+          name="end_date"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>End Date</FormLabel>
+              <FormControl>
+                <DatePicker
+                  selected={field.value}
+                  onChange={(date) => date && field.onChange(date)}
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="dd/mm/yyyy"
+                  minDate={form.watch("start_date") || today}
+                  className="w-full border rounded px-3 py-2 text-sm"
+                  dropdownMode="select"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </div>
 
-      {/* End Date */}
-      <div>
-        <label className="block text-sm mb-1">End Date</label>
-        <DatePicker
-          selected={formData.end_date ? new Date(formData.end_date) : null}
-          onChange={(date) => handleDateChange("end_date", date)}
-          dateFormat="dd/MM/yyyy"
-          placeholderText="dd/mm/yyyy"
-          minDate={formData.start_date ? new Date(formData.start_date) : new Date()} // Không nhỏ hơn start_date
-          className="w-full border rounded px-3 py-2 text-sm"
-          dropdownMode="select"
+        {/* Discount */}
+        <FormField
+          control={form.control}
+          name="discount_rate_input"
+          render={({ field }) => (
+            <FormItem className="col-span-2">
+              <FormLabel>Discount (%)</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="Enter discount"
+                  className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  onChange={(e) => {
+                    let cleaned = e.target.value.replace(/[^0-9.]/g, "")
+                    const parts = cleaned.split(".")
+                    if (parts.length > 2) {
+                      cleaned = parts[0] + "." + parts.slice(1).join("")
+                    }
+                    let num = parseFloat(cleaned)
+                    if (!isNaN(num) && num > 100) cleaned = "100"
+                    form.setValue("discount_rate_input", cleaned)
+                    form.setValue(
+                      "discount_rate",
+                      cleaned ? Math.round((parseFloat(cleaned) / 100) * 10000) / 10000 : undefined
+                    )
+                  }}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </div>
 
-      {/* Discount */}
-      <div className="col-span-2">
-        <label className="block text-sm mb-1">Discount (%)</label>
-        <Input
-          type="text"
-          inputMode="decimal"
-          name="discount_rate"
-          value={formData.discount_rate_input}
-          onChange={handleChange}
-          placeholder="Enter discount"
-          className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-        />
-      </div>
-
-      {/* Buttons */}
-      <div className="col-span-2 flex justify-end gap-2 mt-4">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit">Save</Button>
-      </div>
-    </form>
+        {/* Buttons */}
+        <div className="col-span-2 flex justify-end gap-2 mt-4">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit">Save</Button>
+        </div>
+      </form>
+    </Form>
   )
 }

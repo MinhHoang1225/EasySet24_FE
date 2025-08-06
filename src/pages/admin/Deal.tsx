@@ -4,6 +4,7 @@ import { Deal } from "@/types/deal";
 import DealTable from "@/components/common/DealTable";
 import AddDealDialog from "@/components/common/AddDealDialog";
 import EditDealDialog from "@/components/common/EditDealDialog";
+import { Button } from "@/components/ui/button"
 import {
   getDealList,
   createDeal,
@@ -19,7 +20,6 @@ export default function RatePage() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
 
-  // --- NEW: dùng Search Params để sync URL ---
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFromURL = searchParams.get("status");
   const pageFromURL = parseInt(searchParams.get("page") || "1", 10);
@@ -54,7 +54,6 @@ export default function RatePage() {
     }
   };
 
-  // --- Mỗi khi statusFilter hoặc page thay đổi thì update URL ---
   useEffect(() => {
     const params: Record<string, string> = {
       page: String(page),
@@ -112,74 +111,75 @@ export default function RatePage() {
     setPage(1);
   };
 
+  const STATUSES = ["Ongoing", "New", "Finished"]
+
   const renderStatusButton = (label: string) => {
     const isActive = statusFilter === label;
     let activeClasses = "";
-
-    if (label === "Ongoing") activeClasses = "bg-blue-100 text-blue-600";
-    else if (label === "Finished") activeClasses = "bg-red-100 text-red-500";
-    else if (label === "New") activeClasses = "bg-green-100 text-green-600";
+    if (label === "Ongoing") activeClasses = "bg-blue-100 text-blue-600 border-blue-300";
+    else if (label === "Finished") activeClasses = "bg-red-100 text-red-500 border-red-300";
+    else if (label === "New") activeClasses = "bg-green-100 text-green-600 border-green-300";
 
     return (
-      <button
+      <Button
         key={label}
+        variant="outline"
+        size="sm"
         onClick={() => toggleStatusFilter(label)}
-        className={`px-4 py-2 border rounded-full font-medium ${
-          isActive ? activeClasses : "text-gray-600 border-gray-300"
-        }`}
+        className={`rounded-full ${isActive ? activeClasses : "text-gray-600 border-gray-300"}`}
       >
         {label}
-      </button>
+      </Button>
     );
   };
 
   return (
-    <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full h-full">
-      <div className="flex items-center justify-between">
-        <div className="space-x-2">
-          {["Ongoing", "Finished", "New"].map(renderStatusButton)}
+      <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full h-full">
+        <div className="flex items-center justify-between">
+          <div className="space-x-2">
+            {STATUSES.map(renderStatusButton)}
+          </div>
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="px-4 py-2 rounded bg-blue-600 text-white"
+          >
+            Add deal
+          </button>
         </div>
-        <button
-          onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 rounded bg-blue-600 text-white"
-        >
-          Add deal
-        </button>
-      </div>
 
-      {loading ? (
-        <p>Loading...</p>
-      ) : deals.length === 0 ? (
-        <p>No deals available.</p>
-      ) : (
-        <DealTable
-          items={deals}
-          onEdit={(deal) => {
-            setEditingDeal(deal);
-            setShowEditForm(true);
-          }}
-          onDelete={handleDelete}
-          currentPage={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
+        {loading ? (
+          <p>Loading...</p>
+        ) : deals.length === 0 ? (
+          <p>No deals available.</p>
+        ) : (
+          <DealTable
+            items={deals}
+            onEdit={(deal) => {
+              setEditingDeal(deal)
+              setShowEditForm(true)
+            }}
+            onDelete={handleDelete}
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        )}
+
+        <AddDealDialog
+          open={showAddForm}
+          onClose={() => setShowAddForm(false)}
+          onSubmit={handleAdd}
         />
-      )}
 
-      <AddDealDialog
-        open={showAddForm}
-        onClose={() => setShowAddForm(false)}
-        onSubmit={handleAdd}
-      />
-
-      <EditDealDialog
-        open={showEditForm}
-        onClose={() => {
-          setShowEditForm(false);
-          setEditingDeal(null);
-        }}
-        onSubmit={handleEdit}
-        deal={editingDeal}
-      />
-    </div>
-  );
+        <EditDealDialog
+          open={showEditForm}
+          onClose={() => {
+            setShowEditForm(false)
+            setEditingDeal(null)
+          }}
+          onSubmit={handleEdit}
+          deal={editingDeal}
+        />
+      </div>
+    );
 }
