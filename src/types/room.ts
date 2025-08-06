@@ -1,21 +1,32 @@
-import { RoomStatus } from '@/constants/rooms';
+export interface Deal {
+  deal_id: number;
+  deal_name: string;
+  discount_rate?: number;
+  start_date?: string;
+  end_date?: string;
+}
 
 export interface Room {
   room_id: number;
   name: string;
   room_type_id: number;
+  room_type_name?: string;
   room_level_id: number;
-  floor_id: number;
-  image_urls: string[];
-  amenities: string[];
-  status: RoomStatus;
-  description: string;
+  room_level_name?: string;
+  floor_id?: number;
+  amenities?: any[];
+  images?: string[];
+  image_urls?: string[];
+  room_type_price?: number;
+  status: 'available' | 'occupied' | 'maintenance';
+  description?: string;
+  deal?: Deal | null;
 }
 export interface RoomHome {
   room_id: number;
   name: string;
   description: string;
-  status: string;
+  status: 'available' | 'booked' | 'occupied' | 'maintenance';
   room_type_name: string;
   room_level_name: string;
   image_url?: string[];
@@ -26,18 +37,48 @@ export interface Amenity {
   icon: string;
 }
 
+export interface Feedbacks {
+  user_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
 export interface RoomData {
   room_id: number;
+  room_number: number;
   name?: string;
   description: string;
-  price: string;
-  room_level_price?: string;
-  room_level?: string;
-  room_type_price?: string;
+
+  price: number;
+
   discount_rate?: number;
+  room_level?: string;
+  room_level_price?: string;
+
+  room_type?: string;
+  room_type_price?: string;
+
+  floor_name: String;
+
   images: string[];
   amenities: Amenity[];
+
+  feedbacks?: Feedbacks[];
 }
+
+// export interface RoomData {
+//   room_id: number;
+//   name?: string;
+//   description: string;
+//   price: string;
+//   room_level_price?: string;
+//   room_level?: string;
+//   room_type_price?: string;
+//   discount_rate?: number;
+//   images: string[];
+//   amenities: Amenity[];
+// }
 
 export interface RoomForm {
   number: string;
@@ -99,7 +140,7 @@ export interface RoomFilters {
   people?: number;
   check_in_date?: string;
   check_out_date?: string;
-  amenities?: string; 
+  amenities?: string;
   has_deal?: string;
   status?: RoomStatus;
   room_level?: number;

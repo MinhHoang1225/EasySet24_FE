@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useDispatch } from 'react-redux';
 import { setRoomDetail } from '@/redux/room/roomSlice';
 import Loading from '@/components/common/Loading';
+import { Bed, BedDoubleIcon, LandmarkIcon, LayersIcon, Star } from 'lucide-react';
+import { formatDate } from '@/utils/formatDate';
 
 export default function RoomDetailPage() {
   const dispatch = useDispatch();
@@ -23,8 +25,9 @@ export default function RoomDetailPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [searchParams] = useSearchParams();
-const checkInDate = searchParams.get('check_in');
-const checkOutDate = searchParams.get('check_out');
+  const checkInDate = searchParams.get('check_in');
+  const checkOutDate = searchParams.get('check_out');
+  const guest = searchParams.get('max_people');
 
   useEffect(() => {
     if (!id) return;
@@ -65,7 +68,7 @@ const checkOutDate = searchParams.get('check_out');
       room,
       checkInDate,
       checkOutDate,
-      guest: 1,
+      guest: guest ? Number(guest) || 1 : 1,
     };
 
     dispatch(setRoomDetail(bookingInfo));
@@ -74,9 +77,9 @@ const checkOutDate = searchParams.get('check_out');
     toast({
       description: 'Go to booking checkout page to complete booking!',
     });
-    setTimeout(()=>{
-    navigate('/booking-checkout');
-    },300)
+    setTimeout(() => {
+      navigate('/booking-checkout');
+    }, 300);
   };
 
   if (!room) return <div className="p-4">Room not found.</div>;
@@ -105,7 +108,27 @@ const checkOutDate = searchParams.get('check_out');
         </div>
         <section className="grid gap-6 px-4 mt-4 md:grid-rows-2">
           <div className="space-y-4 text-sm leading-relaxed">
-            <h3 className="text-base font-semibold md:text-lg text-primary">{room.name}</h3>
+            <h3 className="text-base font-semibold md:text-lg text-primary"># {room.name}</h3>
+            <div className="flex items-end gap-20 text-sm text-gray-600">
+              <div>
+                <span className="flex gap-2 font-bold">
+                  <LayersIcon className=" text-root-primary-500" />
+                  {room.floor_name}
+                </span>
+              </div>
+              <div>
+                <span className="flex gap-2 font-bold">
+                  <BedDoubleIcon className=" text-root-primary-500" />
+                  Type: {room.room_type}
+                </span>
+              </div>
+              <div>
+                <span className="flex gap-2 font-bold">
+                  <LandmarkIcon className=" text-root-primary-500" />
+                  Level: {room.room_level}
+                </span>
+              </div>
+            </div>
             <p>{room.description}</p>
           </div>
 
@@ -144,6 +167,42 @@ const checkOutDate = searchParams.get('check_out');
               </Button>
             </div>
           </div>
+
+          <section className="mt-2">
+            <div className="flex justify-between gap-2">
+              <h4 className="text-lg font-semibold mb-3">Guest Reviews</h4>
+              <span className="flex gap-2 items-center">
+                <div className="flex text-yellow-500 text-lg">{'★'.repeat(5)}</div>
+                <div className="text-sm font-medium text-gray-600">5</div>
+                <div className="text-sm text-gray-500">({room.feedbacks?.length || 0} Reviews)</div>
+              </span>
+            </div>
+
+            {room.feedbacks?.length ? (
+              room.feedbacks.map((fb, idx) => (
+                <div key={idx} className="border-b py-5">
+                  <h5 className="font-bold text-sm">{fb.user_name}</h5>
+                  <div className="flex items-center gap-1 mb-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        size={16}
+                        fill={i < fb.rating ? '#facc15' : 'none'}
+                        className={i < fb.rating ? 'text-yellow-500' : 'text-gray-300'}
+                      />
+                    ))}
+                    <p className="text-sm text-gray-500 ml-2">
+                      {formatDate(new Date(fb.created_at), 'DD-MM-YYYY')}{' '}
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-gray-700 mt-1">{fb.comment}</p>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-gray-500">Room wasn't feedback yet.</p>
+            )}
+          </section>
         </section>
       </CardContent>
     </Card>

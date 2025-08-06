@@ -34,9 +34,9 @@ export enum RoomLevel {
 export const ROOM_STATUSES = Object.values(RoomStatus);
 
 export const ROOM_LEVEL = [
-  { id: RoomLevel.VIP, label: 'Vip' },
-  { id: RoomLevel.LUXURY, label: 'Luxury' },
   { id: RoomLevel.STANDARD, label: 'Standard' },
+  { id: RoomLevel.LUXURY, label: 'Luxury' },
+  { id: RoomLevel.VIP, label: 'Vip' },
 ];
 
 export const FACILITIES = [
