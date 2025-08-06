@@ -107,6 +107,32 @@ export const getFilterOptions = async (): Promise<FilterOptions> => {
     throw new Error('Failed to fetch filter options');
   }
 };
+export const getAllDeals = async () => {
+  const res = await api.get('/api/deals');
+  return res.data;
+};
+
+export const assignDealToRoom = async (roomId: number, dealId: number) => {
+  const res = await api.post(`/api/admin/rooms/${roomId}/deal`, { deal_id: dealId });
+  return res.data;
+};
+
+export const getRoomsByStatus = async (
+  status: string,
+  params?: { page?: number; perPage?: number }
+): Promise<{ data: Room[]; total: number; totalPages: number }> => {
+  const res = await api.get(`/api/admin/rooms/status/${status}`, { params });
+  return {
+    data: res.data.data,
+    total: res.data.pagination?.totalItems ?? 0,
+    totalPages: res.data.pagination?.totalPages ?? 1,
+  };
+};
+
+export const removeDealFromRoom = async (roomId: number) => {
+  const res = await api.put(`/api/admin/rooms/${roomId}/remove-deal`);
+  return res.data;
+};
 
 export const filterRooms = async (
   filters: RoomFilters

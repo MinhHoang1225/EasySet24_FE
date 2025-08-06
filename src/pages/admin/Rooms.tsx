@@ -1,10 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useState as useDropdownState } from 'react';
 import AddRoomForm, { FormValues } from '@/components/common/AddRoomForm';
 import Pagination from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { Room } from '@/types/room';
-import { getAllRooms, createRoom, updateRoom, deleteRoom } from '@/services/roomService';
+import {
+  getAllRooms,
+  createRoom,
+  updateRoom,
+  deleteRoom,
+  getAllDeals,
+  assignDealToRoom,
+  removeDealFromRoom,
+} from '@/services/roomService';
 
 const statusClasses: Record<Room['status'], string> = {
   available: 'bg-adminLayout-primary-50 text-adminLayout-primary-400',
@@ -16,6 +25,69 @@ const statusClasses: Record<Room['status'], string> = {
 const itemsPerPage = 8;
 
 export default function Rooms() {
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({
+    available: 0,
+    occupied: 0,
+    maintenance: 0,
+    all: 0,
+  });
+
+  useEffect(() => {
+    const fetchStatusCounts = async () => {
+      try {
+        let allRooms: Room[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const params: any = { page, limit: 100 };
+          const res = await getAllRooms(params);
+          allRooms = allRooms.concat(res.data || []);
+          totalPages = res.totalPages || 1;
+          page++;
+        } while (page <= totalPages);
+        const counts: Record<string, number> = {
+          available: 0,
+          occupied: 0,
+          maintenance: 0,
+          all: allRooms.length,
+        };
+        allRooms.forEach((room: Room) => {
+          if (room.status) {
+            const key = room.status.toLowerCase();
+            if (counts[key] !== undefined) counts[key]++;
+          }
+        });
+        setStatusCounts(counts);
+      } catch (error) {
+        setStatusCounts({ available: 0, occupied: 0, maintenance: 0, all: 0 });
+      }
+    };
+    fetchStatusCounts();
+  }, []);
+  const formatDate = (dateStr: string) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+  const [selectedDealMap, setSelectedDealMap] = useState<Record<number, any | null>>({});
+  const [showDropdownMap, setShowDropdownMap] = useState<Record<number, boolean>>({});
+  const [deals, setDeals] = useState<any[]>([]);
+  useEffect(() => {
+    const fetchDeals = async () => {
+      try {
+        const res = await getAllDeals();
+        setDeals(res.data || []);
+      } catch (error) {
+        console.error('Failed to fetch deals:', error);
+      }
+    };
+    fetchDeals();
+  }, []);
+
   const [rooms, setRooms] = useState<{ data: Room[]; total: number; totalPages: number }>({
     data: [],
     total: 0,
@@ -29,20 +101,28 @@ export default function Rooms() {
   const [currentPage, setCurrentPage] = useState(1);
   const menuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  useEffect(() => {
-    fetchRooms(currentPage, filter);
-  }, [currentPage]);
-
   const fetchRooms = async (page = 1, filterStatus: 'All' | Room['status'] = 'All') => {
     try {
-      const params: any = { page, limit: itemsPerPage };
-      if (filterStatus !== 'All') params.status = filterStatus;
-      const res = await getAllRooms(params);
-      setRooms({
-        data: res.data,
-        total: res.total,
-        totalPages: res.totalPages,
-      });
+      if (filterStatus !== 'All') {
+        const { getRoomsByStatus } = await import('@/services/roomService');
+        const res = await getRoomsByStatus(filterStatus.toLowerCase(), {
+          page,
+          perPage: itemsPerPage,
+        });
+        setRooms({
+          data: res.data,
+          total: res.total,
+          totalPages: res.totalPages,
+        });
+      } else {
+        const params: any = { page, limit: itemsPerPage };
+        const res = await getAllRooms(params);
+        setRooms({
+          data: res.data,
+          total: res.total,
+          totalPages: res.totalPages,
+        });
+      }
     } catch (error) {
       console.error('Failed to fetch rooms:', error);
     }
@@ -71,19 +151,19 @@ export default function Rooms() {
   const pageRooms = rooms.data;
 
   const handleAddRoom = async (newRoom: FormValues) => {
+    const payload = {
+      ...newRoom,
+      amenities: Array.isArray(newRoom.amenities) ? newRoom.amenities : [],
+      image_urls: newRoom.image_urls || [],
+    };
+
     try {
-      const payload = {
-        ...newRoom,
-        amenities: Array.isArray(newRoom.amenities) ? newRoom.amenities : [],
-        image_urls: newRoom.image_urls || [],
-      };
       await createRoom(payload);
       setShowForm(false);
       await fetchRooms(currentPage, filter);
       alert('Room added successfully!');
     } catch (error) {
-      alert('Failed to create room.');
-      console.error(error);
+      throw error;
     }
   };
 
@@ -104,18 +184,18 @@ export default function Rooms() {
       console.error(error);
     }
   };
-  const handleDeleteRoom = async (room_id: number) => {
-    const confirmed = window.confirm('Are you sure you want to delete this room?');
-    if (!confirmed) return;
+  // const handleDeleteRoom = async (room_id: number) => {
+  //   const confirmed = window.confirm('Are you sure you want to delete this room?');
+  //   if (!confirmed) return;
 
-    try {
-      await deleteRoom(room_id);
-      fetchRooms(currentPage, filter);
-    } catch (error) {
-      alert('Failed to delete room.');
-      console.error(error);
-    }
-  };
+  //   try {
+  //     await deleteRoom(room_id);
+  //     fetchRooms(currentPage, filter);
+  //   } catch (error) {
+  //     alert('Failed to delete room.');
+  //     console.error(error);
+  //   }
+  // };
 
   const mapRoomToFormValues = (room: Room): FormValues => ({
     name: room.name,
@@ -123,7 +203,7 @@ export default function Rooms() {
     description: room.description ?? '',
     room_type_id: String(room.room_type_id),
     room_level_id: room.room_level_id ? String(room.room_level_id) : '',
-    floor_id: room.floor_id,
+    floor_id: room.floor_id !== undefined && room.floor_id !== null ? String(room.floor_id) : '',
     images: null,
     amenities: Array.isArray(room.amenities)
       ? room.amenities.map((a: any) => (typeof a === 'string' ? a : a.name)).filter(Boolean)
@@ -151,20 +231,34 @@ export default function Rooms() {
 
       <div className="flex justify-between items-center mb-6">
         <div className="space-x-2">
-          {['All', 'available', 'booked', 'occupied', 'maintenance'].map((value) => (
-            <Button
-              key={value}
-              variant="outline"
-              className={
-                filter === value
-                  ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 border-adminLayout-primary-500 font-semibold rounded-full px-6 py-2'
-                  : 'bg-white text-adminLayout-grey-500 border border-adminLayout-grey-300 hover:text-adminLayout-primary-600 hover:border-adminLayout-primary-500 rounded-full px-6 py-2'
-              }
-              onClick={() => setFilter(value as any)}
-            >
-              {value} {filter === value ? `(${rooms.total})` : ''}
-            </Button>
-          ))}
+          {['All', 'Available', 'Occupied', 'Maintenance'].map((value) => {
+            let count = 0;
+            if (value === 'All') count = statusCounts.all;
+            else count = statusCounts[value.toLowerCase()] || 0;
+            return (
+              <Button
+                key={value}
+                variant="outline"
+                className={`group rounded-full px-6 py-2 ${
+                  filter === value
+                    ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 border-adminLayout-primary-500 font-semibold'
+                    : 'bg-white text-adminLayout-grey-500 border border-adminLayout-grey-300 hover:text-adminLayout-primary-600 hover:border-adminLayout-primary-500'
+                }`}
+                onClick={() => setFilter(value as any)}
+              >
+                {value}{' '}
+                <span
+                  className={`ml-1 text-xs ${
+                    filter === value
+                      ? 'text-adminLayout-primary-600'
+                      : 'text-adminLayout-grey-600 group-hover:text-adminLayout-primary-600'
+                  }`}
+                >
+                  ({count})
+                </span>
+              </Button>
+            );
+          })}
         </div>
         <Button
           className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
@@ -181,13 +275,14 @@ export default function Rooms() {
           <table className="w-full text-left text-sm bg-white">
             <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
               <tr>
-                <th className="p-3 font-medium">Room Number</th>
+                <th className="p-3 font-medium">Room Name</th>
                 <th className="p-3 font-medium">Room Type</th>
                 <th className="p-3 font-medium">Room Level</th>
                 <th className="p-3 font-medium">Room Floor</th>
                 <th className="p-3 font-medium">Room Amenities</th>
                 <th className="p-3 font-medium">Original Price</th>
                 <th className="p-3 font-medium">Status</th>
+                <th className="p-3 font-medium">Deals</th>
                 <th className="p-3 font-medium">Action</th>
               </tr>
             </thead>
@@ -214,11 +309,64 @@ export default function Rooms() {
                     </span>
                   </td>
                   <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <select
+                        className="w-full border rounded py-2 bg-white"
+                        value={room.deal?.deal_id || ''}
+                        onChange={async (e) => {
+                          const selectedId = Number(e.target.value);
+                          const selectedDeal = deals.find((d) => d.deal_id === selectedId) || null;
+                          setSelectedDealMap((prev) => ({ ...prev, [room.room_id]: selectedDeal }));
+                          try {
+                            await assignDealToRoom(room.room_id, selectedId);
+                            fetchRooms(currentPage, filter);
+                          } catch (err) {
+                            alert('Assign deal failed!');
+                          }
+                        }}
+                      >
+                        {!room.deal && <option value="">Assign Deal</option>}
+                        {deals.map((deal) => (
+                          <option key={deal.deal_id} value={deal.deal_id}>
+                            {deal.deal_name}
+                            {deal.discount_rate ? ` (${deal.discount_rate}% Off)` : ''}
+                          </option>
+                        ))}
+                      </select>
+
+                      {room.deal && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={async () => {
+                            try {
+                              await removeDealFromRoom(room.room_id);
+                              await fetchRooms(currentPage, filter);
+                            } catch (err) {
+                              alert('Remove deal failed!');
+                            }
+                          }}
+                        >
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                      )}
+                    </div>
+
+                    {room.deal && (
+                      <div className="mt-1 ml-3 text-xs font-semibold text-blue-600">
+                        {room.deal.start_date && room.deal.end_date
+                          ? `${formatDate(room.deal.start_date)} - ${formatDate(room.deal.end_date)}`
+                          : ''}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="p-3">
                     <div className="inline-flex gap-0.5 justify-end">
                       <Button variant="ghost" size="icon" onClick={() => setEditRoom(room)}>
                         <Pencil className="w-3 h-3 text-black" />
                       </Button>
-                      {room.status === 'available' && (
+                      {/* {room.status === 'available' && (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -226,7 +374,7 @@ export default function Rooms() {
                         >
                           <Trash2 className="w-3 h-3 text-black" />
                         </Button>
-                      )}
+                      )} */}
                     </div>
                   </td>
                 </tr>
