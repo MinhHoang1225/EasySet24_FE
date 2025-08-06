@@ -91,7 +91,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
             <FormItem>
               <FormLabel>Deal Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter deal name" {...field} />
+                <Input placeholder="Enter deal name (50)" {...field} maxLength={50} />
               </FormControl>
               <FormMessage />
             </FormItem>
