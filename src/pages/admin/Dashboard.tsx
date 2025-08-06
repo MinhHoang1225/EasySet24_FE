@@ -75,7 +75,7 @@ const Dashboard: React.FC = () => {
         setChart(formattedChart);
       } catch (err) {
         console.error('Top rooms fetch failed:', err);
-        setChart([]); 
+        setChart([]);
       } finally {
         setLoading(false);
       }
@@ -121,7 +121,9 @@ const Dashboard: React.FC = () => {
     <div>
       <div className="flex justify-between items-center bg-white px-6 py-3">
         <div />
-        <p className="text-sm text-adminLayout-grey-600">{format(new(Date), 'EEEE, MMMM d, yyyy')}</p>
+        <p className="text-sm text-adminLayout-grey-600">
+          {format(new Date(), 'EEEE, MMMM d, yyyy')}
+        </p>
         <Button className="text-white bg-adminLayout-primary-500 text-sm">Create Booking</Button>
       </div>
 
@@ -155,8 +157,8 @@ const Dashboard: React.FC = () => {
                     {room.deals}
                   </div>
                   <div className="text-base text-adminLayout-dashboard-600">{room.type}</div>
-                  <div>
-                    <span className="text-2xl font-semibold">{room.current}</span>/{room.total}
+                  <div className="text-xl text-adminLayout-grey-600 font-semibold">
+                    {room.current}{' '}occupied/{room.total} {' '}total
                   </div>
                   <div>
                     <span className="text-2xl font-semibold text-adminLayout-primary-600">
@@ -239,6 +241,16 @@ const Dashboard: React.FC = () => {
                 <div key={index} className="border-b py-3 text-sm">
                   <div className="flex justify-between font-medium">
                     <span>{fb.customer_name}</span>
+                    <div className="flex text-yellow-400">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4"
+                          fill={i < fb.rating ? 'currentColor' : 'none'}
+                          stroke="currentColor"
+                        />
+                      ))}
+                    </div>
                     <span className="text-gray-500">{fb.room_name}</span>
                   </div>
                   <p className="text-gray-500 mt-1">{fb.comment}</p>

@@ -17,8 +17,8 @@ export enum RoomStatus {
 }
 
 export enum BookingStatus {
-  Pending = 'pending',
-  Confirmed = 'confirmed',
+  Booked = 'booked',
+  CheckIn = 'checked_in',
   CheckedOut = 'checked_out',
   Cancelled = 'cancelled',
 }

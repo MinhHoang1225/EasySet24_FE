@@ -11,9 +11,10 @@ export interface BookingData {
 }
 
 export interface BookingResponse {
-  status: string;
-  message: string;
-  data: BookingData;
+  data: BookingDetail[];
+  total: number;
+  page: number;
+  limit: number;
 }
 export interface ApiResponse<T> {
   status: string;
@@ -34,6 +35,7 @@ export interface BookingDetail {
     room_name: string;
     room_type: string;
     room_type_price: string;
+    room_image: string;
     room_level: string;
     room_level_price: string;
     quantity: number;
@@ -43,7 +45,3 @@ export interface BookingDetail {
     price_per_unit: string;
   }[];
 }
-
-
-
-

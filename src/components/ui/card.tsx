@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
-import { isRoomLiked, toggleRoomLike } from '@/lib/room';
+import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
 
 const Card = React.forwardRef<
@@ -26,7 +26,9 @@ const Card = React.forwardRef<
     };
     discountRate?: number;
     alwaysLiked?: boolean;
-    onRemove?: () => void;  
+    roomId: string;
+    onRemove?: () => void;
+    onAdd?: () => void;
     amenities?: {
       room_id?: number;
       amenity_id: number;
@@ -35,7 +37,7 @@ const Card = React.forwardRef<
     }[];
     checkInDate?: string;
     checkOutDate?: string;
-    status?: 'booked' | 'completed' | 'cancelled';
+    bookingstatus?: 'booked' | 'checked_in' | 'checked_out' | 'cancelled';
     rating?: number;
     hasFeedback?: boolean;
   }
@@ -55,48 +57,63 @@ const Card = React.forwardRef<
       finalPrice,
       deal,
       alwaysLiked,
+      roomId,
       onRemove,
+      onAdd,
       amenities = [],
+      hasFeedback,
+      bookingstatus,
+      checkInDate,
+      checkOutDate,
+      rating,
       ...props
     },
     ref
   ) => {
-    const [isLiked, setIsLiked] = React.useState<boolean>(
-      alwaysLiked ? true : name ? isRoomLiked(name) : false
-    );
+    const [isLiked, setIsLiked] = React.useState<boolean>(false);
 
     React.useEffect(() => {
-      if (alwaysLiked) {
-        setIsLiked(true);
-      } else if (name) {
-        setIsLiked(isRoomLiked(name));
-      }
-    }, [alwaysLiked, name]);
+      const fetchLikedStatus = async () => {
+        if (alwaysLiked) {
+          setIsLiked(true);
+        } else if (roomId) {
+          const liked = await isRoomLiked(roomId);
+          setIsLiked(liked);
+        }
+      };
 
-    const handleHeartClick = (e: React.MouseEvent) => {
+      fetchLikedStatus();
+    }, [alwaysLiked, roomId]);
+
+    const handleHeartClick = async (e: React.MouseEvent) => {
       e.stopPropagation();
-      if (alwaysLiked && onRemove) {
-    onRemove();
-    return;
-  }
       if (alwaysLiked) return;
-      if (name) {
-        const newLikeState = toggleRoomLike(name);
-        setIsLiked(newLikeState);
+      const newState = !isLiked;
+      setIsLiked(newState);
+
+      if (newState) {
+        if (onAdd) onAdd();
+      } else {
+        if (onRemove) onRemove();
       }
     };
 
-    const getStatusConfig = (status: string) => {
-      switch (status) {
+    const getStatusConfig = (bookingstatus: string) => {
+      switch (bookingstatus) {
         case 'booked':
           return {
             text: 'Booked',
             className: 'bg-emerald-100 text-emerald-700 border-emerald-200',
           };
-        case 'completed':
+        case 'checked_in':
           return {
-            text: 'Completed',
+            text: 'Checked_in',
             className: 'bg-blue-100 text-blue-700 border-blue-200',
+          };
+        case 'checked_out':
+          return {
+            text: 'Checked_out',
+            className: 'bg-red-200 text-red-800 border-red-200',
           };
         case 'cancelled':
           return {
@@ -111,7 +128,7 @@ const Card = React.forwardRef<
       }
     };
 
-    const statusConfig = getStatusConfig(status);
+    const statusConfig = getStatusConfig(bookingstatus ?? 'unknown');
 
     if (variant === 'horizontal' && imageUrl && name && description && price) {
       return (
@@ -331,7 +348,9 @@ const Card = React.forwardRef<
                     </div>
                     <div className="text-right">
                       <p className="mb-1 text-sm text-gray-600">Total Paid</p>
-                      <p className="text-3xl font-bold text-root-primary-500">${finalPrice ?? price}</p>
+                      <p className="text-3xl font-bold text-root-primary-500">
+                        ${finalPrice ?? price}
+                      </p>
                     </div>
                   </div>
 
@@ -371,7 +390,7 @@ const Card = React.forwardRef<
                               key={i}
                               size={20}
                               className={
-                                hasFeedback && i < rating
+                                hasFeedback && i < (rating ?? 0)
                                   ? 'fill-amber-400 text-amber-400'
                                   : 'text-gray-300'
                               }
@@ -381,17 +400,24 @@ const Card = React.forwardRef<
                     </div>
                   </div>
 
-                  <div className="relative">
-                    <button className="px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">
-                      <div className="flex items-center gap-2">
+                  <div className="relative group">
+                    {bookingstatus === 'checked_out' && !hasFeedback ? (
+                      <button className="px-4 py-2 text-white bg-root-primary-500 rounded-lg flex items-center gap-2">
                         <MessageSquare size={18} />
-                        <span className="font-medium">Your Feedback</span>
-                      </div>
-                    </button>
-                    <div className="absolute px-3 py-2 text-xs text-white transition-opacity duration-200 transform -translate-x-1/2 bg-gray-800 rounded-lg opacity-0 -top-12 left-1/2 group-hover:opacity-100 whitespace-nowrap">
-                      You can only leave feedback after your stay
-                      <div className="absolute transform -translate-x-1/2 border-4 border-transparent top-full left-1/2 border-t-gray-800"></div>
-                    </div>
+                        <span className="font-medium">Add Feedback</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button className="px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed flex items-center gap-2">
+                          <MessageSquare size={18} />
+                          <span className="font-medium">Your Feedback</span>
+                        </button>
+                        <div className="absolute px-3 py-2 text-xs text-white transition-opacity duration-200 transform -translate-x-1/2 bg-gray-800 rounded-lg opacity-0 -top-12 left-1/2 group-hover:opacity-100 whitespace-nowrap">
+                          You can only leave feedback after your stay
+                          <div className="absolute transform -translate-x-1/2 border-4 border-transparent top-full left-1/2 border-t-gray-800"></div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

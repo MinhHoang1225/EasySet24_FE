@@ -7,14 +7,28 @@ export function getCurrentUser() {
     return null;
   }
 }
-export function getAccessToken() {
-  return sessionStorage.getItem('token') || localStorage.getItem('token');
-}
+export const getAccessToken = (): string | null => {
+  return localStorage.getItem('token') || sessionStorage.getItem('token');
+};
 
-export function resetSession() {
-  localStorage.clear();
+export const setAccessToken = (token: string) => {
+  const storage = localStorage.getItem('refreshToken') ? localStorage : sessionStorage;
+  storage.setItem('token', token);
+};
 
-}
+export const getRefreshToken = (): string | null => {
+  return localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken');
+};
+
+export const resetSession = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  localStorage.removeItem('refreshToken');
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('refreshToken');
+};
+
 export const removeAuthData = () => {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
