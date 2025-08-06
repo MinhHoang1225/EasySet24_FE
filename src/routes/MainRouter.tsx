@@ -17,7 +17,7 @@ import User from '@/pages/admin/User';
 import Rate from '@/pages/admin/Rate';
 
 import BasicInfo from '@/pages/user/BasicInfo';
-import ProfileLayout from "@/components/layout/ProfileLayout";
+import ProfileLayout from '@/components/layout/ProfileLayout';
 import HotelRoomFilter from '@/pages/user/HotelRoomFilter';
 import RoomDetailPage from '@/pages/user/RoomDetailPage';
 import BookingCheckout from '@/pages/user/BookingCheckout';
@@ -25,6 +25,8 @@ import FeedbackForm from '@/pages/user/ProfileFeedback';
 import AccountSecuritySettings from '@/pages/user/ChangeEmailModal';
 import PaymentConfirmed from '@/pages/user/paymentConfirmed';
 import PaymentInfo from '@/components/common/PaymentInfo';
+import BookingHistory from '@/pages/user/BookingHistory';
+import FavoriteRoom from '@/pages/user/FavoriteRoom';
 
 const MainRouter = () => {
   return (
@@ -34,8 +36,6 @@ const MainRouter = () => {
         <Route path="/" element={<Home />} />
         <Route path="/rooms/:id" element={<RoomDetailPage />} />
         <Route path="/rooms" element={<HotelRoomFilter />}></Route>
-        <Route path="/bookings/:id" element={<BookingCheckout />} />
-        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed/>} />
       </Route>
 
       {/* Public routes without layout */}
@@ -55,7 +55,11 @@ const MainRouter = () => {
           <Route path="feedback" element={<FeedbackForm />} />
           <Route path="Setting" element={<AccountSecuritySettings />} />
           <Route path="payment" element={<PaymentInfo />} />
+          <Route path='favouriteRooms' element={<FavoriteRoom />} />
+          <Route path="bookingHistories" element={<BookingHistory />} />
         </Route>
+        <Route path="/booking-checkout" element={<BookingCheckout />} />
+        <Route path="/payment-confirmed/:booking_id" element={<PaymentConfirmed />} />
       </Route>
 
       {/* Protected admin routes */}
@@ -71,8 +75,7 @@ const MainRouter = () => {
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
-        <Route path="rate" element={<Rate />}/>
-        
+        <Route path="rate" element={<Rate />} />
       </Route>
 
       {/* Catch-all */}

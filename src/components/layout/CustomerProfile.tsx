@@ -45,7 +45,7 @@ export default function CustomerProfile() {
       {/* Avatar + Email */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <img
-          src="./public/assets/images/avatar.png"
+          src="/assets/images/avatar.png"
           alt="avatar"
           className="object-cover w-12 h-12 rounded-full"
         />

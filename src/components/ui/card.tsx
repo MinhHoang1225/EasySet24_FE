@@ -1,36 +1,13 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import {
-  Heart,
-  Users,
-  Wifi,
-  Car,
-  BedDouble,
-  AirVent,
-  Utensils,
-  Coffee,
-  Dumbbell,
-  Bath,
-  Home,
-} from 'lucide-react';
-import { isRoomLiked, toggleRoomLike } from '@/lib/room';
-
-const iconMap: Record<string, React.ElementType> = {
-  wifi: Wifi,
-  car: Car,
-  bed: BedDouble,
-  ac: AirVent,
-  kitchen: Utensils,
-  coffee: Coffee,
-  gym: Dumbbell,
-  bath: Bath,
-  home: Home,
-};
+import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
+import { isRoomLiked } from '@/lib/room';
+import { formatDateRange } from '@/utils/formatDate';
 
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {
-    variant?: 'default' | 'horizontal' | 'vertical';
+    variant?: 'default' | 'horizontal' | 'vertical' | 'history';
     imageUrl?: string;
     name?: string;
     description?: string;
@@ -40,12 +17,29 @@ const Card = React.forwardRef<
     floor?: string;
     maxPeople?: number;
     finalPrice?: number;
+    deal?: {
+      deal_id: number;
+      deal_name: string;
+      discount_rate: number;
+      start_date?: string;
+      end_date?: string;
+    };
     discountRate?: number;
-    status?: string;
+    alwaysLiked?: boolean;
+    roomId: string;
+    onRemove?: () => void;
+    onAdd?: () => void;
     amenities?: {
+      room_id?: number;
+      amenity_id: number;
       name: string;
       icon: string;
     }[];
+    checkInDate?: string;
+    checkOutDate?: string;
+    bookingstatus?: 'booked' | 'checked_in' | 'checked_out' | 'cancelled';
+    rating?: number;
+    hasFeedback?: boolean;
   }
 >(
   (
@@ -61,28 +55,80 @@ const Card = React.forwardRef<
       floor,
       maxPeople,
       finalPrice,
-      discountRate,
-      status,
+      deal,
+      alwaysLiked,
+      roomId,
+      onRemove,
+      onAdd,
       amenities = [],
+      hasFeedback,
+      bookingstatus,
+      checkInDate,
+      checkOutDate,
+      rating,
       ...props
     },
     ref
   ) => {
-    const [isLiked, setIsLiked] = React.useState<boolean>(name ? isRoomLiked(name) : false);
+    const [isLiked, setIsLiked] = React.useState<boolean>(false);
 
     React.useEffect(() => {
-      if (name) {
-        setIsLiked(isRoomLiked(name));
-      }
-    }, [name]);
+      const fetchLikedStatus = async () => {
+        if (alwaysLiked) {
+          setIsLiked(true);
+        } else if (roomId) {
+          const liked = await isRoomLiked(roomId);
+          setIsLiked(liked);
+        }
+      };
 
-    const handleHeartClick = (e: React.MouseEvent) => {
+      fetchLikedStatus();
+    }, [alwaysLiked, roomId]);
+
+    const handleHeartClick = async (e: React.MouseEvent) => {
       e.stopPropagation();
-      if (name) {
-        const newLikeState = toggleRoomLike(name);
-        setIsLiked(newLikeState);
+      if (alwaysLiked) return;
+      const newState = !isLiked;
+      setIsLiked(newState);
+
+      if (newState) {
+        if (onAdd) onAdd();
+      } else {
+        if (onRemove) onRemove();
       }
     };
+
+    const getStatusConfig = (bookingstatus: string) => {
+      switch (bookingstatus) {
+        case 'booked':
+          return {
+            text: 'Booked',
+            className: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+          };
+        case 'checked_in':
+          return {
+            text: 'Checked_in',
+            className: 'bg-blue-100 text-blue-700 border-blue-200',
+          };
+        case 'checked_out':
+          return {
+            text: 'Checked_out',
+            className: 'bg-red-200 text-red-800 border-red-200',
+          };
+        case 'cancelled':
+          return {
+            text: 'Cancelled',
+            className: 'bg-red-100 text-red-700 border-red-200',
+          };
+        default:
+          return {
+            text: 'Unknown',
+            className: 'bg-gray-100 text-gray-700 border-gray-200',
+          };
+      }
+    };
+
+    const statusConfig = getStatusConfig(bookingstatus ?? 'unknown');
 
     if (variant === 'horizontal' && imageUrl && name && description && price) {
       return (
@@ -94,9 +140,9 @@ const Card = React.forwardRef<
           )}
           {...props}
         >
-          {typeof discountRate === 'number' && (
+          {deal && deal.discount_rate > 0 && (
             <img
-              src="/images/offer-tag.png"
+              src="/public/assets/images/offer-tag.png"
               alt="Offer Tag"
               className="absolute -top-2.5 -right-6 w-[147.32px] h-[150px] z-30"
             />
@@ -123,66 +169,91 @@ const Card = React.forwardRef<
           </div>
 
           {/* Right: Info */}
-          <div className="flex items-center justify-between flex-1 p-2">
-            <div className="flex flex-col justify-between py-1 space-y-3">
-              <div className="space-y-1">
+          <div className="flex-1 p-2">
+            <div className="grid grid-rows-[auto_1fr_auto] h-full py-1">
+              <div>
                 <h2 className="text-xl font-bold">{name}</h2>
-                <p className="flex gap-3 text-sm text-gray-600">
-                  <Users className="w-5 h-5 text-gray-600" /> {maxPeople || 1}{' '}
-                  {maxPeople && maxPeople > 1 ? 'People' : 'Person'}
-                </p>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {amenities.slice(0, 3).map((a, i) => {
-                    const Icon = iconMap[a.icon] || Home;
-                    return (
-                      <div key={i} className="flex items-center gap-1 text-sm text-gray-600">
-                        <Icon className="w-5 h-5" />
-                        <span>{a.name}</span>
-                      </div>
-                    );
-                  })}
-                  {amenities.length > 3 && <span className="text-sm text-gray-600">...</span>}
-                </div>
               </div>
-              <div className="space-y-1 text-sm">
+              <div className="grid grid-cols-2 gap-2 mt-2 gap-x-14">
+                {amenities.map((a, i) => (
+                  <div
+                    key={a.amenity_id || i}
+                    className="flex items-center gap-2 text-sm text-gray-600"
+                  >
+                    <img
+                      src={`http://localhost:8000${a.icon}`}
+                      alt={a.name}
+                      className="object-contain w-5 h-5"
+                      onError={(e) => {
+                        e.currentTarget.src = '/placeholder-icon.png';
+                      }}
+                    />
+                    <span>{a.name}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-start justify-between mt-2">
                 {roomLevel && (
-                  <p className="text-gray-500">
-                    <strong>Level:</strong> {roomLevel}
+                  <p className="text-xl font-bold text-root-state-Success_Dark max-w-[100px] truncate">
+                    {roomLevel}
                   </p>
                 )}
-                {roomType && (
-                  <p className="text-gray-500">
-                    <strong>Type:</strong> {roomType}
-                  </p>
-                )}
-                {floor && (
-                  <p className="text-gray-500">
-                    <strong>Floor:</strong> {floor}
-                  </p>
-                )}
-                {status && (
-                  <p className="text-gray-500">
-                    <strong>Status:</strong> {status}
-                  </p>
-                )}
-                {description && <p className="text-gray-400">{description}</p>}
-              </div>
-            </div>
-            <div className="flex flex-col items-center justify-center h-full px-4 text-right">
-              <div className="space-y-1">
-                <div className="flex items-center gap-x-20">
-                  {typeof discountRate === 'number' && (
-                    <p className="text-sm font-semibold text-red-500">{discountRate}% Off</p>
-                  )}
-                  <p className="text-xl font-bold text-green-700">${finalPrice ?? price}</p>
+                <div className="flex gap-20">
+                  <div className="min-w-[60px]">
+                    {deal && deal.discount_rate > 0 ? (
+                      <p className="text-sm text-red-500">
+                        {(deal.discount_rate * 100).toFixed(0)}% Off
+                      </p>
+                    ) : (
+                      <p className="text-sm text-transparent">Placeholder</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-root-state-Success_Dark">
+                      ${finalPrice ?? price}
+                    </p>
+                    <p className="text-xs text-root-gray-500">Per night</p>
+                  </div>
                 </div>
               </div>
-              <a
-                href="#"
-                className="mt-1 text-sm font-bold text-blue-600 cursor-pointer hover:underline"
-              >
-                See Availability
-              </a>
+              <div className="flex gap-80">
+                <div>
+                  {roomType && <p className="text-xs text-gray-500">{roomType} room</p>}
+                  {floor && <p className="text-xs text-gray-500">{floor}</p>}
+                </div>
+                {deal && deal.deal_name && (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2 px-2 py-2 mt-1 rounded-sm bg-root-primary-500">
+                      <img
+                        src="/public/assets/images/bill.png"
+                        alt="Deal Icon"
+                        className="object-contain w-5 h-5"
+                        onError={(e) => {
+                          e.currentTarget.src = '/placeholder-icon.png';
+                        }}
+                      />
+                      <div className="flex flex-col">
+                        <p className="text-base font-bold text-root-gray-white">{deal.deal_name}</p>
+                      </div>
+                    </div>
+                    {deal.start_date && deal.end_date && (
+                      <div className="flex items-center gap-1 text-xs text-gray-500">
+                        <img
+                          src="/public/assets/images/time.png"
+                          alt="Calendar Icon"
+                          className="object-contain w-4 h-4"
+                          onError={(e) => {
+                            e.currentTarget.src = '/placeholder-icon.png';
+                          }}
+                        />
+                        <span className="text-root-primary-600">
+                          {formatDateRange(deal.start_date, deal.end_date)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -224,6 +295,133 @@ const Card = React.forwardRef<
             <p className="text-sm text-gray-600">
               {description.length > 30 ? `${description.slice(0, 30)}...` : description}
             </p>
+          </div>
+        </div>
+      );
+    }
+
+    if (variant === 'history') {
+      return (
+        <div
+          ref={ref}
+          className={cn(
+            'bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 group w-full max-w-[865px]',
+            className
+          )}
+          {...props}
+        >
+          <div className="flex flex-col md:flex-row">
+            {/* Image Section */}
+            <div className="relative h-64 overflow-hidden md:w-80 md:h-auto">
+              <img
+                src={imageUrl}
+                alt={name}
+                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+              />
+              <button
+                onClick={() => setIsLiked(!isLiked)}
+                className="absolute p-2 transition-all duration-200 rounded-full top-4 left-4 bg-white/90 backdrop-blur-sm hover:bg-white hover:scale-110"
+              >
+                <Heart
+                  size={20}
+                  className={`${isLiked ? 'fill-red-500 text-red-500' : 'text-gray-600'} transition-colors duration-200`}
+                />
+              </button>
+              <div
+                className={`absolute top-4 right-4 px-3 py-1.5 rounded-full border font-medium text-sm ${statusConfig.className} backdrop-blur-sm`}
+              >
+                {statusConfig.text}
+              </div>
+            </div>
+
+            {/* Content Section */}
+            <div className="flex-1 p-6 md:p-8">
+              <div className="flex flex-col h-full">
+                {/* Header */}
+                <div className="flex-1">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <h3 className="mb-1 text-2xl font-bold text-gray-900">{name}</h3>
+                      <div className="flex items-center gap-2 mb-3 text-gray-600">
+                        <span className="font-medium">{roomLevel}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="mb-1 text-sm text-gray-600">Total Paid</p>
+                      <p className="text-3xl font-bold text-root-primary-500">
+                        ${finalPrice ?? price}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Dates */}
+                  <div className="grid grid-cols-2 gap-6 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-blue-50">
+                        <Calendar size={20} className="text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Check-in</p>
+                        <p className="font-semibold text-gray-900">{checkInDate || 'N/A'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-orange-50">
+                        <Calendar size={20} className="text-orange-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Check-out</p>
+                        <p className="font-semibold text-gray-900">{checkOutDate || 'N/A'}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-gray-700">Rating:</span>
+                      <div className="flex gap-1">
+                        {Array(5)
+                          .fill(0)
+                          .map((_, i) => (
+                            <Star
+                              key={i}
+                              size={20}
+                              className={
+                                hasFeedback && i < (rating ?? 0)
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-gray-300'
+                              }
+                            />
+                          ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative group">
+                    {bookingstatus === 'checked_out' && !hasFeedback ? (
+                      <button className="px-4 py-2 text-white bg-root-primary-500 rounded-lg flex items-center gap-2">
+                        <MessageSquare size={18} />
+                        <span className="font-medium">Add Feedback</span>
+                      </button>
+                    ) : (
+                      <>
+                        <button className="px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed flex items-center gap-2">
+                          <MessageSquare size={18} />
+                          <span className="font-medium">Your Feedback</span>
+                        </button>
+                        <div className="absolute px-3 py-2 text-xs text-white transition-opacity duration-200 transform -translate-x-1/2 bg-gray-800 rounded-lg opacity-0 -top-12 left-1/2 group-hover:opacity-100 whitespace-nowrap">
+                          You can only leave feedback after your stay
+                          <div className="absolute transform -translate-x-1/2 border-4 border-transparent top-full left-1/2 border-t-gray-800"></div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       );

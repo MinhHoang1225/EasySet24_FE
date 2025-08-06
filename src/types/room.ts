@@ -42,6 +42,10 @@ export interface RoomData {
   name?: string;
   description: string;
   price: string;
+  room_level_price?: string;
+  room_level?: string;
+  room_type_price?: string;
+  discount_rate?: number;
   images: string[];
   amenities: Amenity[];
 }
