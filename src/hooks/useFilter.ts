@@ -160,6 +160,17 @@ const useRoomFilter = () => {
   const [openFacilities, setOpenFacilities] = useState(false);
   const [openRoomType, setOpenRoomType] = useState(false);
   const [rooms, setRooms] = useState<RoomWithDetails[]>([]);
+  const [pagination, setPagination] = useState<{
+    currentPage: number;
+    perPage: number;
+    totalPages: number;
+    totalItems: number;
+  }>({
+    currentPage: 1,
+    perPage: 5, // Mặc định 5 items mỗi trang
+    totalPages: 1,
+    totalItems: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -182,6 +193,8 @@ const useRoomFilter = () => {
         : null,
       people: urlParams.get('people'),
       room_type: urlParams.get('room_type'),
+      page: String(pagination.currentPage),
+      perPage: String(pagination.perPage),
     };
 
     Object.entries(baseParams).forEach(([key, value]) => {
@@ -198,17 +211,17 @@ const useRoomFilter = () => {
       params.append('amenities', filterState.selectedFacilities.join(','));
     }
     if (changedFilters.guestRating && filterState.guestRating !== 'all') {
-      params.append('guest_rating', filterState.guestRating);
+      params.append('status', filterState.guestRating); // Ánh xạ guestRating tới status
     }
     if (changedFilters.roomType && filterState.roomType !== undefined) {
-      params.append('room_type_filter', String(filterState.roomType));
+      params.append('room_type', String(filterState.roomType));
     }
     if (changedFilters.floor && filterState.floor !== undefined) {
       params.append('floor', String(filterState.floor));
     }
 
     return params.toString();
-  }, [location.search, filterState, changedFilters]);
+  }, [location.search, filterState, changedFilters, pagination.currentPage, pagination.perPage]);
 
   const fetchRooms = useCallback(
     debounce(async (filters: FilterState) => {
@@ -222,7 +235,14 @@ const useRoomFilter = () => {
           `http://localhost:8000/api/rooms/filter?${queryString}`
         );
         setRooms(response.data.data.rooms);
+        setPagination({
+          currentPage: response.data.data.pagination.currentPage,
+          perPage: response.data.data.pagination.perPage,
+          totalPages: response.data.data.pagination.totalPages,
+          totalItems: response.data.data.pagination.totalItems,
+        });
         console.log('Rooms fetched:', response.data.data.rooms);
+        console.log('Pagination:', response.data.data.pagination);
       } catch (err) {
         console.error('Failed to fetch rooms:', err);
         setError(filterError || 'Failed to fetch rooms');
@@ -235,7 +255,7 @@ const useRoomFilter = () => {
 
   useEffect(() => {
     fetchRooms(filterState);
-  }, [fetchRooms, filterState]);
+  }, [fetchRooms, filterState, pagination.currentPage]);
 
   const handleSearch = (formData: RoomSearchFormValues) => {
     setLoading(true);
@@ -248,7 +268,14 @@ const useRoomFilter = () => {
 
     const newSearchParams = new URLSearchParams(newParams);
     setSearchParams(newSearchParams);
+    setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1 khi tìm kiếm mới
     fetchRooms(filterState);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= pagination.totalPages) {
+      setPagination((prev) => ({ ...prev, currentPage: newPage }));
+    }
   };
 
   const updateFilter = useCallback(
@@ -257,6 +284,7 @@ const useRoomFilter = () => {
       setFilterState((prev) => {
         const newState = { ...prev, [key]: value };
         setChangedFilters((prevChanged) => ({ ...prevChanged, [key]: true }));
+        setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1 khi bộ lọc thay đổi
         fetchRooms(newState);
         return newState;
       });
@@ -273,6 +301,7 @@ const useRoomFilter = () => {
         ? [...prev.selectedFacilities, amenityId]
         : prev.selectedFacilities.filter((id) => id !== amenityId);
       setChangedFilters((prevChanged) => ({ ...prevChanged, selectedFacilities: true }));
+      setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1
       fetchRooms({ ...prev, selectedFacilities: updated });
       return { ...prev, selectedFacilities: updated };
     });
@@ -297,6 +326,8 @@ const useRoomFilter = () => {
     filterState,
     searchParams,
     rooms,
+    pagination,
+    handlePageChange,
     loading: loading || filterLoading,
     error: error || filterError,
     openFacilities,

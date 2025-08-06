@@ -8,8 +8,6 @@ export const getAllRooms = async (params?: {
   perPage?: number;
   status?: string;
 }): Promise<{ data: Room[]; total: number; totalPages: number }> => {
-  console.log('🔍 getAllRooms params:', params, '| Type:', typeof params);
-  console.log('🚀 Calling getAllRooms with:', params);
   const res = await api.get('/api/admin/rooms', { params });
   return {
     data: res.data.data,

@@ -14,11 +14,13 @@ import useRoomFilter from '@/hooks/useFilter';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 import { GUEST_RATINGS } from '@/constants/rooms';
 import Loading from '@/components/common/Loading';
-import { useFavoriteRoom } from '@/hooks/useFilter';
+
 const HotelRoomFilter = () => {
   const {
     filterState,
     rooms,
+    pagination,
+    handlePageChange,
     loading: roomsLoading,
     error: roomsError,
     openFacilities,
@@ -37,7 +39,7 @@ const HotelRoomFilter = () => {
   const { handleAdd, popupRoomId, handleDelete } = useFavoriteRoom();
 
   const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
-  const navigate = useNavigate(); // Khởi tạo useNavigate
+  const navigate = useNavigate();
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value) || 0;
@@ -228,45 +230,34 @@ const HotelRoomFilter = () => {
             ) : (
               <div className="space-y-4">
                 {rooms.map((room) => (
-                  <div key={room.room_id} className="relative">
-                    {popupRoomId === room.room_id && (
-                      <div className="absolute top-12 right-[640px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
-                        <div className="text-black text-xs font-bold mb-1">
-                          Added to favorites
-                        </div>
-                        <Button
-                          className="w-36 h-8 text-xs font-normal bg-root-primary-500 text-white hover:bg-root-primary-400 rounded-sm"
-                          onClick={() => navigate('/user/favouriteRooms')}
-                        >
-                          View favorites →
-                        </Button>
-                      </div>
-                    )}
-                    <Card
-                      variant="horizontal"
-                      imageUrl={
-                        room.images?.[0]
-                          ? `http://localhost:8000${room.images[0]}`
-                          : '/placeholder.jpg'
-                      }
-                      name={room.name}
-                      description={room.description}
-                      price={room.price.toString()}
-                      roomType={room.roomType}
-                      roomLevel={room.roomLevel}
-                      floor={room.floor}
-                      maxPeople={room.max_people}
-                      finalPrice={parseFloat(room.final_price)}
-                      deal={room.deal}
-                      amenities={room.amenities}
-                      roomId={room.room_id}
-                      onClick={() => handleCardClick(room.room_id)}
-                      onAdd={async () => handleAdd(room.room_id)}
-                      onRemove={async () => handleDelete(room.room_id)}
-                      className="cursor-pointer"
-                    />
-                  </div>
+                  <Card
+                    key={room.room_id}
+                    variant="horizontal"
+                    imageUrl={
+                      room.images?.[0]
+                        ? `http://localhost:8000${room.images[0]}`
+                        : '/placeholder.jpg'
+                    }
+                    name={room.name}
+                    description={room.description}
+                    price={room.price.toString()}
+                    roomType={room.roomType}
+                    roomLevel={room.roomLevel}
+                    floor={room.floor}
+                    maxPeople={room.max_people}
+                    finalPrice={parseFloat(room.final_price)}
+                    deal={room.deal}
+                    amenities={room.amenities}
+                    onClick={() => handleCardClick(room.room_id)} 
+                    className="cursor-pointer"
+                  />
                 ))}
+                {/* Phân trang */}
+                <Pagination
+                  currentPage={pagination.currentPage}
+                  totalPages={pagination.totalPages}
+                  onPageChange={handlePageChange}
+                />
               </div>
             )}
           </div>
