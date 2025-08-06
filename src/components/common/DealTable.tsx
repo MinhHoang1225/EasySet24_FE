@@ -52,7 +52,7 @@ export default function DealTable({
                   {Number.isInteger(deal.discount_rate * 100)
                     ? deal.discount_rate * 100
                     : (deal.discount_rate * 100).toFixed(2)
-                  }%
+                  }% off
                 </td>
                 <td className="px-4 py-2">
                   <span

@@ -134,7 +134,7 @@ export default function RatePage() {
   };
 
   return (
-    <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full">
+    <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full h-full">
       <div className="flex items-center justify-between">
         <div className="space-x-2">
           {["Ongoing", "Finished", "New"].map(renderStatusButton)}

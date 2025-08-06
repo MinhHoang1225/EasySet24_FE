@@ -26,6 +26,7 @@ export const updateUser = async (id: number, data: FormData | Partial<UserData>)
 export const getUser = async (id: number): Promise<UserData> => {
   const res = await api.get(`/api/users/${id}`);
   console.log("💬 API response", res.data);
+  window.dispatchEvent(new Event("userUpdated"));
   return res.data;
 };
 

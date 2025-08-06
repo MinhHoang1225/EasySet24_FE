@@ -17,7 +17,6 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
   const [formData, setFormData] = useState(() => {
     const isAddMode = !initialData.deal_id;
 
-    // discount_rate_input để hiển thị trên UI (0-100)
     const discount_rate_input =
       initialData.discount_rate !== undefined
         ? (initialData.discount_rate * 100).toString()
@@ -48,18 +47,15 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
     const { name, value } = e.target;
 
     if (name === "discount_rate") {
-      // Cho phép số + 1 dấu chấm
       let cleaned = value.replace(/[^0-9.]/g, "");
       const parts = cleaned.split(".");
       if (parts.length > 2) {
         cleaned = parts[0] + "." + parts.slice(1).join("");
       }
 
-      // Giới hạn 0-100
       let num = parseFloat(cleaned);
       if (!isNaN(num) && num > 100) cleaned = "100";
 
-      // ✅ Làm tròn khi lưu discount_rate để tránh lỗi 3.5000000000000004
       setFormData((prev) => ({
         ...prev,
         discount_rate_input: cleaned,
@@ -77,7 +73,7 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
 
   const handleDateChange = (name: "start_date" | "end_date", date: Date | null) => {
     if (!date) return
-    const isoDate = date.toISOString().split("T")[0] // yyyy-MM-dd
+    const isoDate = date.toISOString().split("T")[0]
     setFormData((prev) => ({
       ...prev,
       [name]: isoDate,
@@ -109,7 +105,7 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
         />
       </div>
 
-      {/* Status (readonly) */}
+      {/* Status */}
       <div>
         <label className="block text-sm mb-1">Status</label>
         <Input
@@ -133,6 +129,8 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
           placeholderText="dd/mm/yyyy"
           className="w-full border rounded px-3 py-2 text-sm"
           dropdownMode="select"
+          minDate={new Date()} // Không nhỏ hơn hôm nay
+          maxDate={formData.end_date ? new Date(formData.end_date) : undefined} // Không lớn hơn end_date
         />
       </div>
 
@@ -144,7 +142,7 @@ export default function DealForm({ initialData = {}, onSave, onCancel }: Props) 
           onChange={(date) => handleDateChange("end_date", date)}
           dateFormat="dd/MM/yyyy"
           placeholderText="dd/mm/yyyy"
-          minDate={formData.start_date ? new Date(formData.start_date) : new Date()}
+          minDate={formData.start_date ? new Date(formData.start_date) : new Date()} // Không nhỏ hơn start_date
           className="w-full border rounded px-3 py-2 text-sm"
           dropdownMode="select"
         />

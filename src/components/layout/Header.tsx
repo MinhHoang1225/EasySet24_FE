@@ -20,26 +20,40 @@ const Header: React.FC = () => {
   const [user, setUser] = useState<ApiUser | null>(null);
   const token = getAccessToken();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const localUser = localStorage.getItem("user") || sessionStorage.getItem("user");
-        if (!localUser) return;
+useEffect(() => {
+  const fetchUser = async () => {
+    try {
+      const localUser = localStorage.getItem("user") || sessionStorage.getItem("user");
+      if (!localUser) return;
 
-        const parsed = JSON.parse(localUser);
-        const userId = parsed.user_id || parsed.id;
-        if (!userId) return;
+      const parsed = JSON.parse(localUser);
+      const userId = parsed.user_id || parsed.id;
+      if (!userId) return;
 
-        const res = await getUser(userId); // API trả về object user
-        console.log("User fetched:", res);
-        setUser(res);
-      } catch (err) {
-        console.error("❌ Lỗi lấy user:", err);
-      }
-    };
+      const res = await getUser(userId);
+      console.log("User fetched:", res);
+      setUser(res);
+    } catch (err) {
+      console.error("❌ Lỗi lấy user:", err);
+    }
+  };
 
+  // Gọi lần đầu khi load
+  fetchUser();
+
+  // 🔹 Lắng nghe sự kiện "userUpdated" để refetch
+  const handleUserUpdated = () => {
+    console.log("🔄 Refetch user after update...");
     fetchUser();
-  }, []);
+  };
+
+  window.addEventListener("userUpdated", handleUserUpdated);
+
+  return () => {
+    window.removeEventListener("userUpdated", handleUserUpdated);
+  };
+}, []);
+
 
   return (
     <header className="shadow-sm bg-neutral-100">
