@@ -44,13 +44,13 @@ export default function LoginForm() {
       setGeneralError("");
 
       const res = await login(data);
-      const { user, accessToken: token } = res;
+      const { user, accessToken: token,refreshToken } = res;
 
       if (!user || !token) {
         throw new Error("Invalid login response from server");
       }
 
-      setAuthStorage(token, user, data.rememberMe ?? false);
+      setAuthStorage(token, user,refreshToken, data.rememberMe ?? false);
 
       if (user.role === UserRole.ADMIN) {
         navigate("/admin/dashboard");

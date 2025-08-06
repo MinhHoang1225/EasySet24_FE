@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -52,9 +52,13 @@ const HotelRoomFilter = () => {
     const value = Number(e.target.value) || 1000;
     updateMaxPrice(value);
   };
+// truyền param cho RoomDetail
+  const location = useLocation();
 
   const handleCardClick = (roomId: number) => {
-    navigate(`/rooms/${roomId}`);
+    const currentQueryString = location.search || '';
+    console.log('Navigate to:', `/rooms/${roomId}${currentQueryString}`);
+    navigate(`/rooms/${roomId}${currentQueryString}`);
   };
 
   return (

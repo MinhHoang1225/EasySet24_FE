@@ -18,6 +18,7 @@ import { changePassword } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
+import Loading from '@/components/common/Loading';
 
 const schema = z
   .object({
@@ -46,12 +47,12 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
     resolver: zodResolver(schema),
   });
 
-  const [loading, setLoading] = useState(false);
+  const [isloading, setIsLoading] = useState(false);
   const user = getCurrentUser();
   const { toast } = useToast();
 
   const handleSubmit = async (values: FormData) => {
-    setLoading(true);
+    setIsLoading(true);
     try {
       await changePassword({
         userId: user?.id,
@@ -67,7 +68,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
       onOpenChange(false);
     } catch (err) {
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -126,8 +127,8 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? 'Saving...' : 'Save'}
+              <Button type="submit" disabled={isloading}>
+                {isloading ? <Loading variant='spinner' size='md'></Loading> : 'Save'}
               </Button>
             </div>
           </form>

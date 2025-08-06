@@ -17,6 +17,7 @@ import { requestEmailChange } from '@/services/auth';
 import { EmailVerifyModal } from './EmailVerifyModal';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import Loading from '@/components/common/Loading';
 
 const EmailSchema = z.object({
   currentEmail: z.string().email('Invalid current email'),
@@ -38,7 +39,9 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
 
   const [isEmailVerifyModalOpen, setIsEmailVerifyModalOpen] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string>('');
-  const { toast } = useToast(); // ✅ dùng toast từ shadcn
+  const [isloading, setIsLoading] = useState(false);
+
+  const { toast } = useToast();
 
   const form = useForm<EmailFormValues>({
     resolver: zodResolver(EmailSchema),
@@ -49,9 +52,9 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
   });
 
   const handleSubmit = async (values: EmailFormValues) => {
+    setIsLoading(true);
     try {
       await requestEmailChange({ userId: user.id, ...values });
-
       toast({
         title: 'Verification Sent',
         description: 'A verification code has been sent to your new email.',
@@ -59,9 +62,10 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
       setTimeout(() => {
         setPendingEmail(values.newEmail);
         setIsEmailVerifyModalOpen(true);
-      },100);
+      }, 100);
     } catch (err) {
     }
+  setIsLoading(false);
   };
 
   return (
@@ -100,8 +104,8 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full">
-                Send Verification
+              <Button type="submit" className="w-full" disabled={isloading}>
+                {isloading ? <Loading variant="spinner" size="md" /> : ' Send Verification'}
               </Button>
             </form>
           </Form>
