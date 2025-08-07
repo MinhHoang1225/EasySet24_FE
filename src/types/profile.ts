@@ -6,6 +6,14 @@ export interface HotelFeedback {
   submitted_at: string;
 }
 
+export interface RoomFeedback {
+  room_id: number;
+  room_name: string;
+  booking_detail_id: number;
+  room_description: string;
+  rating: number;
+  comment: string;
+}
 export interface Favorite {
   total_room: number;
   room_name: string;
@@ -25,5 +33,3 @@ export interface Pagination{
   totalPages: number;
   totalItems: number;
 }
-
-
