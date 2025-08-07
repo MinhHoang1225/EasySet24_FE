@@ -5,8 +5,8 @@ import { RoomData } from '@/types/room';
 type RoomDetailState = {
   room: RoomData | null;
   guest: number;
-  checkInDate: string;
-  checkOutDate: string;
+  checkInDate: string | null;
+  checkOutDate: string| null;
 };
 
 const initialState: RoomDetailState = getRoomDetailFromLocalStorage() || {

@@ -54,14 +54,15 @@ export default function RoomDetailPage() {
   const handleBookNow = () => {
     if (!room) return;
 
-    if (!checkInDate || !checkOutDate) {
-      toast({
-        title: 'Missing dates',
-        description: 'Please select check-in and check-out dates.',
-        variant: 'destructive',
-      });
-      return;
-    }
+    // if (!checkInDate || !checkOutDate) {
+    //   toast({
+    //     title: 'Missing dates',
+    //     description: 'Please select check-in and check-out dates.',
+    //     variant: 'destructive',
+    //   });
+    //   return;
+    // }
+    
     setIsSubmitting(true);
 
     const bookingInfo = {
