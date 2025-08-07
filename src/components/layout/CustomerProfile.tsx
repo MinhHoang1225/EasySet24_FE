@@ -30,9 +30,9 @@ interface ApiUser {
 
 const menuItems: MenuItemProps[] = [
   { icon: User, label: "My Account", href: "/user/profile" },
-  { icon: CreditCard, label: "Payments", href: "/user/payment" },
+  { icon: CreditCard, label: "Booking History", href: "/user/bookingHistories" },
+  { icon: CreditCard, label: "Favorite Rooms", href: "/user/favouriteRooms" },
   { icon: Settings, label: "Settings", href: "/user/settings" },
-  { icon: HelpCircle, label: "Support", href: "/support" },
 ];
 
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (
