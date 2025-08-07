@@ -22,7 +22,7 @@ const TimelineHeader: React.FC<TimelineHeaderProps> = ({
             </button>
           ))}
         </div>
-        <button className="flex items-center px-4 py-2 space-x-2 text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700">
+        <button className="flex items-center px-4 py-2 space-x-2 text-white transition-colors rounded-lg bg-adminLayout-primary-500 hover:bg-blue-700">
           <Plus size={16} />
           <span>Create booking</span>
         </button>

@@ -21,9 +21,9 @@ const formSchema = z.object({
   status: z.string({ required_error: 'Select status' }),
   description: z.string().max(500).optional(),
   amenities: z.array(z.string()).optional(),
-  room_type_id: z.string({ required_error: 'Select room type' }),
-  room_level_id: z.string({ required_error: 'Select room level' }),
-  floor_id: z.string({ required_error: 'Select room level' }),
+  room_type_id: z.string().min(1, 'Select room type'),
+  room_level_id: z.string().min(1, 'Select room level'),
+  floor_id: z.string().min(1, 'Select floor'),
   images: z.any().optional(),
   image_urls: z.array(z.string()).optional(),
 });
@@ -111,20 +111,25 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
     setNewImages((prev) => [...prev, ...Array.from(files)]);
   };
 
-  const onSubmit = (data: FormValues) => {
-    onSave({
-      ...data,
-      image_urls: oldImages,
-      images: newImages,
-      room_type_id: String(Number(data.room_type_id)),
-      room_level_id: String(Number(data.room_level_id)),
-      floor_id: String(Number(data.floor_id)),
-      amenities: Array.isArray(data.amenities) ? data.amenities.filter(Boolean) : [],
-      status: 'available',
-      name: String(data.name).trim(),
-      description: String(data.description || ''),
-    });
-    onClose();
+  const onSubmit = async (data: FormValues) => {
+    try {
+      await onSave({
+        ...data,
+        image_urls: oldImages,
+        images: newImages,
+        room_type_id: String(Number(data.room_type_id)),
+        room_level_id: String(Number(data.room_level_id)),
+        floor_id: String(Number(data.floor_id)),
+        amenities: Array.isArray(data.amenities) ? data.amenities.filter(Boolean) : [],
+        status: 'available',
+        name: String(data.name).trim(),
+        description: String(data.description || ''),
+      });
+      onClose();
+    } catch (error: any) {
+      const message = error?.response?.data?.message || 'Something went wrong';
+      form.setError('name', { message });
+    }
   };
 
   const getImageUrl = (url: string) => {
