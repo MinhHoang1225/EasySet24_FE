@@ -161,3 +161,14 @@ export interface FilteredRoom extends Room {
     final_price: number;
   } | null;
 }
+
+export interface RoomAvailable {
+  id: number;
+  name: string;
+  roomType: string;
+  roomLevel: string;
+  floor: number;
+  amenities: { name: string }[];
+  price: number;
+  status: string;
+}
