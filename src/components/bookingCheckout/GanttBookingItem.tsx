@@ -15,8 +15,8 @@ const GanttBookingItem: React.FC<GanttBookingItemProps> = ({
   const handleMouseEnter = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     onClick(booking, {
-      x: rect.left + rect.width / 2,
-      y: rect.top - 10,
+      x: rect.left + position.left + position.width / 2,
+      y: rect.top,
     });
   };
 

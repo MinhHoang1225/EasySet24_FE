@@ -25,7 +25,7 @@ export const getBookingPosition = (
     return null;
   }
 
-  const dayWidth = 100;
+  const dayWidth = 90;
 
   const startOfCurrentDate = new Date(currentStartDate);
   startOfCurrentDate.setHours(0, 0, 0, 0);

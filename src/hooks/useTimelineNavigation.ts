@@ -18,7 +18,7 @@ export const useTimelineNavigation = (): UseTimelineNavigationReturn => {
 
   const navigateDate = (direction: NavigationDirection) => {
     const newDate = new Date(currentStartDate);
-    const offset = direction === 'prev' ? -5 : 5;
+    const offset = direction === 'prev' ? -7 : 7;
     newDate.setDate(currentStartDate.getDate() + offset);
     setCurrentStartDate(newDate);
   };

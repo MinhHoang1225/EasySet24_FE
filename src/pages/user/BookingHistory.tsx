@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { getUserBookings } from '@/services/bookingService';
 import { BookingDetail } from '@/types/booking';
 import { useEffect, useState } from 'react';
+import { API_URL } from '@/lib/axios';
 
 export default function BookingHistory() {
   const [bookings, setBookings] = useState<BookingDetail[]>([]);
@@ -42,10 +43,10 @@ export default function BookingHistory() {
   };
 
   return (
-    <Card className="space-y-6 p-5">
-      <div className="flex justify-between items-center">
+    <Card className="p-5 space-y-6">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-bold text-lg">Booking History</h2>
+          <h2 className="text-lg font-bold">Booking History</h2>
           <p className="text-sm text-gray-600">Manage your past and upcoming reservations</p>
         </div>
 
@@ -70,7 +71,7 @@ export default function BookingHistory() {
             <Card
               key={booking.booking_id}
               variant="history"
-              imageUrl={`http://localhost:8000${room.room_image || '/placeholder.jpg'}`}
+              imageUrl={`${API_URL}${room.room_image || '/placeholder.jpg'}`}
               name={room.room_name}
               roomLevel={room.room_level}
               finalPrice={booking.total_discounted_price}

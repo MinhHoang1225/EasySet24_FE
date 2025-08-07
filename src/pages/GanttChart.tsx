@@ -20,6 +20,12 @@ const GanttChart: React.FC = () => {
     }
   };
 
+  // Tính vị trí dòng "Today"
+  const todayOffset = Math.floor(
+    (today.getTime() - currentStartDate.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const todayLeft = todayOffset >= 0 && todayOffset <= 11 ? todayOffset * 90 : -9999;
+
   if (loading) {
     return <div className="p-6 text-gray-600">Loading...</div>;
   }
@@ -30,25 +36,19 @@ const GanttChart: React.FC = () => {
 
   return (
     <div className="flex-1 p-6 bg-gray-50">
-      {/* Header */}
       <TimelineHeader
         currentStartDate={currentStartDate}
         days={days}
         today={today}
         onNavigateDate={navigateDate}
       />
-
-      {/* Gantt Chart */}
-      <div className="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm ">
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
         <div className="relative min-h-96">
-          {/* Grid Background */}
           <div className="absolute inset-0 grid grid-cols-12">
             {Array.from({ length: 12 }).map((_, index) => (
               <div key={index} className="border-r border-gray-100 last:border-r-0" />
             ))}
           </div>
-
-          {/* Bookings */}
           <div className="relative p-4 space-y-3">
             {bookings.length === 0 ? (
               <div className="py-10 text-center text-gray-500">No bookings available</div>
@@ -64,24 +64,20 @@ const GanttChart: React.FC = () => {
               ))
             )}
           </div>
-
-          {/* Today Line */}
           <div
             className="absolute inset-y-0 bg-blue-500 w-0.5 opacity-50"
             style={{
-              left: `${(today.getDate() - currentStartDate.getDate()) * ((100 / 12) * 12)}px`,
+              left: `${todayLeft}px`,
             }}
           >
             <div className="absolute top-0 w-3 h-3 bg-blue-500 rounded-full -left-1"></div>
           </div>
         </div>
       </div>
-
-      {/* Booking Tooltip */}
       <BookingTooltip
         booking={hoveredBooking}
         visible={!!hoveredBooking}
-        position={tooltipPosition}
+        position={tooltipPosition}  
       />
     </div>
   );

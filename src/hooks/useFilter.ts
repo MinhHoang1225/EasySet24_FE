@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { debounce } from 'lodash';
 import { useToast } from '@/hooks/use-toast';
 import { addFavoriteRoom, deleteFavoriteRoom } from '@/services/profile';
+import { API_URL } from '@/lib/axios';
 import {
   RoomWithDetails,
   RoomListResponse,
@@ -232,7 +233,7 @@ const useRoomFilter = () => {
         console.log('API Query String:', queryString);
 
         const response = await axios.get<RoomListResponse>(
-          `http://localhost:8000/api/rooms/filter?${queryString}`
+          `${API_URL}/api/rooms/filter?${queryString}`
         );
         setRooms(response.data.data.rooms);
         setPagination({

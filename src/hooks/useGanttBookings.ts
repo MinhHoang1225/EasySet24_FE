@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Booking, UseBookingDataReturn, BookingStatus } from '../types/gantt';
+import { API_URL } from '@/lib/axios';
 
 export const useGanttBookings = (): UseBookingDataReturn => {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -9,7 +10,7 @@ export const useGanttBookings = (): UseBookingDataReturn => {
   useEffect(() => {
     const fetchBookings = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/bookings/all');
+        const response = await fetch(`${API_URL}/api/bookings/all`);
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -23,7 +24,6 @@ export const useGanttBookings = (): UseBookingDataReturn => {
         if (!Array.isArray(result.data)) {
           throw new Error('Invalid API response: data is not an array');
         }
-
 
         const mappedBookings: Booking[] = result.data
           .filter((item: any, index: number) => {

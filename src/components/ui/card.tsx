@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
 import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
+import { API_URL } from '@/lib/axios';
 
 const Card = React.forwardRef<
   HTMLDivElement,
@@ -142,7 +143,7 @@ const Card = React.forwardRef<
         >
           {deal && deal.discount_rate > 0 && (
             <img
-              src="/public/assets/images/offer-tag.png"
+              src={`/public/assets/images/offer-tag.png`}
               alt="Offer Tag"
               className="absolute -top-2.5 -right-6 w-[147.32px] h-[150px] z-30"
             />
@@ -181,7 +182,7 @@ const Card = React.forwardRef<
                     className="flex items-center gap-2 text-sm text-gray-600"
                   >
                     <img
-                      src={`http://localhost:8000${a.icon}`}
+                      src={`${API_URL}${a.icon}`}
                       alt={a.name}
                       className="object-contain w-5 h-5"
                       onError={(e) => {
@@ -225,7 +226,7 @@ const Card = React.forwardRef<
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2 px-2 py-2 mt-1 rounded-sm bg-root-primary-500">
                       <img
-                        src="/public/assets/images/bill.png"
+                        src={`${API_URL}/public/assets/images/bill.png`}
                         alt="Deal Icon"
                         className="object-contain w-5 h-5"
                         onError={(e) => {
@@ -239,7 +240,7 @@ const Card = React.forwardRef<
                     {deal.start_date && deal.end_date && (
                       <div className="flex items-center gap-1 text-xs text-gray-500">
                         <img
-                          src="/public/assets/images/time.png"
+                          src={`${API_URL}/public/assets/images/time.png`}
                           alt="Calendar Icon"
                           className="object-contain w-4 h-4"
                           onError={(e) => {
@@ -402,13 +403,13 @@ const Card = React.forwardRef<
 
                   <div className="relative group">
                     {bookingstatus === 'checked_out' && !hasFeedback ? (
-                      <button className="px-4 py-2 text-white bg-root-primary-500 rounded-lg flex items-center gap-2">
+                      <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500">
                         <MessageSquare size={18} />
                         <span className="font-medium">Add Feedback</span>
                       </button>
                     ) : (
                       <>
-                        <button className="px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed flex items-center gap-2">
+                        <button className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">
                           <MessageSquare size={18} />
                           <span className="font-medium">Your Feedback</span>
                         </button>

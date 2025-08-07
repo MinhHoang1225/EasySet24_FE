@@ -9,8 +9,8 @@ const BookingTooltip: React.FC<BookingTooltipProps> = ({ booking, visible, posit
       className="fixed z-50 p-3 bg-white border border-gray-300 rounded-lg shadow-lg pointer-events-none"
       style={{
         left: `${position.x}px`,
-        top: `${position.y}px`,
-        transform: 'translateX(-50%) translateY(-100%)',
+        top: `${position.y - 10}px`,
+        transform: 'translateX(-50%) translateY(-100%)', 
         maxWidth: '280px',
       }}
     >
@@ -44,7 +44,7 @@ const BookingTooltip: React.FC<BookingTooltipProps> = ({ booking, visible, posit
           </span>
         </div>
       </div>
-      {/* Tooltip arrow */}
+      {/* Tooltip arrow pointing down */}
       <div
         className="absolute w-0 h-0 border-t-4 border-l-4 border-r-4 border-transparent left-1/2 top-full border-t-white"
         style={{ transform: 'translateX(-50%)' }}
