@@ -15,7 +15,7 @@ const AccountSecuritySettings: React.FC = () => {
       onClick: () => setIsEmailModalOpen(true),
     },
     {
-      label: 'Password',
+      label: 'Change Password',
       onClick: () => setIsPasswordModalOpen(true),
     },
   ];
@@ -36,10 +36,10 @@ const AccountSecuritySettings: React.FC = () => {
             <Button
               key={label}
               variant="profile"
-              className="border border-root-gray-500 w-full"
+              className="justify-between w-full px-4 py-6 border border-root-grey-300 text-root-grey-500"
               onClick={onClick}
             >
-              <span className="flex items-start justify-between w-full">
+              <span className="flex items-start justify-between gap-20 w-full text-left font-normal text-black font-base">
                 {label}
                 <ChevronRight />
               </span>
