@@ -16,16 +16,17 @@ import { BookingFormValues } from '@/pages/user/BookingCheckout';
 import { Button } from '../ui/button';
 import { ChevronRight, Pencil } from 'lucide-react';
 import { getUser } from '@/services/profile';
-import { getCurrentUser } from '@/lib/auth';
+import { getAccessToken, getCurrentUser } from '@/lib/auth';
 import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '@/redux/store';
+import { fetchUser } from '@/redux/userSlice';
+import { API_URL } from '@/constants/api';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
 }
 export default function GuestInfoCard({ form }: GuestInfoCardProps) {
-  const [user, setUser] = useState<any>(null);
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
 
   const mainGuestOptions = [
     {
@@ -39,32 +40,25 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
       label: 'Booking is for someone else',
     },
   ];
+  const dispatch = useAppDispatch();
+  const { data: user, loading } = useAppSelector((state) => state.user);
+  const token = getAccessToken();
+
+  // Lấy user nếu chưa có
+  useEffect(() => {
+    if (token && !user) {
+      dispatch(fetchUser());
+    }
+  }, [dispatch, token, user]);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const user=getCurrentUser();
-        if (!user) throw new Error('User not found in storage');
-
-        const id = user?.id;
-        if (!id) throw new Error('Invalid user ID');
-
-        const data = await getUser(id); 
-        setUser(data);
-
-        form.setValue('firstName', data.first_name || '');
-        form.setValue('lastName', data.last_name || '');
-        form.setValue('email', data.email || '');
-        form.setValue('phone', data.phone || '');
-      } catch (error) {
-        console.error('Failed to load user data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, [form]);
+    if (user) {
+      form.setValue('firstName', user.first_name || '');
+      form.setValue('lastName', user.last_name || '');
+      form.setValue('email', user.email || '');
+      form.setValue('phone', user.phone || '');
+    }
+  }, [user, form]);
 
   return (
     <Form {...form}>
@@ -72,27 +66,30 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
         <div className="flex justify-between items-start">
           <div className="flex gap-2 items-center">
             <img
-              src={user?.avatar || '/assets/images/avatar.png'}
+              src={user?.avatar_url ? `${API_URL}${user.avatar_url}` : '/assets/images/avatar.png'}
               alt="avatar"
               className="h-10 w-10 rounded-full object-cover"
             />
             <div>
-              <p className="text-sm font-medium">{user?.name}</p>
+              <p className="text-sm font-medium">
+                {' '}
+                {user.first_name} {user.last_name}
+              </p>
               <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
             </div>
           </div>
-            <Button
-              variant="outline"
-              type="button"
-              className="justify-between"
-              onClick={() => {
+          <Button
+            variant="outline"
+            type="button"
+            className="justify-between"
+            onClick={() => {
               navigate('/user/bookingHistories');
-              }}
-            >
-              <span className="flex items-center gap-1">
+            }}
+          >
+            <span className="flex items-center gap-1">
               Booking history <ChevronRight className="h-4 w-4" />
-              </span>
-            </Button>
+            </span>
+          </Button>
         </div>
         <FormField
           control={form.control}
@@ -125,21 +122,15 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
           )}
         />
         <div className="mt-4 relative">
-          <h2 className="text-lg font-bold">Enter your Information</h2>
-          <p className="text-md">Make sure the information in your profile is correct.</p>
-          <Button variant="outline" type="button" className=" border-none absolute right-0 top-8">
-            <span className="flex gap-1">
-              <Pencil />
-              Edit profile
-            </span>
-          </Button>
+          <h2 className="text-lg font-bold">Edit your Information</h2>
+          <p className="text-md">Make sure the information in your profile below is correct.</p>
         </div>
       </Card>
 
       <Card>
         <CardContent className="space-y-4 pt-4">
           <div>
-            <Label className="font-bold">Full Name</Label>
+            <Label className="font-medium">Full Name</Label>
             <div className="flex gap-4">
               <FormField
                 control={form.control}

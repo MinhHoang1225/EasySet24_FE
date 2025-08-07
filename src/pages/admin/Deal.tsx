@@ -12,6 +12,7 @@ import {
   deleteDeal,
   getDealsByStatus,
 } from "@/services/deal";
+import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
 
 export default function RatePage() {
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -29,6 +30,7 @@ export default function RatePage() {
   const [page, setPage] = useState(pageFromURL);
   const limit = limitFromURL;
   const [totalPages, setTotalPages] = useState(1);
+  const [dealToDelete, setDealToDelete] = useState<number | null>(null);
 
   const fetchData = async (pageNum = 1, status = statusFilter) => {
     setLoading(true);
@@ -90,7 +92,6 @@ export default function RatePage() {
   };
 
   const handleDelete = async (deal_id: number) => {
-    if (!confirm("Delete this deal?")) return;
     try {
       await deleteDeal(deal_id);
       if (deals.length === 1 && page > 1) {
@@ -158,7 +159,7 @@ export default function RatePage() {
               setEditingDeal(deal)
               setShowEditForm(true)
             }}
-            onDelete={handleDelete}
+            onDelete={(id) => setDealToDelete(id)}
             currentPage={page}
             totalPages={totalPages}
             onPageChange={setPage}
@@ -179,6 +180,18 @@ export default function RatePage() {
           }}
           onSubmit={handleEdit}
           deal={editingDeal}
+        />
+        <ConfirmDeleteDialog
+          open={dealToDelete !== null}
+          onConfirm={async () => {
+            if (dealToDelete !== null) {
+              await handleDelete(dealToDelete);
+              setDealToDelete(null);
+            }
+          }}
+          onCancel={() => setDealToDelete(null)}
+          title="Delete Deal"
+          description="Are you sure you want to delete this deal? This action cannot be undone."
         />
       </div>
     );

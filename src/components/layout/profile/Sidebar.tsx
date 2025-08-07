@@ -16,7 +16,7 @@ import { removeAuthData } from '@/lib/auth';
 
 const navItems = [
   { icon: <User size={16} />, text: 'My Account', to: '/user/profile' },
-  { icon: <Notebook size={16} />, text: 'Booking histories', to: '/user/bookingHistories' },
+  { icon: <Notebook size={16} />, text: 'Booking Histories', to: '/user/bookingHistories' },
   { icon: <Heart size={16} />, text: 'Favourite Rooms', to: '/user/favouriteRooms' },
   { icon: <Sliders size={16} />, text: 'Preferences', to: '/user/preferences' },
   { icon: <CreditCard size={16} />, text: 'Payment', to: '/user/payment' },
