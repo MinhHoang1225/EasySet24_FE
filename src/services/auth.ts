@@ -1,5 +1,7 @@
+import axios from 'axios';
 import api from './api';
 import type { LoginPayload, LoginResponse, RegisterPayload, RegisterResponse } from "@/types/auth";
+import { API_URL } from '@/constants/api';
 
 export const login = async (data: LoginPayload): Promise<LoginResponse> => {
   const res = await api.post('/api/login', data);

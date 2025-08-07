@@ -1,5 +1,5 @@
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
 import {
   User,
   CreditCard,
@@ -8,8 +8,11 @@ import {
   LogOut,
   ChevronRight,
   type LucideIcon,
-} from 'lucide-react';
-import { getCurrentUser } from '@/lib/auth';
+} from "lucide-react";
+import { getUser } from "@/services/profile";
+import { API_URL } from "@/constants/api";
+import { removeAuthData } from "@/lib/auth";
+import { useNavigate } from "react-router-dom";
 
 interface MenuItemProps {
   icon: LucideIcon;
@@ -17,11 +20,19 @@ interface MenuItemProps {
   href: string;
 }
 
+interface ApiUser {
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  avatar_url?: string;
+}
+
 const menuItems: MenuItemProps[] = [
-  { icon: User, label: 'My Account', href: '/user/profile' },
-  { icon: CreditCard, label: 'Payments', href: '/user/payment' },
-  { icon: Settings, label: 'Settings', href: '/user/settings' },
-  { icon: HelpCircle, label: 'Support', href: '/support' },
+  { icon: User, label: "My Account", href: "/user/profile" },
+  { icon: CreditCard, label: "Payments", href: "/user/payment" },
+  { icon: Settings, label: "Settings", href: "/user/settings" },
+  { icon: HelpCircle, label: "Support", href: "/support" },
 ];
 
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (
@@ -38,20 +49,59 @@ const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (
 );
 
 export default function CustomerProfile() {
-  const user = getCurrentUser();
+  const [user, setUser] = useState<ApiUser | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const localUser =
+          localStorage.getItem("user") || sessionStorage.getItem("user");
+        if (!localUser) return;
+
+        const parsed = JSON.parse(localUser);
+        const userId = parsed.user_id || parsed.id;
+        if (!userId) return;
+
+        const res = await getUser(userId);
+        setUser(res);
+      } catch (err) {
+        console.error("❌ Lỗi lấy user:", err);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const onLogout = () => {
+    removeAuthData();
+    navigate("/login");
+  };
 
   return (
     <Card className="w-full max-w-xs sm:max-w-sm md:w-[250px] rounded-none overflow-visible mx-auto">
       {/* Avatar + Email */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <img
-          src="./public/assets/images/avatar.png"
+          src={
+            user?.avatar_url
+              ? `${API_URL}${user.avatar_url}`
+              : "/public/assets/images/avatar.png"
+          }
           alt="avatar"
           className="object-cover w-12 h-12 rounded-full"
         />
-        <p className="text-sm font-medium text-gray-700 break-all">
-          {user?.email || 'Anna carina@gmail.com'}
+        <p
+          className="text-sm font-medium text-gray-700 break-all"
+          title={user?.email}
+        >
+          {user?.email
+            ? user.email.length > 19
+              ? user.email.slice(0, 17) + "..."
+              : user.email
+            : "No email"}
         </p>
+
       </div>
 
       <div className="border-t" />
@@ -66,13 +116,13 @@ export default function CustomerProfile() {
       <div className="border-t" />
 
       {/* Sign out */}
-      <a
-        href="/logout"
+      <button
+        onClick={onLogout}
         className="w-full px-4 py-3 text-[#07689F] hover:bg-[#07689F] hover:text-white flex items-center gap-3 text-sm font-semibold transition-colors duration-200"
       >
         <LogOut className="w-5 h-5" />
         <span>Sign Out</span>
-      </a>
+      </button>
     </Card>
   );
 }

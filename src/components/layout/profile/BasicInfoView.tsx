@@ -63,7 +63,7 @@ const BasicInfoView = ({ data, onEdit }: Props) => {
           </div>
           <div>
             <p className="text-l font-bold">Email</p>
-            <p className="text-base font-medium text-root-gray-600">
+            <p className="text-base font-medium text-root-gray-600" title={data?.email}>
               {data.email.length > 35 ? data.email.slice(0, 35) + "..." : data.email}
             </p>
           </div>

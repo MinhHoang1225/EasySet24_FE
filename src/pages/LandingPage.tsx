@@ -1,56 +1,16 @@
 import React, { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchBar from '@/components/common/SearchBar';
-import { Button } from '@/components/ui/button';
-import clsx from 'clsx';
+import { Card } from '@/components/ui/card';
+import Loading from '@/components/common/Loading';
+import { motion } from 'framer-motion';
 import { RoomSearchFormValues } from '@/types/index';
-import { RoomLevel, DEALS } from '@/constants/rooms';
-
-const offers = [
-  {
-    img: './public/assets/images/offer-1.png',
-    label: DEALS.find((d) => d.id === 'LongLasting')?.label || 'Loyalty Discounts',
-    colSpan: 3,
-  },
-  {
-    img: './public/assets/images/offer-2.png',
-    label: DEALS.find((d) => d.id === 'EarlyBird')?.label || 'Early Booking Discounts',
-    colSpan: 6,
-  },
-  {
-    img: './public/assets/images/offer-3.png',
-    label: DEALS.find((d) => d.id === 'FlashSale')?.label || 'Last-Minute Deals',
-    colSpan: 3,
-  },
-  {
-    img: './public/assets/images/offer-4.png',
-    label: DEALS.find((d) => d.id === 'FamilyDeal')?.label || 'Family Packages',
-    colSpan: 3,
-  },
-  {
-    img: './public/assets/images/offer-5.png',
-    label: 'Birthday Or Anniversary Specials',
-    colSpan: 6,
-  },
-  { img: './public/assets/images/offer-6.png', label: 'Referral Programs', colSpan: 3 },
-];
-
-const comparisonItems = [
-  {
-    image: './public/assets/images/compare-left.png',
-    title:
-      'Booking offers with the highest reviews. Cheshire Hotels, offering a benchmark to an exceptional quality.',
-    room_level: RoomLevel.LUXURY,
-  },
-  {
-    image: './public/assets/images/compare-right.png',
-    title: 'Ring in the New Year with iconic moments and unforgettable memories in New York City.',
-    room_level: RoomLevel.VIP,
-  },
-];
+import { useHomepage } from '@/hooks/useHomepage';
+import { Star, MapPin, Users, Award } from 'lucide-react';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const { rooms, topAmenities, topFeedbacks, loading, error } = useHomepage();
 
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
@@ -67,86 +27,252 @@ export default function LandingPage() {
     [navigate]
   );
 
+  const handleCardClick = (roomId: number) => {
+    navigate(`/rooms/${roomId}`);
+  };
+
   return (
-    <div className="font-sans text-gray-800">
-      <SearchBar onSearch={handleSearch} />
-
-      <section className="banner-hotel-search relative h-[400px] md:h-[600px] bg-cover bg-center bg-[url('/assets/images/banner-hotel-search.png')]">
-        <div className="absolute inset-0 flex flex-col justify-between text-white bg-black bg-opacity-30">
-          <div className="flex flex-col items-center justify-center mt-20 text-center">
-            <h2 className="mb-4 text-2xl font-bold text-black md:text-4xl">Why Choose Us?</h2>
-            <Button className="px-6 py-2 text-white rounded-md bg-root-primary-500 hover:bg-root-primary-600">
-              Explore More ➜
-            </Button>
-          </div>
-          <div className="flex justify-center w-full mb-8">
-            <h1 className="text-4xl text-center md:text-6xl">Exclusive Hotel Search!</h1>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-6 special-offers-cards md:px-10">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+      <div className="relative mb-8 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-900/20 to-slate-800/10"></div>
         <img
-          src="./public/assets/images/special-offers-cards.png"
-          alt="Special Offers"
-          className="object-cover w-full h-full"
+          src="/assets/images/banner-guest.png"
+          alt="Luxury Hotel Experience"
+          className="w-full h-[60vh] object-cover"
         />
-      </section>
 
-      <section className="px-6 py-10 special-offers md:px-10">
-        <h3 className="mb-6 text-xl font-semibold">Special Offers</h3>
-        <div className="grid grid-cols-12 gap-6">
-          {offers.map((offer, idx) => (
-            <div
-              key={idx}
-              className={clsx(
-                'relative group overflow-hidden shadow hover:shadow-lg transition col-span-12',
-                {
-                  'sm:col-span-3': offer.colSpan === 3,
-                  'sm:col-span-6': offer.colSpan === 6,
-                }
-              )}
-            >
-              <img
-                src={offer.img}
-                alt={offer.label}
-                className="w-full h-[180px] sm:h-[200px] md:h-[220px] object-cover"
-              />
-              <Button className="absolute px-3 py-1 text-sm text-white transition bg-blue-600 rounded bottom-3 left-3 hover:bg-blue-700">
-                {offer.label}
-              </Button>
-            </div>
-          ))}
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+            className="max-w-4xl mx-auto"
+          >
+            <h1 className="mb-4 text-4xl font-bold leading-tight text-white md:text-6xl">
+              Discover Your Perfect
+              <span className="block text-transparent bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text">
+                Getaway
+              </span>
+            </h1>
+            <p className="max-w-2xl mx-auto text-lg font-light md:text-xl text-white/90">
+              Experience luxury and comfort in the world's most beautiful destinations
+            </p>
+          </motion.div>
         </div>
-      </section>
+      </div>
 
-      <section className="px-6 py-10 make-a-comparison md:px-10">
-        <h3 className="mb-6 text-xl font-semibold">Make a Comparison</h3>
-        <div className="grid gap-6 md:grid-cols-2">
-          {comparisonItems.map((item, index) => (
-            <div key={index} className="relative overflow-hidden rounded shadow">
-              <img
-                src={item.image}
-                alt={`Comparison ${index + 1}`}
-                className="w-full h-[400px] object-cover"
-              />
-              <div className="absolute inset-0 flex items-end p-4 bg-black/30">
-                <p className="p-6 text-sm font-semibold text-white">
-                  {item.title} ({item.room_level})
+      <div className="container relative z-10 px-4 mx-auto mb-12 -mt-4">
+        <SearchBar onSearch={handleSearch} />
+      </div>
+
+      <div className="container px-4 pb-16 mx-auto">
+        <section className="mb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mb-16 text-center"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 mb-4 text-sm font-medium rounded-full bg-amber-100 text-amber-800">
+              <Award className="w-4 h-4" />
+              Premium Collection
+            </div>
+            <h2 className="mb-4 text-4xl font-bold md:text-5xl text-slate-800">
+              Trending Destinations
+            </h2>
+            <p className="max-w-2xl mx-auto text-xl text-slate-600">
+              Handpicked accommodations in the most sought-after locations
+            </p>
+          </motion.div>
+
+          {error && (
+            <div className="p-4 mb-8 border border-red-200 rounded-lg bg-red-50">
+              <p className="font-medium text-red-600">{error}</p>
+            </div>
+          )}
+
+          <motion.div
+            className="flex flex-wrap justify-center max-w-5xl gap-8 mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.2 }}
+          >
+            {loading ? (
+              Array.from({ length: 3 }).map((_, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1, duration: 0.4 }}
+                  className="w-full sm:w-80"
+                >
+                  <Loading variant="card" size="md" cardVariant="vertical" />
+                </motion.div>
+              ))
+            ) : rooms.length > 0 ? (
+              rooms.map((room, index) => (
+                <motion.div
+                  key={room.room_id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1, duration: 0.4 }}
+                  whileHover={{ y: -8 }}
+                  className="w-full group sm:w-80"
+                >
+                  <Card
+                    variant="vertical"
+                    name={room.name}
+                    description={room.description}
+                    imageUrl={`http://localhost:8000${room.images?.[0] || '/placeholder.jpg'}`}
+                    roomType={room.room_type_name}
+                    roomLevel={room.room_level_name}
+                    onClick={() => handleCardClick(room.room_id)}
+                    className="h-full overflow-hidden transition-all duration-300 bg-white border-0 shadow-lg cursor-pointer rounded-2xl group-hover:shadow-2xl"
+                  />
+                </motion.div>
+              ))
+            ) : (
+              <div className="py-16 text-center col-span-full">
+                <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100">
+                  <MapPin className="w-8 h-8 text-slate-400" />
+                </div>
+                <p className="text-xl text-slate-500">No rooms available at the moment</p>
+                <p className="mt-2 text-slate-400">Check back soon for new listings</p>
+              </div>
+            )}
+          </motion.div>
+        </section>
+
+        {topAmenities.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="mb-20"
+          >
+            <div className="p-8 border shadow-xl bg-gradient-to-br from-white to-slate-50 rounded-3xl md:p-16 border-slate-100">
+              <div className="mb-12 text-center">
+                <h3 className="mb-4 text-3xl font-bold md:text-4xl text-slate-800">
+                  Premium Amenities
+                </h3>
+                <p className="max-w-2xl mx-auto text-lg text-slate-600">
+                  Every stay includes access to our world-class facilities and services
                 </p>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
 
-      <section className="back-review-card">
-        <img
-          src="./public/assets/images/back-review-card.png"
-          className="w-full"
-          alt="Review Card"
-        />
-      </section>
+              <div className="grid max-w-4xl grid-cols-2 gap-8 mx-auto md:grid-cols-4">
+                {topAmenities.map((amenity, index) => (
+                  <motion.div
+                    key={amenity.amenity_id}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: index * 0.1, duration: 0.3 }}
+                    whileHover={{
+                      scale: 1.05,
+                      y: -5,
+                    }}
+                    className="flex flex-col items-center gap-4 p-6 transition-all duration-300 bg-white border shadow-md cursor-pointer rounded-2xl hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 group hover:shadow-xl border-slate-100 hover:border-blue-200"
+                  >
+                    <div className="flex items-center justify-center w-16 h-16 transition-all duration-300 shadow-lg bg-gradient-to-br from-slate-100 to-slate-200 group-hover:from-blue-100 group-hover:to-indigo-200 rounded-2xl group-hover:shadow-xl group-hover:rotate-3">
+                      <img
+                        src={`http://localhost:8000${amenity.icon}`}
+                        alt={amenity.name}
+                        className="object-contain w-8 h-8 transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                    <span className="text-sm font-semibold leading-tight text-center transition-colors duration-300 text-slate-700 group-hover:text-indigo-700">
+                      {amenity.name}
+                    </span>
+                    <div className="w-0 group-hover:w-12 h-0.5 bg-gradient-to-r from-blue-400 to-indigo-500 transition-all duration-300 rounded-full"></div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {topFeedbacks.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.6 }}
+            className="mb-20"
+          >
+            <div className="mb-12 text-center">
+              <div className="inline-flex items-center gap-2 px-4 py-2 mb-4 text-sm font-medium text-green-800 bg-green-100 rounded-full">
+                <Star className="w-4 h-4 fill-current" />
+                Guest Reviews
+              </div>
+              <h3 className="mb-4 text-3xl font-bold md:text-4xl text-slate-800">
+                What Our Guests Say
+              </h3>
+              <p className="max-w-2xl mx-auto text-lg text-slate-600">
+                Real experiences from real guests who've stayed with us
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {topFeedbacks.map((feedback, index) => (
+                <motion.div
+                  key={feedback.hotel_feedback_id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1, duration: 0.4 }}
+                  className="p-6 transition-shadow duration-300 bg-white border shadow-lg rounded-2xl border-slate-100 hover:shadow-xl"
+                >
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="relative">
+                      <img
+                        src={`http://localhost:8000${feedback.avatar_url}`}
+                        alt={feedback.full_name}
+                        className="object-cover border-2 rounded-full w-14 h-14 border-slate-100"
+                      />
+                      <div className="absolute flex items-center justify-center w-5 h-5 bg-green-500 border-2 border-white rounded-full -bottom-1 -right-1">
+                        <div className="w-2 h-2 bg-white rounded-full"></div>
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-lg font-semibold text-slate-800">{feedback.full_name}</h4>
+                      <p className="text-sm text-slate-500">
+                        {new Date(feedback.submitted_at).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 mb-3">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < feedback.rating ? 'text-amber-400 fill-current' : 'text-slate-300'
+                        }`}
+                      />
+                    ))}
+                    <span className="ml-2 text-sm font-medium text-slate-600">
+                      {feedback.rating}/5
+                    </span>
+                  </div>
+
+                  <blockquote className="leading-relaxed text-slate-600">
+                    "{feedback.comment}"
+                  </blockquote>
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+          className="text-center"
+        ></motion.section>
+      </div>
     </div>
   );
 }
