@@ -44,7 +44,7 @@ export default function LoginForm() {
       setGeneralError("");
 
       const res = await login(data);
-      const { user, accessToken: token,refreshToken } = res;
+      const { user, accessToken: token, refreshToken } = res;
 
       if (!user || !token) {
         throw new Error("Invalid login response from server");

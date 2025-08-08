@@ -77,6 +77,10 @@ export default function BookingHistory() {
               checkInDate={new Date(booking.check_in_date).toLocaleDateString()}
               checkOutDate={new Date(booking.check_out_date).toLocaleDateString()}
               bookingstatus={status}
+              roomId={room.room_id}
+              roomDescription={room.room_description}
+              roomName= {room.room_name}
+              bookingDetailId={room.booking_detail_id} 
             />
           );
         })
