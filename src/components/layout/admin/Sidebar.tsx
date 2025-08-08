@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { removeAuthData } from '@/lib/auth';
 import {
   House,
   CalendarCheck,
@@ -8,9 +9,11 @@ import {
   Tag,
   CircleDollarSign,
   User,
+  LogOut
 } from 'lucide-react';
 
 export default function Sidebar() {
+  const navigate = useNavigate();
   const navItems = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: House },
     { to: '/admin/front-desk', label: 'Front Desk', icon: NotebookPen },
@@ -20,6 +23,11 @@ export default function Sidebar() {
     { to: '/admin/deals', label: 'Deals', icon: Tag },
     { to: '/admin/rate', label: 'Rate', icon: CircleDollarSign },
   ];
+
+  const onLogout = () => {
+    removeAuthData();
+    navigate('/login');
+  };
 
   return (
     <aside className="bg-white h-full p-6 font-medium">
@@ -43,8 +51,16 @@ export default function Sidebar() {
             <Icon className="w-5 h-5" />
             {label}
           </NavLink>
+          
         ))}
       </nav>
+      <button
+        onClick={onLogout}
+        className="flex items-center gap-3 p-2 rounded-md text-blue-600"
+      >
+        <LogOut className="w-full h-5" />
+        Logout
+      </button>
     </aside>
   );
 }

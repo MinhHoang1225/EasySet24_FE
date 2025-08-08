@@ -102,6 +102,7 @@ const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
               className="w-full border rounded px-3 py-2"
               value={data.firstName}
               onChange={(e) => handleChange("firstName", e.target.value)}
+              maxLength={10}
             />
           </div>
 
@@ -111,6 +112,7 @@ const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
               className="w-full border rounded px-3 py-2"
               value={data.lastName}
               onChange={(e) => handleChange("lastName", e.target.value)}
+              maxLength={10}
             />
           </div>
 

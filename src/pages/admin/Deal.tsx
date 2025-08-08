@@ -125,9 +125,8 @@ export default function RatePage() {
       <Button
         key={label}
         variant="outline"
-        size="sm"
         onClick={() => toggleStatusFilter(label)}
-        className={`rounded-full ${isActive ? activeClasses : "text-gray-600 border-gray-300"}`}
+        className={`rounded-full px-6 py-2 ${isActive ? activeClasses : "text-gray-600 border-gray-300"}`}
       >
         {label}
       </Button>
@@ -135,14 +134,14 @@ export default function RatePage() {
   };
 
   return (
-      <div className="p-6 space-y-4 bg-adminLayout-grey-40 w-full h-full">
-        <div className="flex items-center justify-between">
+      <div className="space-y-4 bg-adminLayout-grey-40 w-full h-full">
+        <div className="px-4 flex items-center justify-between">
           <div className="space-x-2">
             {STATUSES.map(renderStatusButton)}
           </div>
           <button
             onClick={() => setShowAddForm(true)}
-            className="px-4 py-2 rounded bg-blue-600 text-white"
+            className="w-[89px] h-[36px] rounded bg-blue-600 text-white"
           >
             Add deal
           </button>
