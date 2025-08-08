@@ -29,6 +29,7 @@ import PaymentInfo from '@/components/common/PaymentInfo';
 import DealManagementPage from '@/pages/admin/Deal';
 import BookingHistory from '@/pages/user/BookingHistory';
 import FavoriteRoom from '@/pages/user/FavoriteRoom';
+import GanttChart from '@/pages/GanttChart';
 import CheckAvailable from '@/components/manualBooking/CheckAvailable';
 
 const MainRouter = () => {
@@ -58,7 +59,7 @@ const MainRouter = () => {
           <Route path="feedback" element={<FeedbackForm />} />
           <Route path="Setting" element={<AccountSecuritySettings />} />
           <Route path="payment" element={<PaymentInfo />} />
-          <Route path='favouriteRooms' element={<FavoriteRoom />} />
+          <Route path="favouriteRooms" element={<FavoriteRoom />} />
           <Route path="bookingHistories" element={<BookingHistory />} />
         </Route>
         <Route path="/booking-checkout" element={<BookingCheckout />} />
@@ -75,11 +76,11 @@ const MainRouter = () => {
         }
       >
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="front-desk" element={<FrontDesk />} />
         <Route path="front-desk/check-available" element={<CheckAvailable />} />     
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
+        <Route path="front-desk" element={<GanttChart />}></Route>
         <Route path="rate" element={<Rate />}/>
         <Route path="deals" element={<DealManagementPage />}/>
         
@@ -88,7 +89,6 @@ const MainRouter = () => {
 
       {/* Catch-all */}
       <Route path="/" element={<Home />}></Route>
-
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
 

@@ -9,7 +9,7 @@ import {
   Tag,
   CircleDollarSign,
   User,
-  LogOut
+  LogOut,
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -30,7 +30,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="bg-white h-full p-6 font-medium">
+    <aside className="h-full p-6 font-medium bg-white">
       <div className="mb-6">
         <img src="/public/assets/images/logo.png" alt="Logo" className="h-10" />
       </div>
@@ -51,16 +51,15 @@ export default function Sidebar() {
             <Icon className="w-5 h-5" />
             {label}
           </NavLink>
-          
         ))}
+        <button
+          onClick={onLogout}
+          className="flex items-center gap-3 p-2 transition-colors rounded-md text-adminLayout-grey-700 hover:text-adminLayout-primary-600"
+        >
+          <LogOut className="w-5 h-5" />
+          Logout
+        </button>
       </nav>
-      <button
-        onClick={onLogout}
-        className="flex items-center gap-3 p-2 rounded-md text-blue-600"
-      >
-        <LogOut className="w-full h-5" />
-        Logout
-      </button>
     </aside>
   );
 }

@@ -119,23 +119,23 @@ const Dashboard: React.FC = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center bg-white px-6 py-3">
+      <div className="flex items-center justify-between px-6 py-3 bg-white">
         <div />
         <p className="text-sm text-adminLayout-grey-600">
           {format(new Date(), 'EEEE, MMMM d, yyyy')}
         </p>
-        <Button className="text-white bg-adminLayout-primary-500 text-sm">Create Booking</Button>
+        <Button className="text-sm text-white bg-adminLayout-primary-500">Create Booking</Button>
       </div>
 
       <div className="bg-adminLayout-dashboard-50">
         {/* Overview */}
-        <div className="m-5 p-6 bg-white rounded-lg space-y-5">
+        <div className="p-6 m-5 space-y-5 bg-white rounded-lg">
           <h1 className="text-xl text-adminLayout-dashboard-100">Overview</h1>
           <div className="flex justify-between">
             {overviewData.map((item, index) => (
               <div key={index}>
                 <p className="text-adminLayout-dashboard-400">{item.title}</p>
-                <div className="flex gap-2 items-center">
+                <div className="flex items-center gap-2">
                   <span className="text-adminLayout-dashboard-600">{item.label}</span>
                   <span className="text-2xl font-semibold text-adminLayout-primary-600">
                     {item.value}
@@ -157,7 +157,7 @@ const Dashboard: React.FC = () => {
                     {room.deals}
                   </div>
                   <div className="text-base text-adminLayout-dashboard-600">{room.type}</div>
-                  <div className="text-xl text-adminLayout-grey-600 font-semibold">
+                  <div className="text-xl font-semibold text-adminLayout-grey-600">
                     {room.current}{' '}occupied/{room.total} {' '}total
                   </div>
                   <div>
@@ -175,12 +175,12 @@ const Dashboard: React.FC = () => {
         {/* Charts + Feedback */}
         <div className="grid grid-cols-5 gap-4 m-5">
           {/* Chart */}
-          <div className="col-span-3 bg-white p-6 rounded-lg">
-            <div className="flex justify-between items-center mb-4">
+          <div className="col-span-3 p-6 bg-white rounded-lg">
+            <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl text-adminLayout-dashboard-100">Top 5 Most Booked Rooms</h2>
               <div className="flex gap-3">
                 <Select value={month} onValueChange={setMonth}>
-                  <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300  items_center justify-center gap-3 pt-3">
+                  <SelectTrigger className="justify-center gap-3 pt-3 border-2 w-28 border-adminLayout-grey-300 items_center">
                     <SelectValue placeholder="Month" />
                   </SelectTrigger>
                   <SelectContent>
@@ -193,7 +193,7 @@ const Dashboard: React.FC = () => {
                 </Select>
 
                 <Select value={year} onValueChange={setYear}>
-                  <SelectTrigger className="w-28 border-2 border-adminLayout-grey-300  items_center justify-center gap-3 pt-3">
+                  <SelectTrigger className="justify-center gap-3 pt-3 border-2 w-28 border-adminLayout-grey-300 items_center">
                     <SelectValue placeholder="Year" />
                   </SelectTrigger>
                   <SelectContent>
@@ -212,7 +212,7 @@ const Dashboard: React.FC = () => {
                 Loading chart...
               </div>
             ) : chart.length === 0 ? (
-              <p className="text-center text-gray-500 mt-6">
+              <p className="mt-6 text-center text-gray-500">
                 No data for {months[+month - 1]?.label} {year}
               </p>
             ) : (
@@ -227,7 +227,7 @@ const Dashboard: React.FC = () => {
               </ResponsiveContainer>
             )}
 
-            <p className="text-center text-gray-500 italic pt-4">
+            <p className="pt-4 italic text-center text-gray-500">
               The chart shows the top 5 most booked rooms.
             </p>
           </div>
@@ -236,9 +236,9 @@ const Dashboard: React.FC = () => {
           <div className="col-span-2 space-y-4">
             {/* Room Feedback */}
             <div className="bg-white p-6 rounded-lg h-[325px] overflow-y-auto scrollbar-thin">
-              <h3 className="text-xl text-adminLayout-dashboard-100 pb-2">Rooms feedback</h3>
+              <h3 className="pb-2 text-xl text-adminLayout-dashboard-100">Rooms feedback</h3>
               {feedback.map((fb, index) => (
-                <div key={index} className="border-b py-3 text-sm">
+                <div key={index} className="py-3 text-sm border-b">
                   <div className="flex justify-between font-medium">
                     <span>{fb.customer_name}</span>
                     <div className="flex text-yellow-400">
@@ -253,18 +253,18 @@ const Dashboard: React.FC = () => {
                     </div>
                     <span className="text-gray-500">{fb.room_name}</span>
                   </div>
-                  <p className="text-gray-500 mt-1">{fb.comment}</p>
+                  <p className="mt-1 text-gray-500">{fb.comment}</p>
                 </div>
               ))}
             </div>
 
             {/* Hotel Feedback */}
             <div className="bg-white p-6 rounded-lg h-[225px] overflow-y-auto scrollbar-thin">
-              <h3 className="text-xl text-adminLayout-dashboard-100 pb-2">Hotel feedback</h3>
+              <h3 className="pb-2 text-xl text-adminLayout-dashboard-100">Hotel feedback</h3>
               {hotelFeedback.map((fb, index) => (
-                <div key={index} className="border-b py-3 text-sm">
+                <div key={index} className="py-3 text-sm border-b">
                   <div className="flex justify-between font-medium">
-                    <div className="flex gap-2 items-center">
+                    <div className="flex items-center gap-2">
                       <span>{fb.customer_name ?? 'Unknown'}</span>
                       <div className="flex text-yellow-400">
                         {[...Array(5)].map((_, i) => (
@@ -285,7 +285,7 @@ const Dashboard: React.FC = () => {
                       })}
                     </span>
                   </div>
-                  <p className="text-gray-500 mt-1">{fb.comment}</p>
+                  <p className="mt-1 text-gray-500">{fb.comment}</p>
                 </div>
               ))}
             </div>

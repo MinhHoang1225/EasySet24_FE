@@ -30,8 +30,8 @@ const Card = React.forwardRef<
     alwaysLiked?: boolean;
     roomId: string;
     bookingDetailId: string;
-    roomName:string;
-    roomDescription:string;
+    roomName: string;
+    roomDescription: string;
     onRemove?: () => void;
     onAdd?: () => void;
     amenities?: {
@@ -411,12 +411,12 @@ const Card = React.forwardRef<
                   <Dialog>
                     <DialogTrigger asChild>
                       {bookingstatus === 'checked_out' && !hasFeedback ? (
-                        <button className="px-4 py-2 text-white bg-root-primary-500 rounded-lg flex items-center gap-2">
+                        <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500">
                           <MessageSquare size={18} />
                           <span className="font-medium">Add Feedback</span>
                         </button>
                       ) : (
-                        <button className="px-4 py-2 text-gray-400 bg-gray-100 rounded-lg flex items-center gap-2">
+                        <button className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg">
                           <MessageSquare size={18} />
                           <span className="font-medium">Your Feedback</span>
                         </button>
@@ -425,7 +425,12 @@ const Card = React.forwardRef<
 
                     <DialogContent className="max-w-xl p-0 bg-transparent border-none shadow-none">
                       <div className="overflow-hidden bg-white shadow-lg rounded-xl w-[500px] h-[550px]">
-                        <RoomFeedbackForm roomId={roomId} bookingDetailId={bookingDetailId} roomName={roomName} roomDescription={roomDescription}/>
+                        <RoomFeedbackForm
+                          roomId={roomId}
+                          bookingDetailId={bookingDetailId}
+                          roomName={roomName}
+                          roomDescription={roomDescription}
+                        />
                       </div>
                     </DialogContent>
                   </Dialog>
@@ -480,7 +485,6 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   )
 );
 CardContent.displayName = 'CardContent';
-
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex items-center p-6 pt-0', className)} {...props} />

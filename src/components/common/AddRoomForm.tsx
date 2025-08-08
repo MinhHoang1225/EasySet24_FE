@@ -180,7 +180,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                       <FormControl>
                         <div className="relative">
                           <div
-                            className="w-full px-3 py-2 text-sm border rounded-md bg-white cursor-pointer min-h-[38px] flex items-center flex-wrap gap-2"
+                            className="w-full px-3 py-2 text-sm border rounded-md bg-white cursor-pointer min-h-[38px] max-h-24 overflow-y-auto flex items-start flex-wrap gap-2"
                             onClick={() => setAmenitiesOpen((v) => !v)}
                             tabIndex={0}
                           >
@@ -190,7 +190,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                               selected.map((amenity) => (
                                 <span
                                   key={amenity}
-                                  className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full"
+                                  className="px-2 py-1 text-xs text-blue-700 bg-blue-100 rounded-full"
                                 >
                                   {amenity}
                                 </span>
@@ -199,7 +199,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                           </div>
                           {amenitiesOpen && (
                             <div
-                              className="absolute z-10 mt-1 w-full bg-white border rounded-md shadow-lg max-h-40 overflow-y-auto"
+                              className="absolute z-10 w-full mt-1 overflow-y-auto bg-white border rounded-md shadow-lg max-h-40"
                               onMouseDown={(e) => e.stopPropagation()}
                               onBlur={() => setAmenitiesOpen(false)}
                               tabIndex={-1}
@@ -207,7 +207,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                               {Object.values(Amenity).map((amenity) => (
                                 <label
                                   key={amenity}
-                                  className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer"
+                                  className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50"
                                 >
                                   <input
                                     type="checkbox"
@@ -294,7 +294,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                     <FormLabel>Status</FormLabel>
                     <FormControl>
                       <select
-                        className="w-full px-3 py-2 text-sm border rounded-md bg-gray-100 cursor-not-allowed"
+                        className="w-full px-3 py-2 text-sm bg-gray-100 border rounded-md cursor-not-allowed"
                         {...field}
                         disabled
                       >
@@ -352,18 +352,18 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                   <FormControl>
                     <>
                       <Input type="file" multiple accept="image/*" onChange={handleFileChange} />
-                      <div className="flex gap-2 mt-2 flex-wrap">
+                      <div className="flex flex-wrap gap-2 mt-2">
                         {/* Ảnh cũ */}
                         {oldImages.map((url, idx) => (
                           <div key={url} className="relative group">
                             <img
                               src={getImageUrl(url)}
                               alt={`Old ${idx}`}
-                              className="w-20 h-20 object-cover rounded"
+                              className="object-cover w-20 h-20 rounded"
                             />
                             <button
                               type="button"
-                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              className="absolute top-0 right-0 invisible p-1 text-xs text-black rounded-full bg-white/80 hover:bg-red-500 hover:text-white group-hover:visible"
                               onClick={() => handleRemoveOldImage(url)}
                             >
                               ×
@@ -376,11 +376,11 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                             <img
                               src={URL.createObjectURL(file)}
                               alt={`New ${idx}`}
-                              className="w-20 h-20 object-cover rounded"
+                              className="object-cover w-20 h-20 rounded"
                             />
                             <button
                               type="button"
-                              className="absolute top-0 right-0 bg-white/80 hover:bg-red-500 text-black hover:text-white rounded-full p-1 text-xs invisible group-hover:visible"
+                              className="absolute top-0 right-0 invisible p-1 text-xs text-black rounded-full bg-white/80 hover:bg-red-500 hover:text-white group-hover:visible"
                               onClick={() => handleRemoveNewImage(idx)}
                             >
                               ×
@@ -411,7 +411,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
             />
 
             {/* Footer */}
-            <DialogFooter className="pt-4 gap-2 justify-end">
+            <DialogFooter className="justify-end gap-2 pt-4">
               <Button
                 type="button"
                 variant="outline"
