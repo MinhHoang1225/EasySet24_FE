@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import api, { API_URL } from '@/lib/axios';
+import api, { API_URL } from '@/lib/token';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Calendar } from '@/components/ui/date';
@@ -116,7 +116,7 @@ export default function BookingFormModal({
         headers: { Authorization: token ? `Bearer ${token}` : undefined },
       });
 
-      toast({ title: 'Booked successfully 🎉', description: `${selectedRoom.name} was booked.` });
+      toast({ title: 'Booked successfully', description: `${selectedRoom.name} was booked.` });
       onSubmit(values);
       onClose();
     } catch (err: any) {
@@ -135,8 +135,8 @@ export default function BookingFormModal({
         {!selectedRoom ? (
           <div className="p-6 text-center text-gray-500 bg-gray-100 rounded">No room selected</div>
         ) : (
-          <div className="p-6 bg-adminLayout-primary-50 rounded mb-4">
-            <div className="flex justify-between items-start gap-6">
+          <div className="p-6 mb-4 rounded bg-adminLayout-primary-50">
+            <div className="flex items-start justify-between gap-6">
               <div>
                 <h2 className="text-2xl font-bold">{selectedRoom.name}</h2>
                 <div className="grid grid-cols-2 gap-2 pt-2">
@@ -146,12 +146,12 @@ export default function BookingFormModal({
                     </span>
                   ))}
                 </div>
-                <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+                <p className="mt-2 text-sm text-gray-500 line-clamp-2">
                   {selectedRoom.description}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-green-600 text-xl font-semibold">${selectedRoom.price}</p>
+                <p className="text-xl font-semibold text-green-600">${selectedRoom.price}</p>
                 <p className="text-xs text-gray-500">Per night</p>
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function BookingFormModal({
                     variant="outline"
                     className={cn('w-full justify-start', !check_in && 'text-muted-foreground')}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <CalendarIcon className="w-4 h-4 mr-2" />
                     {check_in ? check_in.toDateString() : 'Pick'}
                   </Button>
                 </PopoverTrigger>
@@ -181,7 +181,7 @@ export default function BookingFormModal({
                   />
                 </PopoverContent>
               </Popover>
-              {errors.check_in && <p className="text-red-500 text-xs">{errors.check_in.message}</p>}
+              {errors.check_in && <p className="text-xs text-red-500">{errors.check_in.message}</p>}
             </div>
             <div>
               <Label>Check out</Label>
@@ -192,7 +192,7 @@ export default function BookingFormModal({
                     variant="outline"
                     className={cn('w-full justify-start', !check_out && 'text-muted-foreground')}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <CalendarIcon className="w-4 h-4 mr-2" />
                     {check_out ? check_out.toDateString() : 'Pick'}
                   </Button>
                 </PopoverTrigger>
@@ -205,7 +205,7 @@ export default function BookingFormModal({
                 </PopoverContent>
               </Popover>
               {errors.check_out && (
-                <p className="text-red-500 text-xs">{errors.check_out.message}</p>
+                <p className="text-xs text-red-500">{errors.check_out.message}</p>
               )}
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function BookingFormModal({
             <div>
               <Label>Name</Label>
               <Input {...register('name')} placeholder="Enter guest name" />
-              {errors.name && <p className="text-red-500 text-xs">{errors.name.message}</p>}
+              {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
             </div>
             <div>
               <Label>Room number</Label>
@@ -226,7 +226,7 @@ export default function BookingFormModal({
             <div>
               <Label>Phone</Label>
               <Input {...register('phone')} placeholder="Enter phone number" />
-              {errors.phone && <p className="text-red-500 text-xs">{errors.phone.message}</p>}
+              {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
             </div>
             <div>
               <Label>Status</Label>
@@ -239,7 +239,7 @@ export default function BookingFormModal({
                   <SelectItem value="checked_in">Checked In</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.status && <p className="text-red-500 text-xs">{errors.status.message}</p>}
+              {errors.status && <p className="text-xs text-red-500">{errors.status.message}</p>}
             </div>
           </div>
 
@@ -247,7 +247,7 @@ export default function BookingFormModal({
             <div>
               <Label>Email</Label>
               <Input {...register('email')} placeholder="Enter email ID" />
-              {errors.email && <p className="text-red-500 text-xs">{errors.email.message}</p>}
+              {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
             </div>
           </div>
 

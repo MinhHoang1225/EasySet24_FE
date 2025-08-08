@@ -85,6 +85,17 @@ export default {
             500: '#667085',
             600: '#5D6679',
           },
+          frontdesk: {
+            bgLightPeach: '#FEF4E6',
+            bgLightBlue: '#E8F1FD',
+            bgErrorLight: '#FEECEB',
+            bgSuccessLight: '#E7F8F0',
+            primaryOrange: '#F9A63A',
+            primaryBlue: '#448DF2',
+            errorRed: '#F36960',
+            successGreen: '#41C588',
+          },
+
           background: 'hsl(var(--background))',
           foreground: 'hsl(var(--foreground))',
           card: {
@@ -125,6 +136,7 @@ export default {
         root: {
           primary: {
             50: '#2F7BEB',
+            100: '#B9BDC7',
             400: '#2F83B2',
             500: '#07689F',
             600: '#043E5F',

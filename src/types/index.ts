@@ -153,6 +153,8 @@ export interface Booking {
   user_id: number;
   room_id: number;
   status: BookingStatus;
+  check_in_date?: Date;
+  check_out_date?: Date;
 }
 
 export interface BookingDetail {

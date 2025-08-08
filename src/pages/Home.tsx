@@ -8,6 +8,7 @@ import LandingPage from './LandingPage';
 import Loading from '@/components/common/Loading';
 import { motion } from 'framer-motion';
 import { RoomSearchFormValues } from '@/types/index';
+import { API_URL } from '@/lib/axios';
 
 const Home: React.FC = () => {
   const token = getAccessToken();
@@ -17,12 +18,15 @@ const Home: React.FC = () => {
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
       console.log('Search Params:', params);
-      const queryString = new URLSearchParams({
+      const queryParams: Record<string, string> = {
         check_in: params.check_in.toISOString(),
         check_out: params.check_out.toISOString(),
         max_people: params.people?.toString() || '1',
-        room_level: params.room_level?.toString() || '',
-      }).toString();
+      };
+      if (params.room_level) {
+        queryParams.room_level = params.room_level.toString();
+      }
+      const queryString = new URLSearchParams(queryParams).toString();
       console.log('Query String:', queryString);
       navigate(`/rooms?${queryString}`);
     },
@@ -38,7 +42,11 @@ const Home: React.FC = () => {
 
   return (
     <>
-      <img src="/assets/images/banner-guest.png" alt="Banner" className="block w-full h-auto" />
+      <img
+        src="/public/assets/images/banner-guest.png"
+        alt="Banner"
+        className="block w-full h-auto"
+      />
       {/* Truyền handleSearch vào SearchBar */}
       <SearchBar onSearch={handleSearch} />
       <section className="flex-col items-center mx-10 mb-16">
@@ -74,7 +82,7 @@ const Home: React.FC = () => {
                   variant="vertical"
                   name={room.name}
                   description={room.description}
-                  imageUrl={`http://localhost:8000${room.images?.[0] || '/placeholder.jpg'}`}
+                  imageUrl={`${API_URL}${room.images?.[0] || '/placeholder.jpg'}`}
                   roomType={room.room_type_name}
                   roomLevel={room.room_level_name}
                   onClick={() => handleCardClick(room.room_id)}

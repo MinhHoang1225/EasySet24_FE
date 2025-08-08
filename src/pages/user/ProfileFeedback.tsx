@@ -57,7 +57,7 @@ export default function HelpSection() {
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-xl p-0 bg-transparent border-none shadow-none">
-            <div className="overflow-hidden bg-white shadow-lg rounded-xl">
+            <div className="overflow-hidden bg-white shadow-lg rounded-xl w-[500px] h-[550px]">
               <FeedbackForm />
             </div>
           </DialogContent>

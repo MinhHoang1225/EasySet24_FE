@@ -9,10 +9,13 @@ import {
 import { RoomData } from '@/types/room';
 
 export const getRoomById = async (id: string): Promise<RoomData> => {
+  console.log('dumaloiroi');
+
   const res = await api.get<ApiResponse<RoomData>, ApiResponse<RoomData>>(
     `/api/rooms/${id}/details`
   );
   console.log('Room =', res.data);
+  console.log('dumaloiroi');
   return res.data;
 };
 

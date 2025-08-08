@@ -64,7 +64,7 @@ export default function FavoriteRoom() {
         <div className="text-sm font-normal">{totalRoom} rooms in your favorites list</div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 pl-3 gap-3">
         {loading ? (
           <div className="col-span-full text-center text-gray-400">
             <span className="animate-pulse">Loading data...</span>
