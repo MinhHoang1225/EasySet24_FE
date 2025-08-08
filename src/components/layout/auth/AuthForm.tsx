@@ -8,8 +8,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <a href="/home"><img src="./public/assets/images/logo.png" alt="Logo" /></a>
       </div>
       <div className="py-24 px-44">
-        <div className="flex lg:flex-row lg:p-16 md:p-12 p-8 gap-28 bg-root-gray-200 rounded-2xl border border-root-gray-400">
-          <div className="pl-12">
+        <div className="flex lg:p-16 md:p-12 p-8 gap-10 bg-root-gray-200 rounded-2xl border border-root-gray-400">
+          <div className="pl-12 lg:w-1/2 flex justify-center items-center">
             <img
               src="./public/assets/images/login-img.png"
               alt="Auth illustration"

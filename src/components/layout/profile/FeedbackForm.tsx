@@ -14,7 +14,7 @@ FormControl,
 FormMessage,
 } from "@/components/ui/form";
 
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from '@/hooks/use-toast';
 import { submitHotelFeedback } from "@/services/profile";
 
 const formSchema = z.object({
@@ -62,12 +62,12 @@ const onSubmit = async (values: z.infer<typeof formSchema>) => {
   }
 };
 return (
-  <div className="flex justify-center items-center h-screen">
-    <div className="w-[600px] bg-gray-100 p-4 rounded-lg shadow-md">
+  <div className="flex justify-center items-center h-[550px] w-[500px]">
+    <div className="w-[560px] bg-gray-100 p-4 rounded-lg shadow-md">
       <img
         src="/assets/images/feedback-form.png"
         alt="Feedback Banner"
-        className="w-full h-[300px]"
+        className=" h-[200px] w-[550px]"
       />
       <div className="flex flex-col items-center py-4">
         <div className="text-xs text-root-primary-50 font-bold">
@@ -127,7 +127,7 @@ return (
                 <FormControl>
                   <Textarea
                     placeholder="Please share your experience about hotel, service,..."
-                    className="text-xs border-root-gray-400 h-32 rounded-xs"
+                    className="text-xs border-root-gray-400 h-16 rounded-xs"
                     {...field}
                   />
                 </FormControl>

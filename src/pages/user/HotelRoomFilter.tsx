@@ -238,7 +238,7 @@ const HotelRoomFilter = () => {
                 {rooms.map((room) => (
                   <div key={room.room_id} className="relative">
                     {popupRoomId === room.room_id && (
-                      <div className="absolute top-12 right-[640px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
+                      <div className="absolute top-12 right-[695px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
                         <div className="text-black text-xs font-bold mb-1">
                           Added to favorites
                         </div>

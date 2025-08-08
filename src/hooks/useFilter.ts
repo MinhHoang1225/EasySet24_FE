@@ -26,9 +26,9 @@ export const useFavoriteRoom = () => {
 
     setAddFavorite(room_id);
     setPopupRoomId(room_id);
-    setTimeout(() => {
-      setPopupRoomId(null);
-    }, 3000);
+    // setTimeout(() => {
+    //   setPopupRoomId(null);
+    // }, 3000);
     try {
       const res = await addFavoriteRoom(room_id);
 
