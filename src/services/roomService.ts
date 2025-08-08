@@ -21,6 +21,11 @@ export const getRoomById = async (id: string): Promise<Room> => {
   return res.data.room;
 };
 
+export const getRoomDetail = async (id: string): Promise<any> => {
+  const res = await api.get(`/api/rooms/${id}/detail`);
+  return res.data;
+};
+
 export const createRoom = async (newRoom: any) => {
   const formData = new FormData();
   formData.append('name', String(newRoom.name || ''));
