@@ -18,12 +18,15 @@ const Home: React.FC = () => {
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
       console.log('Search Params:', params);
-      const queryString = new URLSearchParams({
+      const queryParams: Record<string, string> = {
         check_in: params.check_in.toISOString(),
         check_out: params.check_out.toISOString(),
         max_people: params.people?.toString() || '1',
-        room_level: params.room_level?.toString() || '',
-      }).toString();
+      };
+      if (params.room_level) {
+        queryParams.room_level = params.room_level.toString();
+      }
+      const queryString = new URLSearchParams(queryParams).toString();
       console.log('Query String:', queryString);
       navigate(`/rooms?${queryString}`);
     },

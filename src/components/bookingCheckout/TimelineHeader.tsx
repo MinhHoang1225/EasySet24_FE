@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, Calendar, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom'; // thêm import này
 import { TimelineHeaderProps } from '@/types/gantt';
 import { months, statusButtons, getStatusButtonClassName } from '@/utils/ganttUtils';
 
@@ -9,6 +10,8 @@ const TimelineHeader: React.FC<TimelineHeaderProps> = ({
   today,
   onNavigateDate,
 }) => {
+  const navigate = useNavigate();
+
   return (
     <div className="mb-6 bg-white border border-gray-200 rounded-lg shadow-sm">
       <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -22,7 +25,11 @@ const TimelineHeader: React.FC<TimelineHeaderProps> = ({
             </button>
           ))}
         </div>
-        <button className="flex items-center px-4 py-2 space-x-2 text-white transition-colors rounded-lg bg-adminLayout-primary-500 hover:bg-blue-700">
+
+        <button
+          onClick={() => navigate('/admin/front-desk/check-available')}
+          className="flex items-center px-4 py-2 space-x-2 text-white transition-colors rounded-lg bg-adminLayout-primary-500 hover:bg-blue-700"
+        >
           <Plus size={16} />
           <span>Create booking</span>
         </button>
