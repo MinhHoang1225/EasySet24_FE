@@ -239,8 +239,10 @@ const HotelRoomFilter = () => {
                 {rooms.map((room) => (
                   <div key={room.room_id} className="relative">
                     {popupRoomId === room.room_id && (
-                      <div className="absolute top-12 right-[640px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
-                        <div className="mb-1 text-xs font-bold text-black">Added to favorites</div>
+                      <div className="absolute top-12 right-[695px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
+                        <div className="mb-1 text-xs font-bold text-black">
+                          Added to favorites
+                        </div>
                         <Button
                           className="h-8 text-xs font-normal text-white rounded-sm w-36 bg-root-primary-500 hover:bg-root-primary-400"
                           onClick={() => navigate('/user/favouriteRooms')}

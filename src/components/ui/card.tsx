@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils';
 import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
 import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
-import { API_URL } from '@/lib/axios';
+import { Dialog, DialogTrigger, DialogContent } from '@/components/ui/dialog';
+import RoomFeedbackForm from '@/components/layout/profile/RoomFeedbackForm';
 
 const Card = React.forwardRef<
   HTMLDivElement,
@@ -28,6 +29,9 @@ const Card = React.forwardRef<
     discountRate?: number;
     alwaysLiked?: boolean;
     roomId: string;
+    bookingDetailId: string;
+    roomName: string;
+    roomDescription: string;
     onRemove?: () => void;
     onAdd?: () => void;
     amenities?: {
@@ -59,6 +63,9 @@ const Card = React.forwardRef<
       deal,
       alwaysLiked,
       roomId,
+      roomDescription,
+      roomName,
+      bookingDetailId,
       onRemove,
       onAdd,
       amenities = [],
@@ -143,7 +150,7 @@ const Card = React.forwardRef<
         >
           {deal && deal.discount_rate > 0 && (
             <img
-              src={`/public/assets/images/offer-tag.png`}
+              src="/public/assets/images/offer-tag.png"
               alt="Offer Tag"
               className="absolute -top-2.5 -right-6 w-[147.32px] h-[150px] z-30"
             />
@@ -182,7 +189,7 @@ const Card = React.forwardRef<
                     className="flex items-center gap-2 text-sm text-gray-600"
                   >
                     <img
-                      src={`${API_URL}${a.icon}`}
+                      src={`http://localhost:8000${a.icon}`}
                       alt={a.name}
                       className="object-contain w-5 h-5"
                       onError={(e) => {
@@ -226,7 +233,7 @@ const Card = React.forwardRef<
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2 px-2 py-2 mt-1 rounded-sm bg-root-primary-500">
                       <img
-                        src={`${API_URL}/public/assets/images/bill.png`}
+                        src="/public/assets/images/bill.png"
                         alt="Deal Icon"
                         className="object-contain w-5 h-5"
                         onError={(e) => {
@@ -240,7 +247,7 @@ const Card = React.forwardRef<
                     {deal.start_date && deal.end_date && (
                       <div className="flex items-center gap-1 text-xs text-gray-500">
                         <img
-                          src={`${API_URL}/public/assets/images/time.png`}
+                          src="/public/assets/images/time.png"
                           alt="Calendar Icon"
                           className="object-contain w-4 h-4"
                           onError={(e) => {
@@ -401,25 +408,32 @@ const Card = React.forwardRef<
                     </div>
                   </div>
 
-                  <div className="relative group">
-                    {bookingstatus === 'checked_out' && !hasFeedback ? (
-                      <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500">
-                        <MessageSquare size={18} />
-                        <span className="font-medium">Add Feedback</span>
-                      </button>
-                    ) : (
-                      <>
-                        <button className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      {bookingstatus === 'checked_out' && !hasFeedback ? (
+                        <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500">
+                          <MessageSquare size={18} />
+                          <span className="font-medium">Add Feedback</span>
+                        </button>
+                      ) : (
+                        <button className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg">
                           <MessageSquare size={18} />
                           <span className="font-medium">Your Feedback</span>
                         </button>
-                        <div className="absolute px-3 py-2 text-xs text-white transition-opacity duration-200 transform -translate-x-1/2 bg-gray-800 rounded-lg opacity-0 -top-12 left-1/2 group-hover:opacity-100 whitespace-nowrap">
-                          You can only leave feedback after your stay
-                          <div className="absolute transform -translate-x-1/2 border-4 border-transparent top-full left-1/2 border-t-gray-800"></div>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                      )}
+                    </DialogTrigger>
+
+                    <DialogContent className="max-w-xl p-0 bg-transparent border-none shadow-none">
+                      <div className="overflow-hidden bg-white shadow-lg rounded-xl w-[500px] h-[550px]">
+                        <RoomFeedbackForm
+                          roomId={roomId}
+                          bookingDetailId={bookingDetailId}
+                          roomName={roomName}
+                          roomDescription={roomDescription}
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
             </div>
@@ -471,7 +485,6 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   )
 );
 CardContent.displayName = 'CardContent';
-
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex items-center p-6 pt-0', className)} {...props} />

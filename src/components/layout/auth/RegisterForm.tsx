@@ -177,19 +177,23 @@ export default function RegisterForm() {
           control={form.control}
           name="agreeTerms"
           render={({ field }) => (
-            <FormItem className="flex items-center space-x-2 space-y-0">
-              <FormControl>
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 mt-1"
-                  checked={field.value}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                />
-              </FormControl>
-              <div className="space-y-1 leading-none">
-                <FormLabel className="flex items-center justify-center text-sm text-gray-700">
-                  I agree to all the Terms and Privacy Policies
-                </FormLabel>
+            <FormItem>
+              <div className="flex items-center space-x-2 space-y-0">
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    className="w-5 h-5 mt-1"
+                    checked={field.value}
+                    onChange={(e) => field.onChange(e.target.checked)}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel className="flex items-center justify-center text-sm text-gray-700">
+                    I agree to all the Terms and Privacy Policies
+                  </FormLabel>
+                </div>
+              </div>
+              <div>
                 <FormMessage />
               </div>
             </FormItem>
