@@ -329,7 +329,7 @@ export default function Rooms() {
                         {deals.map((deal) => (
                           <option key={deal.deal_id} value={deal.deal_id}>
                             {deal.deal_name}
-                            {deal.discount_rate ? ` (${deal.discount_rate}% Off)` : ''}
+                            {deal.discount_rate ? ` (${deal.discount_rate * 100}% Off)` : ''}
                           </option>
                         ))}
                       </select>

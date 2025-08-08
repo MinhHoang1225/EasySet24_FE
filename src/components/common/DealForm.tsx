@@ -91,7 +91,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
             <FormItem>
               <FormLabel>Deal Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter deal name (50)" {...field} maxLength={50} />
+                <Input placeholder="Enter deal name (50)" {...field} maxLength={50} className="text-sm"/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -121,7 +121,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Start Date</FormLabel>
-              <FormControl>
+              <FormControl className="relative">
                 <DatePicker
                   selected={field.value}
                   onChange={(date) => date && field.onChange(date)}
@@ -129,7 +129,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
                   placeholderText="dd/mm/yyyy"
                   minDate={today}
                   maxDate={form.watch("end_date") || undefined}
-                  className="w-full border rounded px-3 py-2 text-sm"
+                  className="w-full border rounded px-[17px] py-2 text-sm"
                   dropdownMode="select"
                 />
               </FormControl>
@@ -152,7 +152,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
                   dateFormat="dd/MM/yyyy"
                   placeholderText="dd/mm/yyyy"
                   minDate={form.watch("start_date") || today}
-                  className="w-full border rounded px-3 py-2 text-sm"
+                  className="w-full border rounded px-[17px] py-2 text-sm"
                   dropdownMode="select"
                 />
               </FormControl>
@@ -174,7 +174,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
                   type="text"
                   inputMode="decimal"
                   placeholder="Enter discount"
-                  className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none px-3 py-2"
                   onChange={(e) => {
                     let cleaned = e.target.value.replace(/[^0-9.]/g, "")
                     const parts = cleaned.split(".")
