@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 import api, { API_URL } from '@/lib/token';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -101,13 +102,23 @@ export default function BookingFormModal({
         return;
       }
 
+      const checkInDate = format(values.check_in, 'yyyy-MM-dd');
+      const checkOutDate = format(values.check_out, 'yyyy-MM-dd');
+
+      const nights =
+        (values.check_out.getTime() - values.check_in.getTime()) / (1000 * 60 * 60 * 24);
+      const totalPrice = nights * selectedRoom.price;
+
       const body = {
         roomId: selectedRoom.id,
         name: values.name,
         phone: values.phone,
         email: values.email,
-        checkInDate: checkInParam,
-        checkOutDate: checkOutParam,
+        checkInDate,
+        checkOutDate,
+        checkInTimestamp: values.check_in.getTime(),
+        checkOutTimestamp: values.check_out.getTime(),
+        totalPrice,
         status: values.status,
       };
 
@@ -163,7 +174,7 @@ export default function BookingFormModal({
             <div>
               <Label>Check in</Label>
               <Popover>
-                <PopoverTrigger asChild className="border shadow-none">
+                <PopoverTrigger asChild disabled className="border shadow-none">
                   <Button
                     type="button"
                     variant="outline"
@@ -186,7 +197,7 @@ export default function BookingFormModal({
             <div>
               <Label>Check out</Label>
               <Popover>
-                <PopoverTrigger asChild className="border shadow-none">
+                <PopoverTrigger asChild disabled className="border shadow-none">
                   <Button
                     type="button"
                     variant="outline"
