@@ -180,7 +180,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                       <FormControl>
                         <div className="relative">
                           <div
-                            className="w-full px-3 py-2 text-sm border rounded-md bg-white cursor-pointer min-h-[38px] flex items-center flex-wrap gap-2"
+                            className="w-full px-3 py-2 text-sm border rounded-md bg-white cursor-pointer min-h-[38px] max-h-24 overflow-y-auto flex items-start flex-wrap gap-2"
                             onClick={() => setAmenitiesOpen((v) => !v)}
                             tabIndex={0}
                           >
@@ -197,6 +197,7 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                               ))
                             )}
                           </div>
+
                           {amenitiesOpen && (
                             <div
                               className="absolute z-10 mt-1 w-full bg-white border rounded-md shadow-lg max-h-40 overflow-y-auto"
