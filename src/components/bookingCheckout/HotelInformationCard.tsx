@@ -39,7 +39,7 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
               <p className="text-xs text-root-gray-500 p-0">{room?.description}</p>
               <div className="flex justify-between mt-4">
                 <div className="flex items-center">
-                  <p className="text-sm">More than 4,325 Review </p>
+                  <p className="text-sm">More than ({room?.feedbacks?.length || 0} Reviews) </p>
                   <ChevronRight />
                 </div>
                 <span className="p-1 border rounded text-xs">9.2</span>

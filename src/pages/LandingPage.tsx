@@ -7,10 +7,13 @@ import { motion } from 'framer-motion';
 import { RoomSearchFormValues } from '@/types/index';
 import { useHomepage } from '@/hooks/useHomepage';
 import { Star, MapPin, Users, Award } from 'lucide-react';
+import { API_URL } from '@/lib/axios';
+import { useFavoriteRoom } from '@/hooks/useHomepage';
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const { rooms, topAmenities, topFeedbacks, loading, error } = useHomepage();
+  const { handleAdd, handleDelete, addFavorite } = useFavoriteRoom();
 
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
@@ -36,7 +39,7 @@ export default function LandingPage() {
       <div className="relative mb-8 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-slate-900/20 to-slate-800/10"></div>
         <img
-          src="/assets/images/banner-guest.png"
+          src={`public/assets/images/banner-guest.png`}
           alt="Luxury Hotel Experience"
           className="w-full h-[60vh] object-cover"
         />
@@ -123,10 +126,12 @@ export default function LandingPage() {
                     variant="vertical"
                     name={room.name}
                     description={room.description}
-                    imageUrl={`http://localhost:8000${room.images?.[0] || '/placeholder.jpg'}`}
+                    imageUrl={`${API_URL}${room.images?.[0] || '/placeholder.jpg'}`}
                     roomType={room.room_type_name}
                     roomLevel={room.room_level_name}
                     onClick={() => handleCardClick(room.room_id)}
+                    onAdd={async () => handleAdd(room.room_id)}
+                    onRemove={async () => handleDelete(room.room_id)}
                     className="h-full overflow-hidden transition-all duration-300 bg-white border-0 shadow-lg cursor-pointer rounded-2xl group-hover:shadow-2xl"
                   />
                 </motion.div>
@@ -175,7 +180,7 @@ export default function LandingPage() {
                   >
                     <div className="flex items-center justify-center w-16 h-16 transition-all duration-300 shadow-lg bg-gradient-to-br from-slate-100 to-slate-200 group-hover:from-blue-100 group-hover:to-indigo-200 rounded-2xl group-hover:shadow-xl group-hover:rotate-3">
                       <img
-                        src={`http://localhost:8000${amenity.icon}`}
+                        src={`${API_URL}${amenity.icon}`}
                         alt={amenity.name}
                         className="object-contain w-8 h-8 transition-transform duration-300 group-hover:scale-110"
                       />
@@ -223,7 +228,7 @@ export default function LandingPage() {
                   <div className="flex items-center gap-4 mb-4">
                     <div className="relative">
                       <img
-                        src={`http://localhost:8000${feedback.avatar_url}`}
+                        src={`${API_URL}${feedback.avatar_url}`}
                         alt={feedback.full_name}
                         className="object-cover border-2 rounded-full w-14 h-14 border-slate-100"
                       />

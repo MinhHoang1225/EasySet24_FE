@@ -8,14 +8,15 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
 import { Card } from '@/components/ui/card';
-import { ChevronDown, ChevronUp} from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import useRoomFilter from '@/hooks/useFilter';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 import { useFavoriteRoom } from '@/hooks/useFilter';
 import { GUEST_RATINGS } from '@/constants/rooms';
-import  Pagination  from '@/components/ui/pagination';
+import Pagination from '@/components/ui/pagination';
 import Loading from '@/components/common/Loading';
+import { API_URL } from '@/lib/axios';
 
 const HotelRoomFilter = () => {
   const {
@@ -52,7 +53,7 @@ const HotelRoomFilter = () => {
     const value = Number(e.target.value) || 1000;
     updateMaxPrice(value);
   };
-// truyền param cho RoomDetail
+
   const location = useLocation();
 
   const handleCardClick = (roomId: number) => {
@@ -238,12 +239,12 @@ const HotelRoomFilter = () => {
                 {rooms.map((room) => (
                   <div key={room.room_id} className="relative">
                     {popupRoomId === room.room_id && (
-                      <div className="absolute top-12 right-[640px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
-                        <div className="text-black text-xs font-bold mb-1">
+                      <div className="absolute top-12 right-[695px] bg-white p-2 rounded z-20 shadow-lg animate-fade-in flex flex-col items-center text-center">
+                        <div className="mb-1 text-xs font-bold text-black">
                           Added to favorites
                         </div>
                         <Button
-                          className="w-36 h-8 text-xs font-normal bg-root-primary-500 text-white hover:bg-root-primary-400 rounded-sm"
+                          className="h-8 text-xs font-normal text-white rounded-sm w-36 bg-root-primary-500 hover:bg-root-primary-400"
                           onClick={() => navigate('/user/favouriteRooms')}
                         >
                           View favorites →
@@ -253,9 +254,7 @@ const HotelRoomFilter = () => {
                     <Card
                       variant="horizontal"
                       imageUrl={
-                        room.images?.[0]
-                          ? `http://localhost:8000${room.images[0]}`
-                          : '/placeholder.jpg'
+                        room.images?.[0] ? `${API_URL}${room.images[0]}` : '/placeholder.jpg'
                       }
                       name={room.name}
                       description={room.description}
@@ -275,7 +274,6 @@ const HotelRoomFilter = () => {
                     />
                   </div>
                 ))}
-                {/* Phân trang */}
                 <Pagination
                   currentPage={pagination.currentPage}
                   totalPages={pagination.totalPages}

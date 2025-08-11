@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
-import { formatCurrency } from '@/utils/currency';
+import { convertCurrency, formatCurrency } from '@/utils/currency';
 import { Check } from 'lucide-react';
 import { RoomData } from '@/types/room';
 import { differenceInDays } from 'date-fns';

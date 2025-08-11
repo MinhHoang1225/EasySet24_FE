@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { debounce } from 'lodash';
 import { useToast } from '@/hooks/use-toast';
 import { addFavoriteRoom, deleteFavoriteRoom } from '@/services/profile';
+import { API_URL } from '@/lib/axios';
 import {
   RoomWithDetails,
   RoomListResponse,
@@ -25,10 +26,7 @@ export const useFavoriteRoom = () => {
     if (addFavorite === room_id) return false;
 
     setAddFavorite(room_id);
-    setPopupRoomId(room_id);
-    setTimeout(() => {
-      setPopupRoomId(null);
-    }, 3000);
+    setPopupRoomId(parseInt(room_id, 10));
     try {
       const res = await addFavoriteRoom(room_id);
 
@@ -54,7 +52,7 @@ export const useFavoriteRoom = () => {
         } else if (status === 400 && message === 'Room already in favorite list') {
           toast({
             title: 'Notification',
-            description: 'This room is already in your favorites list..',
+            description: 'This room is already in your favorites list.',
           });
           return false;
         } else {
@@ -68,7 +66,7 @@ export const useFavoriteRoom = () => {
       } else {
         toast({
           title: 'Error undefined',
-          description: 'An error occurred. Please try again later..',
+          description: 'An error occurred. Please try again later.',
           variant: 'destructive',
         });
         return false;
@@ -116,7 +114,7 @@ export const useFavoriteRoom = () => {
       } else {
         toast({
           title: 'Error undefined',
-          description: 'An error occurred. Please try again later..',
+          description: 'An error occurred. Please try again later.',
           variant: 'destructive',
         });
         return false;
@@ -167,7 +165,7 @@ const useRoomFilter = () => {
     totalItems: number;
   }>({
     currentPage: 1,
-    perPage: 5, // Mặc định 5 items mỗi trang
+    perPage: 5,
     totalPages: 1,
     totalItems: 0,
   });
@@ -181,9 +179,7 @@ const useRoomFilter = () => {
 
   const buildApiParams = useCallback(() => {
     const params = new URLSearchParams();
-
     const urlParams = new URLSearchParams(location.search);
-
     const baseParams: Record<string, string | null> = {
       check_in_date: urlParams.get('check_in')
         ? format(new Date(urlParams.get('check_in')!), 'yyyy-MM-dd')
@@ -191,8 +187,8 @@ const useRoomFilter = () => {
       check_out_date: urlParams.get('check_out')
         ? format(new Date(urlParams.get('check_out')!), 'yyyy-MM-dd')
         : null,
-      people: urlParams.get('people'),
-      room_type: urlParams.get('room_type'),
+      people: urlParams.get('people') || urlParams.get('max_people'),
+      room_level: urlParams.get('room_level'), // Thêm room_level
       page: String(pagination.currentPage),
       perPage: String(pagination.perPage),
     };
@@ -211,7 +207,7 @@ const useRoomFilter = () => {
       params.append('amenities', filterState.selectedFacilities.join(','));
     }
     if (changedFilters.guestRating && filterState.guestRating !== 'all') {
-      params.append('status', filterState.guestRating); // Ánh xạ guestRating tới status
+      params.append('status', filterState.guestRating);
     }
     if (changedFilters.roomType && filterState.roomType !== undefined) {
       params.append('room_type', String(filterState.roomType));
@@ -220,6 +216,7 @@ const useRoomFilter = () => {
       params.append('floor', String(filterState.floor));
     }
 
+    console.log('API Query String:', params.toString());
     return params.toString();
   }, [location.search, filterState, changedFilters, pagination.currentPage, pagination.perPage]);
 
@@ -232,7 +229,7 @@ const useRoomFilter = () => {
         console.log('API Query String:', queryString);
 
         const response = await axios.get<RoomListResponse>(
-          `http://localhost:8000/api/rooms/filter?${queryString}`
+          `${API_URL}/api/rooms/filter?${queryString}`
         );
         setRooms(response.data.data.rooms);
         setPagination({
@@ -268,7 +265,7 @@ const useRoomFilter = () => {
 
     const newSearchParams = new URLSearchParams(newParams);
     setSearchParams(newSearchParams);
-    setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1 khi tìm kiếm mới
+    setPagination((prev) => ({ ...prev, currentPage: 1 }));
     fetchRooms(filterState);
   };
 
@@ -284,7 +281,7 @@ const useRoomFilter = () => {
       setFilterState((prev) => {
         const newState = { ...prev, [key]: value };
         setChangedFilters((prevChanged) => ({ ...prevChanged, [key]: true }));
-        setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1 khi bộ lọc thay đổi
+        setPagination((prev) => ({ ...prev, currentPage: 1 }));
         fetchRooms(newState);
         return newState;
       });
@@ -301,7 +298,7 @@ const useRoomFilter = () => {
         ? [...prev.selectedFacilities, amenityId]
         : prev.selectedFacilities.filter((id) => id !== amenityId);
       setChangedFilters((prevChanged) => ({ ...prevChanged, selectedFacilities: true }));
-      setPagination((prev) => ({ ...prev, currentPage: 1 })); // Reset về trang 1
+      setPagination((prev) => ({ ...prev, currentPage: 1 }));
       fetchRooms({ ...prev, selectedFacilities: updated });
       return { ...prev, selectedFacilities: updated };
     });
