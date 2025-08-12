@@ -39,7 +39,11 @@ const BookingSchema = z.object({
   phone: z.string().min(1, 'Phone number is required'),
   mainGuest: z.enum(['self', 'someoneElse']),
   assistance: z.string().optional(),
-  cardName: z.string().min(2, 'Card name required'),
+  cardName: z
+    .string()
+    .min(2, 'Card name required')
+    .regex(/^[^0-9]*$/, 'Card name cannot contain numbers'),
+
   cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
   expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
   paymentMethod: z.nativeEnum(PaymentMethod),

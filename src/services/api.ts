@@ -97,9 +97,9 @@ api.interceptors.response.use(
       console.warn('⚠️ 403 Forbidden – Token có thể không đủ quyền hoặc đã hết hạn');
     }
 
-    if (response?.status === 410) {
+    if (response?.status === 410) { 
       resetSession();
-      window.location.href = '/login';
+      // window.location.href = '/login';
       return Promise.reject(error);
     }
 

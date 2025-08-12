@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { fetchUser } from '@/redux/userSlice';
 import { API_URL } from '@/constants/api';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@radix-ui/react-tooltip';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
@@ -72,8 +73,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
             />
             <div>
               <p className="text-sm font-medium">
-                {' '}
-                {user.first_name} {user.last_name}
+                {user?.first_name} {user?.last_name}
               </p>
               <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
             </div>
@@ -123,12 +123,35 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
         />
         <div className="mt-4 relative">
           <h2 className="text-lg font-bold">Edit your Information</h2>
-          <p className="text-md">Make sure the information in your profile below is correct.</p>
+          <span className="flex justify-between items-center">
+            <p className="text-md">Make sure the information in your profile below is correct.</p>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('info-user');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className=" hover:text-blue-500 transition-colors border-none"
+                    aria-label="Edit information"
+                  >
+                    <Pencil size={18} className="text-root-primary-500 cursor-pointer" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit Information</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </span>
         </div>
       </Card>
 
       <Card>
-        <CardContent className="space-y-4 pt-4">
+        <CardContent className="space-y-4 pt-4" id="info-user">
           <div>
             <Label className="font-medium">Full Name</Label>
             <div className="flex gap-4">

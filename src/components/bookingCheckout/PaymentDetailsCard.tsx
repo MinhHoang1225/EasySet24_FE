@@ -7,8 +7,8 @@ import { differenceInDays } from 'date-fns';
 import dayjs from 'dayjs';
 interface PaymentDetailsCardProps {
   room: RoomData | null;
-  checkInDate: string;
-  checkOutDate: string;
+  checkInDate: string | null;
+  checkOutDate: string | null;
 }
 
 const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({

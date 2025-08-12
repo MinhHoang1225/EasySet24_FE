@@ -110,22 +110,22 @@ export default function RoomDetailPage() {
         <section className="grid gap-6 px-4 mt-4 md:grid-rows-2">
           <div className="space-y-4 text-sm leading-relaxed">
             <h3 className="text-base font-semibold md:text-lg text-primary"># {room.name}</h3>
-            <div className="flex items-end gap-20 text-sm text-gray-600">
+            <div className="flex items-center gap-20 text-sm text-gray-600">
               <div>
                 <span className="flex gap-2 font-bold">
-                  <LayersIcon className=" text-root-primary-500" />
+                  <LayersIcon className=" text-root-primary-500" size={18} />
                   {room.floor_name}
                 </span>
               </div>
               <div>
-                <span className="flex gap-2 font-bold">
-                  <BedDoubleIcon className=" text-root-primary-500" />
+                <span className="flex gap-2 items-end font-bold">
+                  <BedDoubleIcon className=" text-root-primary-500" size={19} />
                   Type: {room.room_type}
                 </span>
               </div>
               <div>
                 <span className="flex gap-2 font-bold">
-                  <LandmarkIcon className=" text-root-primary-500" />
+                  <LandmarkIcon className=" text-root-primary-500" size={18}  />
                   Level: {room.room_level}
                 </span>
               </div>
@@ -171,10 +171,10 @@ export default function RoomDetailPage() {
 
           <section className="mt-2">
             <div className="flex justify-between gap-2">
-              <h4 className="text-lg font-semibold mb-3">Guest Reviews</h4>
+              <h4 className="text-lg font-semibold mt-2 mb-3">Guest Reviews</h4>
               <span className="flex gap-2 items-center">
-                <div className="flex text-yellow-500 text-lg">{'★'.repeat(5)}</div>
-                <div className="text-sm font-medium text-gray-600">5</div>
+                {/* <div className="flex text-yellow-500 text-lg">{'★'.repeat(5)}</div>
+                <div className="text-sm font-medium text-gray-600">5</div> */}
                 <div className="text-sm text-gray-500">({room.feedbacks?.length || 0} Reviews)</div>
               </span>
             </div>

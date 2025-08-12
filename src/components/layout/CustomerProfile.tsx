@@ -8,6 +8,8 @@ import {
   LogOut,
   ChevronRight,
   type LucideIcon,
+  Notebook,
+  Heart,
 } from "lucide-react";
 import { getUser } from "@/services/profile";
 import { API_URL } from "@/constants/api";
@@ -30,8 +32,8 @@ interface ApiUser {
 
 const menuItems: MenuItemProps[] = [
   { icon: User, label: "My Account", href: "/user/profile" },
-  { icon: CreditCard, label: "Booking History", href: "/user/bookingHistories" },
-  { icon: CreditCard, label: "Favorite Rooms", href: "/user/favouriteRooms" },
+  { icon: Notebook, label: "Booking History", href: "/user/bookingHistories" },
+  { icon: Heart, label: "Favorite Rooms", href: "/user/favouriteRooms" },
   { icon: Settings, label: "Settings", href: "/user/settings" },
 ];
 

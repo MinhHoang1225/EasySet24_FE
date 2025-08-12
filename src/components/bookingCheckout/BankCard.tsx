@@ -37,7 +37,7 @@ export default function BankCard({ form }: Props) {
               <FormItem>
                 <FormLabel className="font-medium">Card Number</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="*******************" />
+                  <Input {...field} placeholder="*******************" maxLength={16}/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
