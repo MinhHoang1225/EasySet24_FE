@@ -37,14 +37,14 @@ const BookingSchema = z.object({
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
   phone: z.string().min(1, 'Phone number is required'),
-  mainGuest: z.enum(['self', 'someoneElse']),
-  assistance: z.string().optional(),
+  // mainGuest: z.enum(['self', 'someoneElse']),
+  // assistance: z.string().optional(),
   cardName: z
-    .string()
+    .string() 
     .min(2, 'Card name required')
     .regex(/^[^0-9]*$/, 'Card name cannot contain numbers'),
 
-  cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
+  cardNumber: z.string().regex(/^\d{16}$/, 'Card number must be 16 digits and only digits'),
   expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
   paymentMethod: z.nativeEnum(PaymentMethod),
 });
@@ -74,13 +74,14 @@ export default function BookingCheckoutPage() {
       email: stored?.formData?.email || user?.email || '',
       phone: stored?.formData?.phone || user?.phone || '',
       middleName: stored?.formData?.middleName || '',
-      mainGuest: stored?.formData?.mainGuest || 'self',
-      assistance: stored?.formData?.assistance || '',
+      // mainGuest: stored?.formData?.mainGuest || 'self',
+      // assistance: stored?.formData?.assistance || '',
       cardName: stored?.formData?.cardName || '',
       cardNumber: stored?.formData?.cardNumber || '',
       expiryDate: stored?.formData?.expiryDate || '',
       paymentMethod: stored?.formData?.paymentMethod || PaymentMethod.Visa,
     },
+    mode: 'onChange',
   });
 
   useEffect(() => {
@@ -150,9 +151,10 @@ export default function BookingCheckoutPage() {
       <Form {...form}>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col lg:flex-row gap-6 px-6 py-10 mx-auto"
+          className="w-full max-w-screen-xl mx-auto flex flex-col gap-6 px-10 py-10"
         >
-          <div className="flex gap-5">
+          <div className="flex flex-col lg:flex-row gap-5 w-full">
+            {/* Left column */}
             <div className="w-full lg:w-[519px]">
               <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
               <PaymentDetailsCard
@@ -161,11 +163,13 @@ export default function BookingCheckoutPage() {
                 checkOutDate={checkOutDate}
               />
             </div>
+
+            {/* Right column */}
             <div className="w-full lg:flex-1 space-y-6">
               <GuestInfoCard form={form} />
               <PaymentMethodCard control={form.control} />
               <BookingDetailsCard />
-              <Card className="flex flex-col items-end relative">
+              <Card className="flex flex-col items-center lg:items-end relative">
                 <BankCard form={form} />
                 <Button
                   type="submit"

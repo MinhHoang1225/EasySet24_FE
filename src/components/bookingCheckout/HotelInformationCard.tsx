@@ -38,9 +38,9 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
         </div>
 
         <Card className="w-full">
-          <CardHeader className="space-y-2">
+          <CardHeader className="space-y-2 p-4">
             <div>
-              <h2 className="text-md font-semibold p-0">{room?.name}</h2>
+              <h2 className="text-md font-semibold pb-1 line-clamp-2">{room?.name}</h2>
               <p className="text-xs text-root-gray-500 p-0">{room?.description}</p>
               <div className="flex justify-between mt-4">
                 <div className="flex items-center">
@@ -61,8 +61,8 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-1 text-sm text-root-gray-500">
-            <ul className="flex flex-col gap-y-2">
+          <CardContent className="space-y-1 text-sm text-root-gray-500 p-4">
+            <ul className="flex flex-col gap-y-5">
               {room?.amenities && room.amenities.length > 0 ? (
                 room.amenities.map((amenity) => (
                   <li key={amenity.name} className="flex items-center gap-2">

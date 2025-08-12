@@ -33,7 +33,7 @@ const BookingDetailsCard = () => {
 
   return (
     <Card className="mt-2">
-      <CardHeader className="text-base font-semibold">
+      <CardHeader className="text-base font-semibold p-4 pt-3">
         <div className="flex justify-between items-center">
           <span>Your Booking Details</span>
 
@@ -61,7 +61,7 @@ const BookingDetailsCard = () => {
         </div>
       </CardHeader>
 
-      <CardContent className="text-sm space-y-4">
+      <CardContent className="text-sm space-y-4 pl-4">
         <div id="booking-date-section" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <DateSelector
             label="Check-In"
@@ -81,7 +81,7 @@ const BookingDetailsCard = () => {
           />
         </div>
 
-        <ul className="list-disc list-inside pt-6">
+        <ul className="list-disc list-inside pt-2">
           <li>You will stay {nights > 0 ? nights : '0'} nights</li>
           <li>You selected a {room?.room_level || 'N/A'} room</li>
           <li>Guests: {guest}</li>

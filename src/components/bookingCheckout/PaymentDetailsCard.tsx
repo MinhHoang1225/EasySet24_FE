@@ -26,9 +26,9 @@ const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
   const total = originalPrice - discount;
 
   return (
-    <Card className="mt-4">
-      <CardHeader className="text-base font-semibold">Payment Information</CardHeader>
-      <CardContent className="space-y-4 text-sm">
+    <Card className="mt-6">
+      <CardHeader className="text-base font-semibold p-4">Payment Information</CardHeader>
+      <CardContent className="space-y-4 text-sm p-4 pt-0">
         <p className="border-b border-gray-300 font-bold text-lg">Your Price Summary</p>
 
         <div className="flex justify-between border-b border-gray-300">
@@ -52,7 +52,7 @@ const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
           <span className="text-root-state-Success_Dark">{formatCurrency(total)}</span>
         </div>
 
-        <div className="pt-3">
+        <div className="pt-2">
           <h3 className="text-lg font-semibold">Cancellation Policy</h3>
           <p className="text-md font-bold flex">
             <Check className="mr-1 text-sm" />

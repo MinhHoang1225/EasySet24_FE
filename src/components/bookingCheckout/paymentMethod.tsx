@@ -15,8 +15,8 @@ type PaymentMethodCardProps = {
 const PaymentMethodCard = ({ control }: PaymentMethodCardProps) => {
   return (
       <Card className="mt-4 flex flex-col w-full">
-        <CardHeader className="text-base font-semibold">Payment Method</CardHeader>
-        <CardContent className="flex w-full items-center justify-between ">
+        <CardHeader className="text-base font-semibold p-4">Payment Method</CardHeader>
+        <CardContent className="flex w-full items-center justify-between pl-4 ">
           <div className="flex w-[50%] gap-4">
            <p>Payment Methods</p>
             <Controller

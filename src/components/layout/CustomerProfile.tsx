@@ -34,7 +34,7 @@ const menuItems: MenuItemProps[] = [
   { icon: User, label: "My Account", href: "/user/profile" },
   { icon: Notebook, label: "Booking History", href: "/user/bookingHistories" },
   { icon: Heart, label: "Favorite Rooms", href: "/user/favouriteRooms" },
-  { icon: Settings, label: "Settings", href: "/user/settings" },
+  { icon: Settings, label: "Settings", href: "/user/setting" },
 ];
 
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (

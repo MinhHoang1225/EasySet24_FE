@@ -14,8 +14,8 @@ type Props = {
 export default function BankCard({ form }: Props) {
   return (
     <Card className="mt-4 border-none shadow-none p-0">
-      <CardHeader className="text-lg font-semibold pt-3">Bank Card Information</CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardHeader className="text-lg font-semibold p-4 pt-0">Bank Card Information</CardHeader>
+      <CardContent className="flex flex-col gap-4 pl-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 gap-4">
           <FormField
             control={form.control}

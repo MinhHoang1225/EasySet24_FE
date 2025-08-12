@@ -29,18 +29,18 @@ interface GuestInfoCardProps {
 export default function GuestInfoCard({ form }: GuestInfoCardProps) {
   const navigate = useNavigate();
 
-  const mainGuestOptions = [
-    {
-      value: 'self',
-      id: 'mainGuestSelf',
-      label: 'I am the main guest',
-    },
-    {
-      value: 'someoneElse',
-      id: 'mainGuestOther',
-      label: 'Booking is for someone else',
-    },
-  ];
+  // const mainGuestOptions = [
+  //   {
+  //     value: 'self',
+  //     id: 'mainGuestSelf',
+  //     label: 'I am the main guest',
+  //   },
+  //   {
+  //     value: 'someoneElse',
+  //     id: 'mainGuestOther',
+  //     label: 'Booking is for someone else',
+  //   },
+  // ];
   const dispatch = useAppDispatch();
   const { data: user, loading } = useAppSelector((state) => state.user);
   const token = getAccessToken();
@@ -91,7 +91,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
             </span>
           </Button>
         </div>
-        <FormField
+        {/* <FormField
           control={form.control}
           name="mainGuest"
           render={({ field }) => (
@@ -120,8 +120,8 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               <FormMessage />
             </FormItem>
           )}
-        />
-        <div className="mt-4 relative">
+        /> */}
+        <div className="mt-2 relative">
           <h2 className="text-lg font-bold">Edit your Information</h2>
           <span className="flex justify-between items-center">
             <p className="text-md">Make sure the information in your profile below is correct.</p>
@@ -151,7 +151,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
       </Card>
 
       <Card>
-        <CardContent className="space-y-4 pt-4" id="info-user">
+        <CardContent className="space-y-4 p-4" id="info-user">
           <div>
             <Label className="font-medium">Full Name</Label>
             <div className="flex gap-4">
