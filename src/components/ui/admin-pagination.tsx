@@ -18,27 +18,27 @@ const AdminPagination: React.FC<PaginationProps> = ({ currentPage, totalPages, o
       >
         Previous
       </Button>
-
-      <div className="space-x-2">
-        {[...Array(totalPages)].map((_, i) => {
-          const page = i + 1;
-          return (
-            <Button
-              key={page}
-              variant={currentPage === page ? 'default' : 'outline'}
-              className={
-                currentPage === page
-                  ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 border-adminLayout-primary-500 font-semibold rounded-md w-9 h-9 p-0 '
-                  : 'text-adminLayout-grey-400 border-none rounded-md w-9 h-9 p-0'
-              }
-              onClick={() => onPageChange(page)}
-            >
-              {page}
-            </Button>
-          );
-        })}
-      </div>
-
+      {totalPages > 1 && (
+        <div className="space-x-2">
+          {[...Array(totalPages)].map((_, i) => {
+            const page = i + 1;
+            return (
+              <Button
+                key={page}
+                variant={currentPage === page ? 'default' : 'outline'}
+                className={
+                  currentPage === page
+                    ? 'bg-adminLayout-primary-50 text-adminLayout-primary-600 border-adminLayout-primary-500 font-semibold rounded-md w-9 h-9 p-0 '
+                    : 'text-adminLayout-grey-400 border-none rounded-md w-9 h-9 p-0'
+                }
+                onClick={() => onPageChange(page)}
+              >
+                {page}
+              </Button>
+            );
+          })}
+        </div>
+      )}
       <Button
         variant="outline"
         onClick={() => onPageChange(Math.min(currentPage + 1, totalPages))}

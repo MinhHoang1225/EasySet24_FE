@@ -30,10 +30,16 @@ const years = Array.from({ length: 10 }, (_, i) => (dayjs().year() - i).toString
 
 const formatUSD = (value: number | string) => {
   const num = Number(value);
-  return isNaN(num)
-    ? '$0.00'
-    : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+  if (isNaN(num)) return '$0';
+  
+  return new Intl.NumberFormat('en-US', { 
+    style: 'currency', 
+    currency: 'USD' 
+  })
+    .format(num)
+    .replace(/\.00$/, ''); 
 };
+
 
 export default function RateAdmin() {
   const [currentPage, setCurrentPage] = useState(1);
