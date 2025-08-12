@@ -50,7 +50,7 @@ api.interceptors.response.use(
 
       if (!refreshToken) {
         resetSession();
-        window.location.href = '/login';
+        // window.location.href = '/login'; 
         return Promise.reject(error);
       }
 
@@ -86,7 +86,7 @@ api.interceptors.response.use(
         console.error('❌ Refresh token thất bại:', refreshError);
         processQueue(refreshError, null);
         resetSession();
-        window.location.href = '/login';
+        // window.location.href = '/login';
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
@@ -99,7 +99,7 @@ api.interceptors.response.use(
 
     if (response?.status === 410) {
       resetSession();
-      window.location.href = '/login';
+      // window.location.href = '/login';
       return Promise.reject(error);
     }
 

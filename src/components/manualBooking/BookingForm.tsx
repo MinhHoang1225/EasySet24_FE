@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
-import api, { API_URL } from '@/lib/token';
+import api from '@/services/api';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Calendar } from '@/components/ui/date';
@@ -21,6 +21,7 @@ import {
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { CalendarIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { API_URL } from '@/constants/api';
 
 const formSchema = z.object({
   check_in: z.date(),
@@ -59,6 +60,7 @@ export default function BookingFormModal({
 }: BookingFormModalProps) {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
+
   const checkInParam = searchParams.get('check_in');
   const checkOutParam = searchParams.get('check_out');
 
@@ -90,48 +92,38 @@ export default function BookingFormModal({
       email: roomDataById?.email || '',
       status: roomDataById?.status || 'booked',
     });
-  }, [roomDataById, reset, checkInParam, checkOutParam]);
+  }, [roomDataById, checkInParam, checkOutParam, reset]);
 
   const check_in = watch('check_in');
   const check_out = watch('check_out');
 
   const onSubmitHandler: SubmitHandler<BookingFormValues> = async (values) => {
+    if (!selectedRoom?.id) {
+      toast({ variant: 'destructive', title: 'No room selected!' });
+      return;
+    }
+
     try {
-      if (!selectedRoom?.id) {
-        toast({ variant: 'destructive', title: 'No room selected!' });
-        return;
-      }
-
-      const checkInDate = format(values.check_in, 'yyyy-MM-dd');
-      const checkOutDate = format(values.check_out, 'yyyy-MM-dd');
-
       const nights =
         (values.check_out.getTime() - values.check_in.getTime()) / (1000 * 60 * 60 * 24);
       const totalPrice = nights * selectedRoom.price;
 
       const body = {
         roomId: selectedRoom.id,
-        name: values.name,
-        phone: values.phone,
-        email: values.email,
-        checkInDate,
-        checkOutDate,
+        ...values,
+        checkInDate: format(values.check_in, 'yyyy-MM-dd'),
+        checkOutDate: format(values.check_out, 'yyyy-MM-dd'),
         checkInTimestamp: values.check_in.getTime(),
         checkOutTimestamp: values.check_out.getTime(),
         totalPrice,
-        status: values.status,
       };
 
-      const token = localStorage.getItem('token');
-      await api.post('/api/bookings/front-desk', body, {
-        headers: { Authorization: token ? `Bearer ${token}` : undefined },
-      });
+      await api.post('/api/bookings/front-desk', body);
 
       toast({ title: 'Booked successfully', description: `${selectedRoom.name} was booked.` });
       onSubmit(values);
       onClose();
     } catch (err: any) {
-      console.error(err);
       toast({
         variant: 'destructive',
         title: 'Booking failed!',
@@ -171,54 +163,41 @@ export default function BookingFormModal({
 
         <form onSubmit={handleSubmit(onSubmitHandler)} className="space-y-3">
           <div className="grid grid-cols-2 gap-6">
-            <div>
-              <Label>Check in</Label>
-              <Popover>
-                <PopoverTrigger asChild disabled className="border shadow-none">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className={cn('w-full justify-start', !check_in && 'text-muted-foreground')}
-                  >
-                    <CalendarIcon className="w-4 h-4 mr-2" />
-                    {check_in ? check_in.toDateString() : 'Pick'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0">
-                  <Calendar
-                    mode="single"
-                    selected={check_in}
-                    onSelect={(d) => d && setValue('check_in', d)}
-                  />
-                </PopoverContent>
-              </Popover>
-              {errors.check_in && <p className="text-xs text-red-500">{errors.check_in.message}</p>}
-            </div>
-            <div>
-              <Label>Check out</Label>
-              <Popover>
-                <PopoverTrigger asChild disabled className="border shadow-none">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className={cn('w-full justify-start', !check_out && 'text-muted-foreground')}
-                  >
-                    <CalendarIcon className="w-4 h-4 mr-2" />
-                    {check_out ? check_out.toDateString() : 'Pick'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0">
-                  <Calendar
-                    mode="single"
-                    selected={check_out}
-                    onSelect={(d) => d && setValue('check_out', d)}
-                  />
-                </PopoverContent>
-              </Popover>
-              {errors.check_out && (
-                <p className="text-xs text-red-500">{errors.check_out.message}</p>
-              )}
-            </div>
+            {[
+              { label: 'Check in', value: check_in, name: 'check_in' },
+              { label: 'Check out', value: check_out, name: 'check_out' },
+            ].map((field) => (
+              <div key={field.name}>
+                <Label>{field.label}</Label>
+                <Popover>
+                  <PopoverTrigger asChild disabled>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={cn(
+                        'w-full justify-start',
+                        !field.value && 'text-muted-foreground'
+                      )}
+                    >
+                      <CalendarIcon className="w-4 h-4 mr-2" />
+                      {field.value ? field.value.toDateString() : 'Pick'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="p-0">
+                    <Calendar
+                      mode="single"
+                      selected={field.value}
+                      onSelect={(d) => d && setValue(field.name as keyof BookingFormValues, d)}
+                    />
+                  </PopoverContent>
+                </Popover>
+                {errors[field.name as keyof BookingFormValues] && (
+                  <p className="text-xs text-red-500">
+                    {errors[field.name as keyof BookingFormValues]?.message as string}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
 
           <div className="grid grid-cols-2 gap-6">
@@ -252,9 +231,6 @@ export default function BookingFormModal({
               </Select>
               {errors.status && <p className="text-xs text-red-500">{errors.status.message}</p>}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-6">
             <div>
               <Label>Email</Label>
               <Input {...register('email')} placeholder="Enter email ID" />
