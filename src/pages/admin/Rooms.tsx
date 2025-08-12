@@ -23,6 +23,18 @@ const statusClasses: Record<Room['status'], string> = {
 
 const itemsPerPage = 8;
 
+const formatUSD = (value: number | string) => {
+  const num = Number(value);
+  if (isNaN(num)) return '$0';
+  
+  return new Intl.NumberFormat('en-US', { 
+    style: 'currency', 
+    currency: 'USD' 
+  })
+    .format(num)
+    .replace(/\.00$/, ''); 
+};
+
 export default function Rooms() {
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({
     available: 0,
@@ -300,7 +312,7 @@ export default function Rooms() {
                           .join(', ')
                       : '-'}
                   </td>
-                  <td className="p-3">${room.room_type_price}</td>
+                  <td className="p-3">{formatUSD(room.room_type_price)}</td>
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}
