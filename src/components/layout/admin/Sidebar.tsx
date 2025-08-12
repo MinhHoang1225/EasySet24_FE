@@ -17,9 +17,9 @@ export default function Sidebar() {
   const navItems = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: House },
     { to: '/admin/front-desk', label: 'Front Desk', icon: NotebookPen },
-    { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
-    { to: '/admin/rooms', label: 'Rooms', icon: Bookmark },
     { to: '/admin/guests', label: 'Guests', icon: User },
+    { to: '/admin/rooms', label: 'Rooms', icon: Bookmark },
+    { to: '/admin/bookings', label: 'Bookings', icon: CalendarCheck },
     { to: '/admin/deals', label: 'Deals', icon: Tag },
     { to: '/admin/rate', label: 'Rate', icon: CircleDollarSign },
   ];
