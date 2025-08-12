@@ -83,7 +83,9 @@ export default function RoomFeedbackForm({ roomId, bookingDetailId, roomName, ro
           />
           <div className='space-y-4'>
             <div>{roomName}</div>
-            <div>{roomDescription}</div>
+            <div className="max-h-[110px] overflow-y-auto">
+              {roomDescription}
+            </div>
           </div>
           </div>
           
