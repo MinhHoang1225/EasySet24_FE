@@ -180,7 +180,7 @@ export default function BookingFormModal({
                       )}
                     >
                       <CalendarIcon className="w-4 h-4 mr-2" />
-                      {field.value ? field.value.toDateString() : 'Pick'}
+                      {field.value ? format(field.value, 'dd/MM/yyyy') : 'Pick'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="p-0">
