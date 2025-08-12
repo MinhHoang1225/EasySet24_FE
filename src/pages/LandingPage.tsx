@@ -8,21 +8,26 @@ import { RoomSearchFormValues } from '@/types/index';
 import { useHomepage } from '@/hooks/useHomepage';
 import { Star, MapPin, Users, Award } from 'lucide-react';
 import { API_URL } from '@/lib/axios';
+import { useFavoriteRoom } from '@/hooks/useHomepage';
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const { rooms, topAmenities, topFeedbacks, loading, error } = useHomepage();
+  const { handleAdd, handleDelete, addFavorite } = useFavoriteRoom();
 
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
-      console.log('Search Params:', params);
-      const queryString = new URLSearchParams({
+      const queryParams: Record<string, string> = {
         check_in: params.check_in.toISOString(),
         check_out: params.check_out.toISOString(),
-        max_people: params.people.toString(),
-        room_level: params.room_level || '',
-      }).toString();
-      console.log('Query String:', queryString);
+        people: params.people?.toString() || '1',
+      };
+
+      if (params.room_level) {
+        queryParams.room_level = params.room_level.toString();
+      }
+
+      const queryString = new URLSearchParams(queryParams).toString();
       navigate(`/rooms?${queryString}`);
     },
     [navigate]
@@ -128,6 +133,8 @@ export default function LandingPage() {
                     roomType={room.room_type_name}
                     roomLevel={room.room_level_name}
                     onClick={() => handleCardClick(room.room_id)}
+                    onAdd={async () => handleAdd(room.room_id)}
+                    onRemove={async () => handleDelete(room.room_id)}
                     className="h-full overflow-hidden transition-all duration-300 bg-white border-0 shadow-lg cursor-pointer rounded-2xl group-hover:shadow-2xl"
                   />
                 </motion.div>

@@ -16,6 +16,36 @@ import {
 } from '@/types/index';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 
+// Helper function để tính toán step và max price động
+const calculateSliderConfig = (maxPrice: number) => {
+  let step: number;
+  let adjustedMaxPrice: number;
+
+  if (maxPrice <= 100) {
+    // Giá nhỏ hơn hoặc bằng 100: step = 5, max = làm tròn lên 10
+    step = 5;
+    adjustedMaxPrice = Math.ceil(maxPrice / 10) * 10;
+  } else if (maxPrice <= 1000) {
+    // Giá từ 100-1000: step = 10, max = làm tròn lên 50
+    step = 10;
+    adjustedMaxPrice = Math.ceil(maxPrice / 50) * 50;
+  } else if (maxPrice <= 5000) {
+    // Giá từ 1000-5000: step = 50, max = làm tròn lên 100
+    step = 50;
+    adjustedMaxPrice = Math.ceil(maxPrice / 100) * 100;
+  } else {
+    // Giá lớn hơn 5000: step = 100, max = làm tròn lên 500
+    step = 100;
+    adjustedMaxPrice = Math.ceil(maxPrice / 500) * 500;
+  }
+
+  // Đảm bảo adjustedMaxPrice ít nhất lớn hơn maxPrice gốc 10%
+  const minAdjustedPrice = Math.ceil(maxPrice * 1.1);
+  adjustedMaxPrice = Math.max(adjustedMaxPrice, minAdjustedPrice);
+
+  return { step, adjustedMaxPrice };
+};
+
 export const useFavoriteRoom = () => {
   const { toast } = useToast();
   const [popupRoomId, setPopupRoomId] = useState<number | null>(null);
@@ -142,12 +172,18 @@ const useRoomFilter = () => {
   const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
 
   const [filterState, setFilterState] = useState<FilterState>({
-    range: [0, 1000],
+    range: [0, 1000], // Initialize with default range
     selectedFacilities: [],
-    guestRating: '',
+    guestRating: undefined,
     roomType: undefined,
     floor: undefined,
   });
+
+  const [sliderConfig, setSliderConfig] = useState({
+    step: 10,
+    maxPrice: 1000,
+  });
+
   const [changedFilters, setChangedFilters] = useState<ChangedFilters>({
     range: false,
     selectedFacilities: false,
@@ -172,6 +208,28 @@ const useRoomFilter = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Cập nhật useEffect để tính toán slider config
+  useEffect(() => {
+    if (filterOptions?.priceRange?.max_price) {
+      const originalMaxPrice = parseFloat(filterOptions.priceRange.max_price);
+      const { step, adjustedMaxPrice } = calculateSliderConfig(originalMaxPrice);
+
+      setSliderConfig({
+        step,
+        maxPrice: adjustedMaxPrice,
+      });
+
+      setFilterState((prev) => ({
+        ...prev,
+        range: [0, adjustedMaxPrice],
+      }));
+
+      console.log(
+        `Original max price: ${originalMaxPrice}, Adjusted: ${adjustedMaxPrice}, Step: ${step}`
+      );
+    }
+  }, [filterOptions]);
+
   useEffect(() => {
     const params = parseSearchParams(location.search);
     console.log('URL Params:', params);
@@ -188,7 +246,7 @@ const useRoomFilter = () => {
         ? format(new Date(urlParams.get('check_out')!), 'yyyy-MM-dd')
         : null,
       people: urlParams.get('people') || urlParams.get('max_people'),
-      room_level: urlParams.get('room_level'), // Thêm room_level
+      room_level: urlParams.get('room_level'),
       page: String(pagination.currentPage),
       perPage: String(pagination.perPage),
     };
@@ -206,8 +264,18 @@ const useRoomFilter = () => {
     if (changedFilters.selectedFacilities && filterState.selectedFacilities.length > 0) {
       params.append('amenities', filterState.selectedFacilities.join(','));
     }
-    if (changedFilters.guestRating && filterState.guestRating !== 'all') {
-      params.append('status', filterState.guestRating);
+    if (changedFilters.guestRating && filterState.guestRating !== undefined) {
+      const minRatingMap: Record<number, string> = {
+        5: '5',
+        4: '4',
+        3: '3',
+        2: '2',
+        1: '1',
+      };
+      params.append(
+        'rating',
+        minRatingMap[filterState.guestRating] || filterState.guestRating.toString()
+      );
     }
     if (changedFilters.roomType && filterState.roomType !== undefined) {
       params.append('room_type', String(filterState.roomType));
@@ -304,19 +372,29 @@ const useRoomFilter = () => {
     });
   };
 
-  const updateGuestRating = (rating: string) => updateFilter('guestRating', rating);
+  const updateGuestRating = (value: string) => {
+    const rating = value === 'all' ? undefined : Number(value);
+    updateFilter('guestRating', rating);
+  };
   const updateRoomType = (type: number | undefined) => updateFilter('roomType', type);
   const updateFloor = (floor: number | undefined) => updateFilter('floor', floor);
 
   const updateMinPrice = (value: number) => {
+    // Làm tròn theo step
+    const roundedValue = Math.round(value / sliderConfig.step) * sliderConfig.step;
     updateFilter('range', [
-      Math.max(0, Math.min(value, filterState.range[1])),
+      Math.max(0, Math.min(roundedValue, filterState.range[1])),
       filterState.range[1],
     ]);
   };
 
   const updateMaxPrice = (value: number) => {
-    updateFilter('range', [filterState.range[0], Math.max(filterState.range[0], value)]);
+    // Làm tròn theo step
+    const roundedValue = Math.round(value / sliderConfig.step) * sliderConfig.step;
+    updateFilter('range', [
+      filterState.range[0],
+      Math.max(filterState.range[0], Math.min(roundedValue, sliderConfig.maxPrice)),
+    ]);
   };
 
   return {
@@ -339,6 +417,8 @@ const useRoomFilter = () => {
     updateFloor,
     updateMinPrice,
     updateMaxPrice,
+    maxPrice: sliderConfig.maxPrice,
+    step: sliderConfig.step,
     refetch: fetchRooms,
   };
 };
