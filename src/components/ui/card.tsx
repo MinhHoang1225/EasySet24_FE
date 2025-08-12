@@ -368,6 +368,14 @@ const Card = React.forwardRef<
               >
                 {statusConfig.text}
               </div>
+              {deal && deal.discount_rate > 0 && (
+                <button className={`absolute bottom-0 rounded w-full px-3 py-1.5 font-medium text-sm bg-root-primary-500`}>
+                  <div className="mt-1 text-sm text-white font-medium">
+                    <span className="font-semibold">Applied deal: {deal.deal_name}</span> (
+                    {(deal.discount_rate * 100).toFixed(0)}% off)
+                  </div>
+                </button>
+              )}
             </div>
 
             {/* Content Section */}

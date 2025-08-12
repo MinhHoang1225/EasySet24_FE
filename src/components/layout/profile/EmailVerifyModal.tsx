@@ -72,7 +72,12 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-bold">Email Settings</DialogTitle>
+          <DialogTitle className="font-bold flex justify-between items-end ">
+            Email Settings
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              x
+            </Button>
+          </DialogTitle>
         </DialogHeader>
         <p className="text-center font-bold text-sm">Check your Email</p>
         <p className="text-center text-sm">
