@@ -119,7 +119,7 @@ export default function RoomSearchBar({
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)} className="relative px-6 py-10 bg-white md:px-10">
+      <form onSubmit={handleSubmit(onSubmit)} className="relative py-10 bg-white md:px-5">
         <div className="mb-6">
           <h2 className="mb-1 text-xl font-bold md:text-2xl text-root-primary-500">
             Where Is Your Next Dream Place?
