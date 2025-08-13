@@ -14,6 +14,7 @@ import Loading from '@/components/common/Loading';
 import { Bed, BedDoubleIcon, LandmarkIcon, LayersIcon, Star } from 'lucide-react';
 import { formatDate } from '@/utils/formatDate';
 import { formatCurrency } from '@/utils/currency';
+import { getToken } from '@/utils/storage';
 
 export default function RoomDetailPage() {
   const dispatch = useDispatch();
@@ -29,6 +30,9 @@ export default function RoomDetailPage() {
   const checkInDate = searchParams.get('check_in');
   const checkOutDate = searchParams.get('check_out');
   const guest = searchParams.get('max_people');
+
+  const token = getToken();
+  const isLoggedIn = !!token;
 
   useEffect(() => {
     if (!id) return;
@@ -70,7 +74,7 @@ export default function RoomDetailPage() {
       room,
       checkInDate,
       checkOutDate,
-      guest: guest ? Number(guest):room?.max_people,
+      guest: guest ? Number(guest) : room?.max_people,
     };
 
     dispatch(setRoomDetail(bookingInfo));
@@ -84,11 +88,14 @@ export default function RoomDetailPage() {
     }, 300);
   };
 
-  if (!room) return <div className="p-4">Room not found.</div>;
+  // <Loading variant="spinner" size="lg" />
+  if ( !room) {
+    return <Loading variant="spinner" size="lg" />;
+  }
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
 
   const pricePerNight = Number(room?.price || 0);
-    const discount = pricePerNight * (room?.discount_rate || 0);
+  const discount = pricePerNight * (room?.discount_rate || 0);
   const finalPrice = pricePerNight - discount;
 
   return (
@@ -158,14 +165,24 @@ export default function RoomDetailPage() {
 
             <div className="flex flex-col items-end justify-end pt-4 pb-3 border-t md:border-t-0">
               <div>
-                {room?.discount_rate > 0 && (
-                  <span className="text-red-500 text-sm">-{room?.discount_rate * 100}% off</span>
+                {(room?.discount_rate ?? 0) > 0 && (
+                  <>
+                    <span className="text-red-500 text-sm">{((1 - (room.discount_rate ?? 0)) * 100).toFixed(0)}% off</span>
+                    <span className="ml-3 text-md text-root-gray-500 line-through">
+                      {formatCurrency(room.price)}
+                    </span>
+                    <span className="ml-1">/night</span>
+                  </>
                 )}
-                <span className="ml-3 text-md text-root-gray-500 line-through">
-                  {formatCurrency(room.price)}
-                </span>
-                <span className="ml-1">/night</span>
+
+                {/* {(room?.discount_rate ?? 0) === 0 && (
+                  <span className="text-md">
+                    {formatCurrency(room.price)}
+                    <span className="ml-1">/night</span>
+                  </span>
+                )} */}
               </div>
+
               <div>
                 <span className="text-xl font-bold text-root-state-Success_Dark">
                   ${finalPrice}
@@ -177,7 +194,7 @@ export default function RoomDetailPage() {
                 onClick={handleBookNow}
                 className="h-10 mt-2 w-36"
                 type="button"
-                disabled={isSubmitting}
+                disabled={!isLoggedIn || isSubmitting}
               >
                 {isSubmitting ? <Loading variant="spinner" size="md" /> : 'Book Now'}
               </Button>

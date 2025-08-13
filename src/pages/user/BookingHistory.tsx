@@ -95,8 +95,9 @@ export default function BookingHistory() {
           );
         })
       )}
-
-      <AdminPagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      {totalPages > 0 && !loading && bookings.length > 0 && (
+          <AdminPagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      )}
     </Card>
   );
 }
