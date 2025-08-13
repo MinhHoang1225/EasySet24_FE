@@ -8,6 +8,8 @@ import {
   LogOut,
   ChevronRight,
   type LucideIcon,
+  Notebook,
+  Heart,
 } from "lucide-react";
 import { getUser } from "@/services/profile";
 import { API_URL } from "@/constants/api";
@@ -31,14 +33,15 @@ interface ApiUser {
 
 const menuItems: MenuItemProps[] = [
   { icon: User, label: "My Account", href: "/user/profile" },
-  { icon: Settings, label: "Settings", href: "/user/settings" },
-  { icon: HelpCircle, label: "Support", href: "/support" },
+  { icon: Notebook, label: "Booking History", href: "/user/bookingHistories" },
+  { icon: Heart, label: "Favorite Rooms", href: "/user/favouriteRooms" },
+  { icon: Settings, label: "Settings", href: "/user/setting" },
 ];
 
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (
   <Link
     to={href}
-    className="flex items-center justify-between w-full px-4 py-3 text-black border-b hover:bg-[#07689F] hover:text-white transition-colors duration-200 text-sm"
+    className="flex items-center justify-between w-full px-4 py-3 text-black border-b hover:bg-root-primary-500 hover:text-white transition-colors duration-200 text-sm"
   >
     <span className="flex items-center gap-3">
       <Icon className="w-5 h-5" />

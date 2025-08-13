@@ -6,6 +6,7 @@ import { getUserBookings } from '@/services/bookingService';
 import { BookingDetail } from '@/types/booking';
 import { useEffect, useState } from 'react';
 import { API_URL } from '@/lib/axios';
+import { useToast } from '@/hooks/use-toast';
 
 export default function BookingHistory() {
   const [bookings, setBookings] = useState<BookingDetail[]>([]);
@@ -14,6 +15,7 @@ export default function BookingHistory() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [loading, setLoading] = useState(false);
   const limit = 5;
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -42,6 +44,14 @@ export default function BookingHistory() {
     setPage(1);
   };
 
+  const handleFeedbackBlocked = () => {
+  toast({
+    variant: "destructive",
+    title: "Cannot Leave Feedback Yet",
+    description: "You can only leave feedback after your stay",
+  });
+};
+
   return (
     <Card className="p-5 space-y-6">
       <div className="flex items-center justify-between">
@@ -61,11 +71,19 @@ export default function BookingHistory() {
         bookings.map((booking) => {
           const room = booking.booking_details?.[0];
           if (!room) return null;
+
           const status =
             booking.status &&
             ['booked', 'checked_in', 'checked_out', 'cancelled'].includes(booking.status)
               ? (booking.status as 'booked' | 'checked_in' | 'checked_out' | 'cancelled')
               : undefined;
+          const deal = room.deal_name
+            ? {
+                deal_name: room.deal_name,
+                discount_rate: room.deal_discount_rate ?? 0,
+                // start_date, end_date API không cung cấp, bỏ đi hoặc thêm nếu có
+              }
+            : undefined;
 
           return (
             <Card
@@ -80,8 +98,10 @@ export default function BookingHistory() {
               bookingstatus={status}
               roomId={room.room_id}
               roomDescription={room.room_description}
-              roomName= {room.room_name}
-              bookingDetailId={room.booking_detail_id} 
+              roomName={room.room_name}
+              bookingDetailId={room.booking_detail_id}
+              deal={deal}
+              onFeedbackClick={handleFeedbackBlocked}
             />
           );
         })

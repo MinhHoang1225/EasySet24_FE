@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { format } from 'date-fns';
@@ -52,7 +52,21 @@ export const useFavoriteRoom = () => {
   const [addFavorite, setAddFavorite] = useState<string | null>(null);
   const [deleteFavorite, setDeleteFavorite] = useState<string | null>(null);
 
+  const hasToken = () => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return !!token;
+  };
+
+
   const handleAdd = async (room_id: string): Promise<boolean> => {
+    if (!hasToken()) {
+      toast({
+        title: 'Vui lòng đăng nhập',
+        description: 'Bạn cần đăng nhập để thêm phòng vào danh sách yêu thích.',
+        variant: 'destructive',
+      });
+      return false;
+    }
     if (addFavorite === room_id) return false;
 
     setAddFavorite(room_id);
@@ -106,7 +120,15 @@ export const useFavoriteRoom = () => {
     }
   };
 
-  const handleDelete = async (room_id: string) => {
+    const handleDelete = async (room_id: string) => {
+    if (!hasToken()) {
+      toast({
+        title: 'Vui lòng đăng nhập',
+        description: 'Bạn cần đăng nhập để xóa phòng khỏi danh sách yêu thích.',
+        variant: 'destructive',
+      });
+      return false;
+    }
     if (deleteFavorite === room_id) return;
     setDeleteFavorite(room_id);
     try {
@@ -172,7 +194,7 @@ const useRoomFilter = () => {
   const { filterOptions, loading: filterLoading, error: filterError } = useFilterOptions();
 
   const [filterState, setFilterState] = useState<FilterState>({
-    range: [0, 1000], // Initialize with default range
+    range: [0, 1000],
     selectedFacilities: [],
     guestRating: undefined,
     roomType: undefined,
@@ -208,34 +230,8 @@ const useRoomFilter = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Cập nhật useEffect để tính toán slider config
-  useEffect(() => {
-    if (filterOptions?.priceRange?.max_price) {
-      const originalMaxPrice = parseFloat(filterOptions.priceRange.max_price);
-      const { step, adjustedMaxPrice } = calculateSliderConfig(originalMaxPrice);
-
-      setSliderConfig({
-        step,
-        maxPrice: adjustedMaxPrice,
-      });
-
-      setFilterState((prev) => ({
-        ...prev,
-        range: [0, adjustedMaxPrice],
-      }));
-
-      console.log(
-        `Original max price: ${originalMaxPrice}, Adjusted: ${adjustedMaxPrice}, Step: ${step}`
-      );
-    }
-  }, [filterOptions]);
-
-  useEffect(() => {
-    const params = parseSearchParams(location.search);
-    console.log('URL Params:', params);
-  }, [location.search]);
-
-  const buildApiParams = useCallback(() => {
+  // Build API params as a plain function (always uses latest state)
+  const buildApiParams = () => {
     const params = new URLSearchParams();
     const urlParams = new URLSearchParams(location.search);
     const baseParams: Record<string, string | null> = {
@@ -286,44 +282,78 @@ const useRoomFilter = () => {
 
     console.log('API Query String:', params.toString());
     return params.toString();
-  }, [location.search, filterState, changedFilters, pagination.currentPage, pagination.perPage]);
+  };
 
-  const fetchRooms = useCallback(
-    debounce(async (filters: FilterState) => {
+  // Update slider config
+  useEffect(() => {
+    if (filterOptions?.priceRange?.max_price) {
+      const originalMaxPrice = parseFloat(filterOptions.priceRange.max_price);
+      const { step, adjustedMaxPrice } = calculateSliderConfig(originalMaxPrice);
+
+      setSliderConfig({
+        step,
+        maxPrice: adjustedMaxPrice,
+      });
+
+      setFilterState((prev) => ({
+        ...prev,
+        range: [0, adjustedMaxPrice],
+      }));
+    }
+  }, [filterOptions]);
+
+  useEffect(() => {
+    console.log('URL Params:', parseSearchParams(location.search));
+  }, [location.search]);
+
+  // Centralized fetching with debounce and cancellation
+  useEffect(() => {
+    const fetch = async () => {
       setLoading(true);
       setError(null);
       try {
         const queryString = buildApiParams();
-        console.log('API Query String:', queryString);
-
         const response = await axios.get<RoomListResponse>(
           `${API_URL}/api/rooms/filter?${queryString}`
         );
         setRooms(response.data.data.rooms);
-        setPagination({
+        let newPagination = {
           currentPage: response.data.data.pagination.currentPage,
           perPage: response.data.data.pagination.perPage,
           totalPages: response.data.data.pagination.totalPages,
           totalItems: response.data.data.pagination.totalItems,
-        });
-        console.log('Rooms fetched:', response.data.data.rooms);
-        console.log('Pagination:', response.data.data.pagination);
+        };
+        // Fix: If currentPage > totalPages, reset to totalPages
+        if (newPagination.currentPage > newPagination.totalPages) {
+          newPagination.currentPage = newPagination.totalPages || 1;
+        }
+        setPagination(newPagination);
       } catch (err) {
         console.error('Failed to fetch rooms:', err);
         setError(filterError || 'Failed to fetch rooms');
       } finally {
         setLoading(false);
       }
-    }, 500),
-    [buildApiParams, filterError]
-  );
+    };
 
-  useEffect(() => {
-    fetchRooms(filterState);
-  }, [fetchRooms, filterState, pagination.currentPage]);
+    const debouncedFetch = debounce(fetch, 500);
+
+    debouncedFetch();
+
+    // Cleanup: Cancel debounce on unmount or dep change
+    return () => {
+      debouncedFetch.cancel();
+    };
+  }, [
+    filterState,
+    changedFilters,
+    pagination.currentPage,
+    pagination.perPage,
+    location.search,
+    filterError,
+  ]); // All deps that should trigger refetch
 
   const handleSearch = (formData: RoomSearchFormValues) => {
-    setLoading(true);
     const newParams: UrlSearchParams = {
       check_in: format(formData.check_in, 'yyyy-MM-dd'),
       check_out: format(formData.check_out, 'yyyy-MM-dd'),
@@ -334,7 +364,7 @@ const useRoomFilter = () => {
     const newSearchParams = new URLSearchParams(newParams);
     setSearchParams(newSearchParams);
     setPagination((prev) => ({ ...prev, currentPage: 1 }));
-    fetchRooms(filterState);
+    // No explicit fetch here; useEffect will handle
   };
 
   const handlePageChange = (newPage: number) => {
@@ -343,31 +373,26 @@ const useRoomFilter = () => {
     }
   };
 
-  const updateFilter = useCallback(
-    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
-      setLoading(true);
-      setFilterState((prev) => {
-        const newState = { ...prev, [key]: value };
-        setChangedFilters((prevChanged) => ({ ...prevChanged, [key]: true }));
-        setPagination((prev) => ({ ...prev, currentPage: 1 }));
-        fetchRooms(newState);
-        return newState;
-      });
-    },
-    [fetchRooms]
-  );
+  const updateFilter = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+    setFilterState((prev) => {
+      const newState = { ...prev, [key]: value };
+      setChangedFilters((prevChanged) => ({ ...prevChanged, [key]: true }));
+      setPagination((prev) => ({ ...prev, currentPage: 1 }));
+      // No fetch here; useEffect will handle
+      return newState;
+    });
+  };
 
   const updateRange = (newRange: number[]) => updateFilter('range', newRange);
 
   const updateFacilities = (amenityId: number, checked: boolean) => {
-    setLoading(true);
     setFilterState((prev) => {
       const updated = checked
         ? [...prev.selectedFacilities, amenityId]
         : prev.selectedFacilities.filter((id) => id !== amenityId);
       setChangedFilters((prevChanged) => ({ ...prevChanged, selectedFacilities: true }));
       setPagination((prev) => ({ ...prev, currentPage: 1 }));
-      fetchRooms({ ...prev, selectedFacilities: updated });
+      // No fetch here
       return { ...prev, selectedFacilities: updated };
     });
   };
@@ -376,11 +401,11 @@ const useRoomFilter = () => {
     const rating = value === 'all' ? undefined : Number(value);
     updateFilter('guestRating', rating);
   };
+
   const updateRoomType = (type: number | undefined) => updateFilter('roomType', type);
   const updateFloor = (floor: number | undefined) => updateFilter('floor', floor);
 
   const updateMinPrice = (value: number) => {
-    // Làm tròn theo step
     const roundedValue = Math.round(value / sliderConfig.step) * sliderConfig.step;
     updateFilter('range', [
       Math.max(0, Math.min(roundedValue, filterState.range[1])),
@@ -389,7 +414,6 @@ const useRoomFilter = () => {
   };
 
   const updateMaxPrice = (value: number) => {
-    // Làm tròn theo step
     const roundedValue = Math.round(value / sliderConfig.step) * sliderConfig.step;
     updateFilter('range', [
       filterState.range[0],
@@ -419,7 +443,6 @@ const useRoomFilter = () => {
     updateMaxPrice,
     maxPrice: sliderConfig.maxPrice,
     step: sliderConfig.step,
-    refetch: fetchRooms,
   };
 };
 
