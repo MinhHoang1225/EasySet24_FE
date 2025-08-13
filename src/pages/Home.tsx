@@ -9,11 +9,13 @@ import Loading from '@/components/common/Loading';
 import { motion } from 'framer-motion';
 import { RoomSearchFormValues } from '@/types/index';
 import { API_URL } from '@/lib/axios';
+import { useToast } from '@/hooks/use-toast';
 
 const Home: React.FC = () => {
   const token = getAccessToken();
   const navigate = useNavigate();
   const { rooms, loading } = useRooms(1, 12);
+  const { toast } = useToast();
 
   const handleSearch = useCallback(
     (params: RoomSearchFormValues) => {
@@ -32,6 +34,26 @@ const Home: React.FC = () => {
     },
     [navigate]
   );
+
+  const hasToken = () => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return !!token;
+  };
+
+  const handleTokenCheck = () => {
+    if (!hasToken()) {
+      toast({
+        title: 'Not logged in',
+        description: 'Please log in to continue.',
+        variant: 'destructive',
+      });
+      setTimeout(() => {
+        navigate('/login');
+      }, 1000);
+      return false;
+    }
+    return true;
+  };
 
   // truyền param cho room detail
   const handleCardClick = (roomId: number) => {
@@ -87,6 +109,7 @@ const Home: React.FC = () => {
                   roomLevel={room.room_level_name}
                   onClick={() => handleCardClick(room.room_id)}
                   className="cursor-pointer"
+                  handleTokenCheck={handleTokenCheck}
                 />
               </motion.div>
             ))

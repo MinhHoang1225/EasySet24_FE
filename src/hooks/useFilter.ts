@@ -52,7 +52,21 @@ export const useFavoriteRoom = () => {
   const [addFavorite, setAddFavorite] = useState<string | null>(null);
   const [deleteFavorite, setDeleteFavorite] = useState<string | null>(null);
 
+  const hasToken = () => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return !!token;
+  };
+
+
   const handleAdd = async (room_id: string): Promise<boolean> => {
+    if (!hasToken()) {
+      toast({
+        title: 'Vui lòng đăng nhập',
+        description: 'Bạn cần đăng nhập để thêm phòng vào danh sách yêu thích.',
+        variant: 'destructive',
+      });
+      return false;
+    }
     if (addFavorite === room_id) return false;
 
     setAddFavorite(room_id);
@@ -106,7 +120,15 @@ export const useFavoriteRoom = () => {
     }
   };
 
-  const handleDelete = async (room_id: string) => {
+    const handleDelete = async (room_id: string) => {
+    if (!hasToken()) {
+      toast({
+        title: 'Vui lòng đăng nhập',
+        description: 'Bạn cần đăng nhập để xóa phòng khỏi danh sách yêu thích.',
+        variant: 'destructive',
+      });
+      return false;
+    }
     if (deleteFavorite === room_id) return;
     setDeleteFavorite(room_id);
     try {
