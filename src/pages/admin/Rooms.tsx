@@ -231,7 +231,7 @@ export default function Rooms() {
 
       <div className="flex justify-between items-center mb-6">
         <div className="space-x-2">
-          {['All', 'Available', 'Occupied', 'Maintenance'].map((value) => {
+          {['All', 'Available', 'Occupied'].map((value) => {
             let count = 0;
             if (value === 'All') count = statusCounts.all;
             else count = statusCounts[value.toLowerCase()] || 0;
@@ -300,7 +300,7 @@ export default function Rooms() {
                           .join(', ')
                       : '-'}
                   </td>
-                  <td className="p-3">${room.room_type_price}</td>
+                  <td className="p-3">${room.total_price}</td>
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}

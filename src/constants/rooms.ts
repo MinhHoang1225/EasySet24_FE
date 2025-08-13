@@ -49,7 +49,7 @@ export const FACILITIES = [
   { id: 'airConditioner', label: 'Air Conditioner' },
 ];
 
-export const FLOORS = [1, 2, 3, 4, 5];
+export const FLOORS = [1, 2];
 
 export const GUEST_RATINGS = [
   { id: 'all', label: 'All' },
