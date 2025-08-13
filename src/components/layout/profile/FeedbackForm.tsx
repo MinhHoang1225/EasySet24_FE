@@ -33,7 +33,7 @@ const form = useForm({
 });
 
 const onSubmit = async (values: z.infer<typeof formSchema>) => {
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("user") || "{}");
   if (!user?.id) {
     toast({
       variant: "destructive",

@@ -17,7 +17,7 @@ import { GUEST_RATINGS } from '@/constants/rooms';
 import Pagination from '@/components/ui/pagination';
 import Loading from '@/components/common/Loading';
 import { API_URL } from '@/lib/axios';
-
+import { useToast } from '@/hooks/use-toast';
 const HotelRoomFilter = () => {
   const {
     filterState,
@@ -41,6 +41,7 @@ const HotelRoomFilter = () => {
     maxPrice,
     step,
   } = useRoomFilter();
+  const { toast } = useToast();
 
   const { handleAdd, popupRoomId, handleDelete } = useFavoriteRoom();
 
@@ -74,6 +75,26 @@ const HotelRoomFilter = () => {
         <Loading variant="card" cardVariant="horizontal" size="md" className="w-full h-[280px]" />
       </div>
     ));
+  };
+const hasToken = () => {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return !!token;
+  };
+
+  const handleTokenCheck = () => {
+    console.log('No token found');
+    if (!hasToken()) {
+      toast({
+        title: 'Not logged in',
+        description: 'Please log in to continue.',
+        variant: 'destructive',
+      });
+      setTimeout(() => {
+        navigate('/login');
+      }, 1000);
+      return false;
+    }
+    return true; 
   };
 
   // Render empty state with consistent height
@@ -398,6 +419,7 @@ const HotelRoomFilter = () => {
                           onAdd={async () => handleAdd(room.room_id.toString())}
                           onRemove={async () => handleDelete(room.room_id.toString())}
                           className="cursor-pointer transition-transform hover:scale-[1.02] h-[280px]"
+                          handleTokenCheck={handleTokenCheck}
                         />
                       </div>
                     ))}
