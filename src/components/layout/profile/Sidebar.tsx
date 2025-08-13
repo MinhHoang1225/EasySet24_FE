@@ -1,18 +1,17 @@
-import { FC } from 'react';
+import React, { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserData } from '@/types/auth';
 import {
   User,
   Settings,
-  CreditCard,
   Star,
   Sliders,
   ChevronRight,
-  LogOut,
   Notebook,
   Heart
 } from 'lucide-react';
 import { removeAuthData } from '@/lib/auth';
+import LogoutDialog from '@/components/common/logoutDialog';
 
 const navItems = [
   { icon: <User size={16} />, text: 'My Account', to: '/user/profile' },
@@ -26,15 +25,16 @@ const navItems = [
 type Props = {
   user: UserData;
   currentPath: string;
-  onLogout: () => void;
 };
 
 const Sidebar: FC<Props> = ({ user, currentPath }) => {
   const navigate = useNavigate();
+  const [isLogoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
-  const onLogout = () => {
+  const onLogoutConfirm = () => {
     removeAuthData();
     navigate('/login');
+    setLogoutDialogOpen(false);
   };
 
   return (
@@ -70,11 +70,17 @@ const Sidebar: FC<Props> = ({ user, currentPath }) => {
       </nav>
 
       <button
-        onClick={onLogout}
+        onClick={() => setLogoutDialogOpen(true)}
         className="flex items-center gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-root-primary-500 font-bold"
       >
         Sign Out
       </button>
+
+      <LogoutDialog
+        isOpen={isLogoutDialogOpen}
+        onClose={() => setLogoutDialogOpen(false)}
+        onConfirm={onLogoutConfirm}
+      />
     </aside>
   );
 };
