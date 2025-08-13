@@ -35,7 +35,7 @@ const AccountSecuritySettings: React.FC = () => {
           {settingsOptions.map(({ label, onClick }) => (
             <Button
               key={label}
-              variant="profile"
+              variant="outline"
               className="justify-between w-full px-4 py-6 border border-root-grey-300 text-root-grey-500"
               onClick={onClick}
             >

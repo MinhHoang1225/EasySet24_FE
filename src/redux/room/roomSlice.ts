@@ -4,7 +4,7 @@ import { RoomData } from '@/types/room';
 
 type RoomDetailState = {
   room: RoomData | null;
-  guest: number;
+  guest: Number;
   checkInDate: string | null;
   checkOutDate: string| null;
 };

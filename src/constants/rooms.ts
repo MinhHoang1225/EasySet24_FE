@@ -6,6 +6,7 @@ export enum Amenity {
   FREE_LAUNDRY_SERVICE = 'free laundry service',
   FREE_ENTRANCE_EXERCISE_CENTRE = 'Free Entrance Exercise Centre',
 }
+
 export enum RoomStatus {
   AVAILABLE = 'available',
   BOOKED = 'booked',
@@ -52,12 +53,11 @@ export const FACILITIES = [
 export const FLOORS = [1, 2];
 
 export const GUEST_RATINGS = [
-  { id: 'all', label: 'All' },
-  { id: 'outstanding', label: 'Outstanding 9+' },
-  { id: 'verygood', label: 'Very Good 8+' },
-  { id: 'good', label: 'Good 7+' },
-  { id: 'excellent', label: 'Excellent' },
-  { id: 'poor', label: 'Poor' },
+  { id: '5', label: 'Outstanding 9+' },
+  { id: '4', label: 'Very Good 8+' },
+  { id: '3', label: 'Good 7+' },
+  { id: '2', label: 'Excellent' },
+  { id: '1', label: 'Poor' },
 ];
 
 export const DEALS = [

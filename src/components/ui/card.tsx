@@ -5,6 +5,7 @@ import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
 import { Dialog, DialogTrigger, DialogContent } from '@/components/ui/dialog';
 import RoomFeedbackForm from '@/components/layout/profile/RoomFeedbackForm';
+import { API_URL } from '@/lib/axios';
 
 const Card = React.forwardRef<
   HTMLDivElement,
@@ -143,14 +144,14 @@ const Card = React.forwardRef<
         <div
           ref={ref}
           className={cn(
-            'relative flex items-center w-full max-w-[865px] h-[256px] rounded-xl border p-2 gap-4 shadow-lg bg-white transition-all duration-200 hover:shadow-xl hover:border-gray-300 hover:scale-[1.01]',
+            'relative flex items-center w-full max-w-[865px] h-[270px] rounded-xl border p-2 gap-4 shadow-lg bg-white transition-all duration-200 hover:shadow-xl hover:border-gray-300 hover:scale-[1.01]',
             className
           )}
           {...props}
         >
           {deal && deal.discount_rate > 0 && (
             <img
-              src="/public/assets/images/offer-tag.png"
+              src={`/public/assets/images/offer-tag.png`}
               alt="Offer Tag"
               className="absolute -top-2.5 -right-6 w-[147.32px] h-[150px] z-30"
             />
@@ -171,8 +172,20 @@ const Card = React.forwardRef<
                 )}
               />
             </div>
-            <div className="absolute bottom-2 right-2 bg-white text-black text-xs px-1.5 py-0.5 rounded">
-              8.2
+            <div
+              className={cn(
+                'absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm',
+                rating == null
+                  ? 'bg-gray-400 text-white'
+                  : rating >= 4
+                    ? 'bg-green-500 text-white'
+                    : rating >= 3
+                      ? 'bg-yellow-500 text-white'
+                      : 'bg-red-500 text-white'
+              )}
+            >
+              <Star size={12} className="fill-current" />
+              {rating == null ? '—' : rating}
             </div>
           </div>
 
@@ -189,7 +202,7 @@ const Card = React.forwardRef<
                     className="flex items-center gap-2 text-sm text-gray-600"
                   >
                     <img
-                      src={`http://localhost:8000${a.icon}`}
+                      src={`${API_URL}${a.icon}`}
                       alt={a.name}
                       className="object-contain w-5 h-5"
                       onError={(e) => {
@@ -216,7 +229,10 @@ const Card = React.forwardRef<
                       <p className="text-sm text-transparent">Placeholder</p>
                     )}
                   </div>
-                  <div>
+                  <div className="flex flex-col items-start">
+                    {deal && deal.discount_rate > 0 && (
+                      <p className="text-xs text-gray-400 line-through">${price}</p>
+                    )}
                     <p className="text-sm font-bold text-root-state-Success_Dark">
                       ${finalPrice ?? price}
                     </p>
@@ -233,7 +249,7 @@ const Card = React.forwardRef<
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2 px-2 py-2 mt-1 rounded-sm bg-root-primary-500">
                       <img
-                        src="/public/assets/images/bill.png"
+                        src={`/public/assets/images/bill.png`}
                         alt="Deal Icon"
                         className="object-contain w-5 h-5"
                         onError={(e) => {
@@ -247,7 +263,7 @@ const Card = React.forwardRef<
                     {deal.start_date && deal.end_date && (
                       <div className="flex items-center gap-1 text-xs text-gray-500">
                         <img
-                          src="/public/assets/images/time.png"
+                          src={`/public/assets/images/time.png`}
                           alt="Calendar Icon"
                           className="object-contain w-4 h-4"
                           onError={(e) => {
@@ -292,8 +308,20 @@ const Card = React.forwardRef<
                 )}
               />
             </div>
-            <div className="absolute bottom-2 right-2 bg-white text-black text-xs px-1.5 py-0.5 rounded">
-              8.2
+            <div
+              className={cn(
+                'absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm',
+                rating == null
+                  ? 'bg-gray-400 text-white'
+                  : rating >= 4
+                    ? 'bg-green-500 text-white'
+                    : rating >= 3
+                      ? 'bg-yellow-500 text-white'
+                      : 'bg-red-500 text-white'
+              )}
+            >
+              <Star size={12} className="fill-current" />
+              {rating == null ? '—' : rating}
             </div>
           </div>
           <div className="mt-4 space-y-3">
@@ -340,6 +368,14 @@ const Card = React.forwardRef<
               >
                 {statusConfig.text}
               </div>
+              {deal && deal.discount_rate > 0 && (
+                <button className={`absolute bottom-0 rounded w-full px-3 py-1.5 font-medium text-sm bg-root-primary-500`}>
+                  <div className="mt-1 text-sm text-white font-medium">
+                    <span className="font-semibold">Applied deal: {deal.deal_name}</span> (
+                    {(deal.discount_rate * 100).toFixed(0)}% off)
+                  </div>
+                </button>
+              )}
             </div>
 
             {/* Content Section */}
@@ -485,6 +521,7 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   )
 );
 CardContent.displayName = 'CardContent';
+
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div ref={ref} className={cn('flex items-center p-6 pt-0', className)} {...props} />

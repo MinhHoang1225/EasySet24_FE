@@ -29,6 +29,18 @@ const statusClasses: Record<string, string> = {
 
 const itemsPerPage = 10;
 
+const formatUSD = (value: number | string) => {
+  const num = Number(value);
+  if (isNaN(num)) return '$0';
+  
+  return new Intl.NumberFormat('en-US', { 
+    style: 'currency', 
+    currency: 'USD' 
+  })
+    .format(num)
+    .replace(/\.00$/, ''); 
+};
+
 export default function BookingPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [tab, setTab] = useState<'Check in' | 'Check out' | ''>('');
@@ -217,7 +229,7 @@ export default function BookingPage() {
                       </svg>
                     </span>
                     <div className="text-xs text-gray-400">Total</div>
-                    <div className="font-medium text-gray-700">${selectedBooking.totalAmount}</div>
+                    <div className="font-medium text-gray-700">{formatUSD(selectedBooking.totalAmount)}</div>
                   </div>
                 </div>
               </div>
@@ -338,7 +350,7 @@ export default function BookingPage() {
                   <td className="p-3 font-medium">{guest.reservationId}</td>
                   <td className="p-3">{guest.name}</td>
                   <td className="p-3">{guest.roomNumber}</td>
-                  <td className="p-3">${guest.totalAmount}</td>
+                  <td className="p-3">{formatUSD(guest.totalAmount)}</td>
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${

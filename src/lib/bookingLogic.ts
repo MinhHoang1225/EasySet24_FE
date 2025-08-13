@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { toTzDate, isDateTimeDisabled, DisabledRange } from '@/utils/dateUtils';
 
-export function calculateNights(checkInDate?: string, checkOutDate?: string): number {
+export function calculateNights(checkInDate?: string | '', checkOutDate?: string | ''): number {
   if (!checkInDate || !checkOutDate) return 0;
   return dayjs(checkOutDate).startOf('day').diff(dayjs(checkInDate).startOf('day'), 'day');
 }

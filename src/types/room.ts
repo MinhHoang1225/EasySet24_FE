@@ -51,13 +51,14 @@ export interface RoomData {
   description: string;
 
   price: number;
-
+  deal_name: String;
   discount_rate?: number;
   room_level?: string;
   room_level_price?: string;
 
   room_type?: string;
   room_type_price?: string;
+  max_people: Number;
 
   floor_name: String;
 

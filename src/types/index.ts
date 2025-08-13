@@ -105,6 +105,7 @@ export interface RoomWithDetails extends Room {
     start_date: string;
     end_date: string;
   } | null;
+  rating?: number;
 }
 
 export interface HotelFeedback {
@@ -241,8 +242,8 @@ export interface FilterSearchParams {
 export interface FilterState {
   range: number[];
   selectedFacilities: string[];
-  guestRating: string;
-  roomType: string;
+  guestRating: number | undefined;
+  roomType: number | undefined;
   floor: string;
 }
 

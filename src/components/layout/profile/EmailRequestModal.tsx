@@ -63,9 +63,8 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
         setPendingEmail(values.newEmail);
         setIsEmailVerifyModalOpen(true);
       }, 100);
-    } catch (err) {
-    }
-  setIsLoading(false);
+    } catch (err) {}
+    setIsLoading(false);
   };
 
   return (
@@ -73,7 +72,12 @@ export const EmailRequestModal = ({ open, onOpenChange }: Props) => {
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Email Setting</DialogTitle>
+            <DialogTitle className='flex justify-between items-end'>
+              Email Setting
+              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+                x
+              </Button>
+            </DialogTitle>
           </DialogHeader>
 
           <Form {...form}>

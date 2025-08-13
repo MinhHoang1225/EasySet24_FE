@@ -23,6 +23,18 @@ const statusClasses: Record<Room['status'], string> = {
 
 const itemsPerPage = 8;
 
+const formatUSD = (value: number | string) => {
+  const num = Number(value);
+  if (isNaN(num)) return '$0';
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  })
+    .format(num)
+    .replace(/\.00$/, '');
+};
+
 export default function Rooms() {
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({
     available: 0,

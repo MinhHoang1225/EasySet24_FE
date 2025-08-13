@@ -26,7 +26,7 @@ const DateSelector: React.FC<DateSelectorProps> = ({
       <Popover>
         <PopoverTrigger asChild>
           <button className="w-full justify-start text-left font-normal border-none">
-            {selectedDate ? format(selectedDate, 'yyyy-MM-dd') : `Pick ${label.toLowerCase()} date`}
+            {selectedDate ? format(selectedDate, 'dd/MM/yyyy') : `Pick ${label.toLowerCase()} date`}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
