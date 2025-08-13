@@ -3,6 +3,15 @@ import BasicInfoView from "@/components/layout/profile/BasicInfoView"
 import BasicInfoEdit from "@/components/layout/profile/BasicInfoEdit"
 import { getUser, updateUser } from "@/services/profile"
 import type { UserData } from "@/types/auth"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
 
 export type BasicInfoData = {
   firstName: string
@@ -20,6 +29,10 @@ const BasicInfo = () => {
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogTitle, setDialogTitle] = useState("")
+  const [dialogMessage, setDialogMessage] = useState("")
+
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -35,21 +48,44 @@ const BasicInfo = () => {
           firstName: res.first_name || "",
           lastName: res.last_name || "",
           mobile: res.phone || "",
-          dob: res.date_of_birth ? res.date_of_birth.split("T")[0] : "", 
+          dob: res.date_of_birth ? res.date_of_birth.split("T")[0] : "",
           gender: res.gender || "",
           email: res.email || "",
           avatar: res.avatar_url || "/default-avatar.jpg",
         })
       } catch (err) {
         console.error("Failed to fetch user", err)
+        showDialog("Error", "Failed to fetch user data")
       }
     }
 
     fetchUser()
   }, [])
 
+  const showDialog = (title: string, message: string) => {
+    setDialogTitle(title)
+    setDialogMessage(message)
+    setDialogOpen(true)
+  }
+
   const handleSave = async () => {
     if (!user || !formData) return
+
+    if (!formData.firstName.trim()) {
+      showDialog("Validation Error", "First name is required")
+      return
+    }
+
+    if (!formData.lastName.trim()) {
+      showDialog("Validation Error", "Last name is required")
+      return
+    }
+
+    if (!/^\d{11}$/.test(formData.mobile)) {
+      showDialog("Validation Error", "Phone number must be exactly 11 digits")
+      return
+    }
+
     try {
       setLoading(true)
       const dob = new Date(formData.dob)
@@ -69,9 +105,9 @@ const BasicInfo = () => {
       } else if (typeof formData.avatar === "string") {
         data.append("avatar_url", formData.avatar)
       }
+
       const res = await updateUser(user.user_id, data)
       const updatedUser = res
-      console.log("💬 Update response", updatedUser)
 
       setUser(updatedUser)
       setFormData({
@@ -85,8 +121,10 @@ const BasicInfo = () => {
       })
 
       setIsEditing(false)
+      showDialog("Success", "Profile updated successfully!")
     } catch (err) {
       console.error("Update failed", err)
+      showDialog("Error", "Failed to update profile. Please try again.")
     } finally {
       setLoading(false)
     }
@@ -109,24 +147,39 @@ const BasicInfo = () => {
   if (!formData) return <div>Loading...</div>
 
   return (
-    <div className="flex flex-col p-6 rounded-lg bg-white min-h-[505px]">
-      <h2 className="text-black text-2xl font-bold mb-1">Basic Information</h2>
+    <>
+      <div className="flex flex-col p-6 rounded-lg bg-white min-h-[505px]">
+        <h2 className="text-black text-2xl font-bold mb-1">Basic Information</h2>
 
-      {isEditing ? (
-        <BasicInfoEdit
-          data={formData}
-          setData={setFormData}
-          onSave={handleSave}
-          onCancel={handleCancel}
-          loading={loading}
-        />
-      ) : (
-        <BasicInfoView
-          data={formData}
-          onEdit={() => setIsEditing(true)}
-        />
-      )}
-    </div>
+        {isEditing ? (
+          <BasicInfoEdit
+            data={formData}
+            setData={setFormData}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            loading={loading}
+          />
+        ) : (
+          <BasicInfoView
+            data={formData}
+            onEdit={() => setIsEditing(true)}
+          />
+        )}
+      </div>
+
+      {/* Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{dialogTitle}</DialogTitle>
+            <DialogDescription>{dialogMessage}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setDialogOpen(false)}>OK</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

@@ -47,43 +47,31 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
   }, [previewAvatar])
 
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (/^\d*$/.test(value)) {
-      handleChange("mobile", value);
-    }
+    // Chỉ giữ ký tự số và giới hạn tối đa 11 số
+    const value = e.target.value.replace(/\D/g, "").slice(0, 11);
+    handleChange("mobile", value);
   };
 
-const handleMobileBlur = () => {
-  if (data.mobile.length > 0 && data.mobile.length < 11) {
-    alert("Mobile number must be at least 11 digits");
-  }
-};
-
-const handleMobilePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-  const paste = e.clipboardData.getData("text");
-  if (!/^\d+$/.test(paste)) {
+  const handleMobilePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    let paste = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 11);
     e.preventDefault();
-  }
-};
+    handleChange("mobile", paste);
+  };
 const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
   const file = e.target.files?.[0];
   if (!file) return;
+
   const allowedTypes = ["image/jpeg", "image/png"];
-  if (!allowedTypes.includes(file.type)) {
-    alert("Chỉ chấp nhận ảnh JPG hoặc PNG!");
-    e.target.value = "";
-    return;
-  }
   const maxSize = 2 * 1024 * 1024;
-  if (file.size > maxSize) {
-    alert("Kích thước ảnh tối đa 2MB!");
+
+  if (!allowedTypes.includes(file.type) || file.size > maxSize) {
     e.target.value = "";
     return;
   }
+
   setData({ ...data, avatar: file });
   setPreviewAvatar(URL.createObjectURL(file));
 };
-
 
 
   return (
@@ -103,6 +91,7 @@ const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
               value={data.firstName}
               onChange={(e) => handleChange("firstName", e.target.value)}
               maxLength={10}
+              required
             />
           </div>
 
@@ -113,6 +102,7 @@ const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
               value={data.lastName}
               onChange={(e) => handleChange("lastName", e.target.value)}
               maxLength={10}
+              required
             />
           </div>
 
@@ -121,11 +111,13 @@ const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
             <input
               type="text"
               inputMode="numeric"
-              pattern="[0-9]*"
+              pattern="[0-9]{11}"
+              title="Mobile number must be exactly 11 digits"
+              maxLength={11}
+              required
               className="w-full border rounded px-3 py-2"
               value={data.mobile}
               onChange={handleMobileChange}
-              onBlur={handleMobileBlur}
               onPaste={handleMobilePaste}
             />
           </div>
