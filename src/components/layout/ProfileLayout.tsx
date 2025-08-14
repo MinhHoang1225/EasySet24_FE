@@ -47,7 +47,7 @@ const ProfileLayout: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-[#F9F9F9]">
+    <div className="flex min-h-screen bg-root-gray-100">
       <Sidebar
         user={user}
         currentPath={location.pathname}
