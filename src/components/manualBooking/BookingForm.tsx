@@ -220,16 +220,11 @@ export default function BookingFormModal({
             </div>
             <div>
               <Label>Status</Label>
-              <Select defaultValue="booked" onValueChange={(v) => setValue('status', v as any)}>
-                <SelectTrigger className="border shadow-none">
-                  <SelectValue placeholder="Select a status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="booked">Booked</SelectItem>
-                  <SelectItem value="checked_in">Checked In</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.status && <p className="text-xs text-red-500">{errors.status.message}</p>}
+              <Input
+                value="Booked"
+                disabled
+                className="border shadow-none"
+              />
             </div>
             <div>
               <Label>Email</Label>
