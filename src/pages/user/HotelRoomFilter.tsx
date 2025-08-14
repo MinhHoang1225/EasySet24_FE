@@ -76,7 +76,7 @@ const HotelRoomFilter = () => {
       </div>
     ));
   };
-const hasToken = () => {
+  const hasToken = () => {
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
     return !!token;
   };
@@ -94,7 +94,7 @@ const hasToken = () => {
       }, 1000);
       return false;
     }
-    return true; 
+    return true;
   };
 
   // Render empty state with consistent height
@@ -385,7 +385,7 @@ const hasToken = () => {
                     {rooms.map((room) => (
                       <div key={room.room_id} className="relative min-h-[280px]">
                         {popupRoomId === room.room_id && (
-                          <div className="absolute z-20 p-3 bg-white border rounded-lg shadow-lg top-12 right-4 animate-fade-in">
+                          <div className="absolute z-20 p-3 bg-white border rounded-lg shadow-lg top-12 left-6 animate-fade-in">
                             <div className="mb-2 text-sm font-semibold text-center text-green-700">
                               ✓ Added to favorites
                             </div>

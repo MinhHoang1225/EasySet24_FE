@@ -4,7 +4,7 @@ import { Favorite } from '@/types/profile';
 import { useToast } from '@/hooks/use-toast';
 import { getFavoriteRoom, deleteFavoriteRoom } from '@/services/profile';
 import AdminPagination from '@/components/ui/admin-pagination';
-
+import { API_URL } from '@/lib/axios';
 export default function FavoriteRoom() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -59,14 +59,14 @@ export default function FavoriteRoom() {
   };
   return (
     <div className="p-4 rounded-lg bg-white min-h-[505px]">
-      <div className="text-black p-6 space-y-2">
+      <div className="p-6 space-y-2 text-black">
         <div className="text-2xl font-bold">Favorite Rooms</div>
         <div className="text-sm font-normal">{totalRoom} rooms in your favorites list</div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-2 pl-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 pl-3 md:grid-cols-2 lg:grid-cols-2">
         {loading ? (
-          <div className="col-span-full text-center text-gray-400">
+          <div className="text-center text-gray-400 col-span-full">
             <span className="animate-pulse">Loading data...</span>
           </div>
         ) : (
@@ -74,7 +74,7 @@ export default function FavoriteRoom() {
             <Card
               key={index}
               variant="vertical"
-              imageUrl={room.image_url}
+              imageUrl={room.image_url ? `${API_URL}${room.image_url}` : '/placeholder.jpg'}
               name={room.room_name}
               roomType={room.room_type}
               roomLevel={room.room_level}

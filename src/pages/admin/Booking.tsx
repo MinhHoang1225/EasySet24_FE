@@ -145,13 +145,13 @@ export default function BookingPage() {
         <DialogContent className="max-w-3xl p-0 bg-[#F7F9FB]">
           {selectedBooking && (
             <div className="p-6 space-y-6">
-              <div className="bg-white rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+              <div className="flex flex-col gap-4 p-6 bg-white shadow-sm rounded-xl">
                 <div className="text-3xl font-bold text-blue-600">
                   # {selectedBooking.roomNumber}
                 </div>
-                <div className="grid grid-cols-4 gap-4 text-center mt-4">
+                <div className="grid grid-cols-4 gap-4 mt-4 text-center">
                   <div className="flex flex-col items-center">
-                    <span className="text-2xl mb-1">
+                    <span className="mb-1 text-2xl">
                       <svg
                         width="24"
                         height="24"
@@ -173,7 +173,7 @@ export default function BookingPage() {
                     </div>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-2xl mb-1">
+                    <span className="mb-1 text-2xl">
                       <svg
                         width="24"
                         height="24"
@@ -195,7 +195,7 @@ export default function BookingPage() {
                     </div>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-2xl mb-1">
+                    <span className="mb-1 text-2xl">
                       <svg
                         width="24"
                         height="24"
@@ -214,7 +214,7 @@ export default function BookingPage() {
                     <div className="font-medium text-gray-700">#{selectedBooking.roomNumber}</div>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-2xl mb-1">
+                    <span className="mb-1 text-2xl">
                       <svg
                         width="24"
                         height="24"
@@ -235,24 +235,42 @@ export default function BookingPage() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl p-6 shadow-sm flex-1 relative">
-                  <div className="text-2xl font-bold text-blue-600 mb-4">Guest Information</div>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="relative flex-1 p-6 bg-white shadow-sm rounded-xl">
+                  <div className="mb-4 text-2xl font-bold text-blue-600">Guest Information</div>
+
                   <div className="mb-2">
                     <span className="font-semibold text-gray-700">Guest Name:</span>{' '}
-                    <span className="text-gray-600">{selectedBooking.name}</span>
+                    <span
+                      className="inline-block max-w-xs text-gray-600 truncate align-middle"
+                      title={selectedBooking.name}
+                    >
+                      {selectedBooking.name}
+                    </span>
                   </div>
+
                   <div className="mb-2">
                     <span className="font-semibold text-gray-700">Email:</span>{' '}
-                    <span className="text-gray-600">{selectedBooking.email || '-'}</span>
+                    <span
+                      className="inline-block max-w-xs text-gray-600 truncate align-middle"
+                      title={selectedBooking.email || '-'}
+                    >
+                      {selectedBooking.email || '-'}
+                    </span>
                   </div>
+
                   <div>
                     <span className="font-semibold text-gray-700">Phone:</span>{' '}
-                    <span className="text-gray-600">{selectedBooking.phone || '-'}</span>
+                    <span
+                      className="inline-block max-w-xs text-gray-600 truncate align-middle"
+                      title={selectedBooking.phone || '-'}
+                    >
+                      {selectedBooking.phone || '-'}
+                    </span>
                   </div>
                 </div>
-                <div className="bg-white rounded-xl p-6 shadow-sm flex-1 relative flex flex-col items-center justify-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-4">Status</div>
+                <div className="relative flex flex-col items-center justify-center flex-1 p-6 bg-white shadow-sm rounded-xl">
+                  <div className="mb-4 text-2xl font-bold text-blue-600">Status</div>
                   <div>
                     <span
                       className={`inline-block px-4 py-2 rounded-full text-base font-semibold shadow-sm ${statusClasses[selectedBooking.status] || 'bg-gray-100 text-gray-500'}`}
@@ -316,9 +334,9 @@ export default function BookingPage() {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-adminLayout-grey-250">
-        <table className="min-w-full table-fixed text-left text-sm bg-white">
-          <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
+      <div className="overflow-hidden border rounded-xl border-adminLayout-grey-250">
+        <table className="min-w-full text-sm text-left bg-white table-fixed">
+          <thead className="border bg-adminLayout-grey-10 text-adminLayout-grey-20">
             <tr>
               <th className="p-3 font-medium">Reservation ID</th>
               <th className="p-3 font-medium">Name</th>
@@ -331,13 +349,13 @@ export default function BookingPage() {
           <tbody className="text-adminLayout-grey-30">
             {loading ? (
               <tr>
-                <td colSpan={6} className="text-center py-8">
+                <td colSpan={6} className="py-8 text-center">
                   Loading...
                 </td>
               </tr>
             ) : guests.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center py-8">
+                <td colSpan={6} className="py-8 text-center">
                   No data
                 </td>
               </tr>
@@ -380,7 +398,7 @@ export default function BookingPage() {
       </div>
 
       {tab === '' && (
-        <div className="flex justify-between items-center mt-6 text-sm">
+        <div className="flex items-center justify-between mt-6 text-sm">
           <Button
             variant="outline"
             onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}

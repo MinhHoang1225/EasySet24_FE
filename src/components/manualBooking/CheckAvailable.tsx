@@ -14,6 +14,7 @@ import BookingFormModal from './BookingForm';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RoomAvailable } from '@/types/room';
 import AdminPagination from '@/components/ui/admin-pagination';
+import { API_URL } from '@/lib/axios';
 
 const schema = z
   .object({
@@ -93,7 +94,7 @@ export default function CheckAvailable() {
     if (roomTypeMap[type]) {
       params.append('room_type', roomTypeMap[type]!);
     }
-    const url = `http://localhost:8000/api/front-desk/check-available/filter?${params.toString()}`;
+    const url = `${API_URL}/api/front-desk/check-available/filter?${params.toString()}`;
 
     const res = await fetch(url);
     const json = await res.json();
@@ -150,10 +151,10 @@ export default function CheckAvailable() {
   const currentRooms = filteredRooms.slice(indexOfFirstItem, indexOfLastItem);
 
   return (
-    <div className="max-w-7xl mx-auto mt-8 px-4">
+    <div className="px-4 mx-auto mt-8 max-w-7xl">
       <Card>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <CardContent className="space-y-6 py-6">
+          <CardContent className="py-6 space-y-6">
             <div className="flex flex-wrap gap-3">
               {roomTypeOptions.map((opt) => {
                 const amount =
@@ -180,13 +181,13 @@ export default function CheckAvailable() {
               })}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div className="grid items-end grid-cols-1 gap-4 md:grid-cols-4">
               <div>
                 <Label>Check in</Label>
                 <Popover>
                   <PopoverTrigger asChild className="border shadow-none">
-                    <Button variant="outline" className="w-full justify-start">
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                    <Button variant="outline" className="justify-start w-full">
+                      <CalendarIcon className="w-4 h-4 mr-2" />
                       {checkIn ? format(checkIn, 'dd/MM/yyyy') : 'Pick'}
                     </Button>
                   </PopoverTrigger>
@@ -202,15 +203,15 @@ export default function CheckAvailable() {
                     />
                   </PopoverContent>
                 </Popover>
-                {errors.checkIn && <p className="text-red-500 text-xs">{errors.checkIn.message}</p>}
+                {errors.checkIn && <p className="text-xs text-red-500">{errors.checkIn.message}</p>}
               </div>
 
               <div>
                 <Label>Check out</Label>
                 <Popover>
                   <PopoverTrigger asChild className="border shadow-none">
-                    <Button variant="outline" className="w-full justify-start">
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                    <Button variant="outline" className="justify-start w-full">
+                      <CalendarIcon className="w-4 h-4 mr-2" />
                       {checkOut ? format(checkOut, 'dd/MM/yyyy') : 'Pick'}
                     </Button>
                   </PopoverTrigger>
@@ -224,11 +225,11 @@ export default function CheckAvailable() {
                   </PopoverContent>
                 </Popover>
                 {errors.checkOut && (
-                  <p className="text-red-500 text-xs">{errors.checkOut.message}</p>
+                  <p className="text-xs text-red-500">{errors.checkOut.message}</p>
                 )}
               </div>
 
-              <div className="md:col-span-2 flex justify-end">
+              <div className="flex justify-end md:col-span-2">
                 <Button type="submit">Check availability</Button>
               </div>
             </div>
@@ -236,7 +237,7 @@ export default function CheckAvailable() {
         </form>
       </Card>
 
-      <div className="mt-10 border rounded-lg overflow-x-auto">
+      <div className="mt-10 overflow-x-auto border rounded-lg">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-100">
             <tr>
@@ -250,7 +251,7 @@ export default function CheckAvailable() {
               <th className="px-4 py-2 font-semibold">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y bg-white">
+          <tbody className="bg-white divide-y">
             {currentRooms.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-6 text-center text-gray-500">
@@ -271,7 +272,7 @@ export default function CheckAvailable() {
                   <td className="px-4 py-2">
                     <Button
                       size="sm"
-                      className="bg-adminLayout-primary-50 rounded-full text-adminLayout-primary-400 shadow-none hover:bg-adminLayout-primary-100"
+                      className="rounded-full shadow-none bg-adminLayout-primary-50 text-adminLayout-primary-400 hover:bg-adminLayout-primary-100"
                     >
                       {r.status || 'available'}
                     </Button>
@@ -279,7 +280,7 @@ export default function CheckAvailable() {
                   <td className="px-4 py-2">
                     <Button
                       size="sm"
-                      className="bg-adminLayout-primary-50 rounded-full text-adminLayout-primary-400 shadow-none font-bold hover:bg-adminLayout-primary-100"
+                      className="font-bold rounded-full shadow-none bg-adminLayout-primary-50 text-adminLayout-primary-400 hover:bg-adminLayout-primary-100"
                       onClick={() => handleBookNow(r)}
                     >
                       Book Now
