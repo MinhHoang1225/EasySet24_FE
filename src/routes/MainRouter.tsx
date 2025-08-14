@@ -31,6 +31,10 @@ import BookingHistory from '@/pages/user/BookingHistory';
 import FavoriteRoom from '@/pages/user/FavoriteRoom';
 import GanttChart from '@/pages/GanttChart';
 import CheckAvailable from '@/components/manualBooking/CheckAvailable';
+import ForgotPassword from '@/pages/ForgotPassword';
+import VerifyCode from '@/pages/VerifyCode';
+import ResetPassword from '@/pages/ResetPassword';
+import Success from '@/pages/Success';
 
 const MainRouter = () => {
   return (
@@ -45,6 +49,10 @@ const MainRouter = () => {
       {/* Public routes without layout */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/verify-code" element={<VerifyCode />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/success" element={<Success />} />
 
       {/* Protected user routes */}
       <Route
@@ -76,14 +84,14 @@ const MainRouter = () => {
         }
       >
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="front-desk/check-available" element={<CheckAvailable />} />     
+        <Route path="front-desk/check-available" element={<CheckAvailable />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="bookings" element={<BookingPage />} />
         <Route path="guests" element={<User />} />
         <Route path="front-desk" element={<GanttChart />}></Route>
-        <Route path="rate" element={<Rate />}/>
-        <Route path="deals" element={<DealManagementPage />}/>
-        
+        <Route path="rate" element={<Rate />} />
+        <Route path="deals" element={<DealManagementPage />} />
+
         <Route path="rate" element={<Rate />} />
       </Route>
 

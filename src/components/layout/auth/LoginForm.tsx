@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { UserRole } from "@/constants/role";
 import { setAuthStorage } from "@/utils/storage";
+import { Link } from "react-router-dom";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -132,11 +133,11 @@ export default function LoginForm() {
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> 
 
-          <a href="#" className="text-root-primary-500 hover:underline">
+          <Link to="/forgot-password" className="text-root-primary-500 hover:underline">
             Forgot Password?
-          </a>
+          </Link>
         </div>
 
         <Button type="submit" className="w-full rounded text-base" disabled={loading}>
