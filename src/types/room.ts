@@ -18,6 +18,7 @@ export interface Room {
   images?: string[];
   image_urls?: string[];
   room_type_price?: number;
+  total_price: number;
   status: 'available' | 'occupied' | 'maintenance';
   description?: string;
   deal?: Deal | null;

@@ -3,7 +3,7 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import MainRouter from './routes/MainRouter';
 import './index.css';
-import {store} from '@/redux/store';
+import { store } from '@/redux/store';
 
 const App: React.FC = () => (
   <Provider store={store}>

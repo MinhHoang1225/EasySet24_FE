@@ -49,7 +49,7 @@ const HotelInformationCard: React.FC<HotelInformationCardProps> = ({
                 </div>
                 <span className="flex items-center gap-1 p-1 border rounded text-xs">
                   <Star className="w-3 h-3 text-yellow-500" fill="#facc15" stroke="#facc15" />
-                  {averageRating}
+                  {averageRating.toFixed(0)}
                 </span>
               </div>
               <div className="w-full bg-root-gray-300 rounded-full h-2 mt-1">

@@ -3,6 +3,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Eye } from 'lucide-react';
 import Pagination from '@/components/ui/pagination';
+import AdminPagination from '@/components/ui/admin-pagination';
 
 import { fetchUserList, fetchCheckInStatus, fetchCheckOutStatus } from '@/services/guest';
 
@@ -31,13 +32,13 @@ const itemsPerPage = 10;
 const formatUSD = (value: number | string) => {
   const num = Number(value);
   if (isNaN(num)) return '$0';
-  
-  return new Intl.NumberFormat('en-US', { 
-    style: 'currency', 
-    currency: 'USD' 
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   })
     .format(num)
-    .replace(/\.00$/, ''); 
+    .replace(/\.00$/, '');
 };
 
 export default function BookingPage() {
@@ -61,7 +62,7 @@ export default function BookingPage() {
             user.bookings.flatMap((booking: any) =>
               booking.booking_details.map((detail: any) => ({
                 reservationId: booking.booking_id?.toString() || '',
-                name: user.name || user.email,
+                name: user.name,
                 email: user.email,
                 phone: user.phone || '',
                 roomNumber: detail.room?.name || '',
@@ -148,12 +149,6 @@ export default function BookingPage() {
                 <div className="text-3xl font-bold text-blue-600">
                   # {selectedBooking.roomNumber}
                 </div>
-                {/* <div className="text-base text-gray-500 mb-2">
-                  Booked on{' '}
-                  {selectedBooking.bookedDate
-                    ? new Date(selectedBooking.bookedDate).toLocaleDateString()
-                    : '-'}
-                </div> */}
                 <div className="grid grid-cols-4 gap-4 text-center mt-4">
                   <div className="flex flex-col items-center">
                     <span className="text-2xl mb-1">
@@ -234,7 +229,9 @@ export default function BookingPage() {
                       </svg>
                     </span>
                     <div className="text-xs text-gray-400">Total</div>
-                    <div className="font-medium text-gray-700">{formatUSD(selectedBooking.totalAmount)}</div>
+                    <div className="font-medium text-gray-700">
+                      {formatUSD(selectedBooking.totalAmount)}
+                    </div>
                   </div>
                 </div>
               </div>

@@ -36,16 +36,35 @@ const BookingSchema = z.object({
   middleName: z.string().optional(),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
-  phone: z.string().min(1, 'Phone number is required'),
-  // mainGuest: z.enum(['self', 'someoneElse']),
-  // assistance: z.string().optional(),
+  phone: z.string()
+    .regex(/^\d+$/, 'Phone number must contain digits only')
+    .min(10, 'Phone number must be at least 10 digits')
+    .max(11, 'Phone number must be at most 11 digits'),
   cardName: z
-    .string() 
+    .string()
     .min(2, 'Card name required')
     .regex(/^[^0-9]*$/, 'Card name cannot contain numbers'),
 
   cardNumber: z.string().regex(/^\d{16}$/, 'Card number must be 16 digits and only digits'),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
+  expiryDate: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Use MM/YY format') 
+    .refine(
+      (val) => {
+        const [monthStr, yearStr] = val.split('/');
+        const month = parseInt(monthStr, 10);
+        const year = parseInt('20' + yearStr, 10); 
+
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+
+        return year > currentYear || (year === currentYear && month >= currentMonth);
+      },
+      {
+        message: 'Card has expired. Please use another card!',
+      }
+    ),
   paymentMethod: z.nativeEnum(PaymentMethod),
 });
 
