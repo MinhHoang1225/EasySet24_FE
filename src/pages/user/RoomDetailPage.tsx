@@ -89,7 +89,7 @@ export default function RoomDetailPage() {
   };
 
   // <Loading variant="spinner" size="lg" />
-  if ( !room) {
+  if (!room) {
     return <Loading variant="spinner" size="lg" />;
   }
   const imagesToShow = showAll ? room.images : room.images.slice(0, 5);
@@ -99,7 +99,7 @@ export default function RoomDetailPage() {
   const finalPrice = pricePerNight - discount;
 
   return (
-    <Card className="relative w-full max-w-6xl mx-auto mb-12 mt-10 pb-4 overflow-hidden border-none rounded-md shadow-sm">
+    <Card className="relative w-full max-w-6xl pb-4 mx-auto mt-10 mb-12 overflow-hidden border-none rounded-md shadow-sm">
       <CardContent className="p-0">
         <div>
           <section className="relative grid grid-cols-4 grid-rows-2 gap-1 h-[400px] md:h-[480px]">
@@ -130,7 +130,7 @@ export default function RoomDetailPage() {
                 </span>
               </div>
               <div>
-                <span className="flex gap-2 items-end font-bold">
+                <span className="flex items-end gap-2 font-bold">
                   <BedDoubleIcon className=" text-root-primary-500" size={19} />
                   Type: {room.room_type}
                 </span>
@@ -155,7 +155,7 @@ export default function RoomDetailPage() {
                     <img
                       src={`${API_URL}${amenity.icon}`}
                       alt={amenity.name}
-                      className="w-5 h-5 object-contain"
+                      className="object-contain w-5 h-5"
                     />
                     <span>{amenity.name}</span>
                   </div>
@@ -167,8 +167,10 @@ export default function RoomDetailPage() {
               <div>
                 {(room?.discount_rate ?? 0) > 0 && (
                   <>
-                    <span className="text-red-500 text-sm">{((1 - (room.discount_rate ?? 0)) * 100).toFixed(0)}% off</span>
-                    <span className="ml-3 text-md text-root-gray-500 line-through">
+                    <span className="text-sm text-red-500">
+                      {((room.discount_rate ?? 0) * 100).toFixed(0)}% off
+                    </span>
+                    <span className="ml-3 line-through text-md text-root-gray-500">
                       {formatCurrency(room.price)}
                     </span>
                     <span className="ml-1">/night</span>
@@ -203,9 +205,9 @@ export default function RoomDetailPage() {
 
           <section className="mt-2">
             <div className="flex justify-between gap-2">
-              <h4 className="text-lg font-semibold mt-2 mb-3">Guest Reviews</h4>
-              <span className="flex gap-2 items-center">
-                {/* <div className="flex text-yellow-500 text-lg">{'★'.repeat(5)}</div>
+              <h4 className="mt-2 mb-3 text-lg font-semibold">Guest Reviews</h4>
+              <span className="flex items-center gap-2">
+                {/* <div className="flex text-lg text-yellow-500">{'★'.repeat(5)}</div>
                 <div className="text-sm font-medium text-gray-600">5</div> */}
                 <div className="text-sm text-gray-500">({room.feedbacks?.length || 0} Reviews)</div>
               </span>
@@ -213,8 +215,8 @@ export default function RoomDetailPage() {
 
             {room.feedbacks?.length ? (
               room.feedbacks.map((fb, idx) => (
-                <div key={idx} className="border-b py-5">
-                  <h5 className="font-bold text-sm">{fb.user_name}</h5>
+                <div key={idx} className="py-5 border-b">
+                  <h5 className="text-sm font-bold">{fb.user_name}</h5>
                   <div className="flex items-center gap-1 mb-1">
                     {[...Array(5)].map((_, i) => (
                       <Star
@@ -224,12 +226,12 @@ export default function RoomDetailPage() {
                         className={i < fb.rating ? 'text-yellow-500' : 'text-gray-300'}
                       />
                     ))}
-                    <p className="text-sm text-gray-500 ml-2">
+                    <p className="ml-2 text-sm text-gray-500">
                       {formatDate(new Date(fb.created_at), 'DD-MM-YYYY')}{' '}
                     </p>
                   </div>
 
-                  <p className="text-sm text-gray-700 mt-1">{fb.comment}</p>
+                  <p className="mt-1 text-sm text-gray-700">{fb.comment}</p>
                 </div>
               ))
             ) : (
