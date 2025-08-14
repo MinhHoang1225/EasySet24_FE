@@ -1,9 +1,9 @@
+import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { removeAuthData } from '@/lib/auth';
 import {
   House,
   CalendarCheck,
-  Copy,
   NotebookPen,
   Bookmark,
   Tag,
@@ -11,9 +11,12 @@ import {
   User,
   LogOut,
 } from 'lucide-react';
+import LogoutDialog from '@/components/common/logoutDialog';
 
 export default function Sidebar() {
   const navigate = useNavigate();
+  const [isLogoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
   const navItems = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: House },
     { to: '/admin/front-desk', label: 'Front Desk', icon: NotebookPen },
@@ -24,9 +27,10 @@ export default function Sidebar() {
     { to: '/admin/rate', label: 'Rate', icon: CircleDollarSign },
   ];
 
-  const onLogout = () => {
+  const onLogoutConfirm = () => {
     removeAuthData();
     navigate('/login');
+    setLogoutDialogOpen(false);
   };
 
   return (
@@ -53,13 +57,19 @@ export default function Sidebar() {
           </NavLink>
         ))}
         <button
-          onClick={onLogout}
+          onClick={() => setLogoutDialogOpen(true)}
           className="flex items-center gap-3 p-2 transition-colors rounded-md text-adminLayout-grey-700 hover:text-adminLayout-primary-600"
         >
           <LogOut className="w-5 h-5" />
           Logout
         </button>
       </nav>
+
+      <LogoutDialog
+        isOpen={isLogoutDialogOpen}
+        onClose={() => setLogoutDialogOpen(false)}
+        onConfirm={onLogoutConfirm}
+      />
     </aside>
   );
 }

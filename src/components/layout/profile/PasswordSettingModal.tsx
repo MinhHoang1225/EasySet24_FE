@@ -63,9 +63,10 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
         title: 'Password updated',
         description: 'Your password has been updated successfully.',
       });
-      
-      form.reset();
       onOpenChange(false);
+      setTimeout(() => {
+        form.reset();
+      }, 100);
     } catch (err) {
     } finally {
       setIsLoading(false);
@@ -128,7 +129,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
                 Cancel
               </Button>
               <Button type="submit" disabled={isloading}>
-                {isloading ? <Loading variant='spinner' size='md'></Loading> : 'Save'}
+                {isloading ? <Loading variant="spinner" size="md"></Loading> : 'Save'}
               </Button>
             </div>
           </form>

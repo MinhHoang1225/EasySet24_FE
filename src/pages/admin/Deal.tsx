@@ -4,15 +4,17 @@ import { Deal } from "@/types/deal";
 import DealTable from "@/components/common/DealTable";
 import AddDealDialog from "@/components/common/AddDealDialog";
 import EditDealDialog from "@/components/common/EditDealDialog";
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   getDealList,
   createDeal,
   updateDeal,
   deleteDeal,
-  getDealsByStatus,
+  getDealsFiltered,
 } from "@/services/deal";
 import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 export default function RatePage() {
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -20,31 +22,62 @@ export default function RatePage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
+  const [dealToDelete, setDealToDelete] = useState<number | null>(null);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFromURL = searchParams.get("status");
   const pageFromURL = parseInt(searchParams.get("page") || "1", 10);
   const limitFromURL = parseInt(searchParams.get("limit") || "10", 10);
+  const startDateFromURL = searchParams.get("startDate");
+  const endDateFromURL = searchParams.get("endDate");
 
   const [statusFilter, setStatusFilter] = useState<string | null>(statusFromURL);
+
+  const formatLocalYMD = (date: Date | null | undefined): string | undefined => {
+    if (!date) return undefined;
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const parseYMDToLocalDate = (ymd: string | null): Date | null => {
+    if (!ymd) return null;
+    const [y, m, d] = ymd.split("-").map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d);
+  };
+
+  const [startDate, setStartDate] = useState<Date | null>(
+    parseYMDToLocalDate(startDateFromURL)
+  );
+  const [endDate, setEndDate] = useState<Date | null>(
+    parseYMDToLocalDate(endDateFromURL)
+  );
+
   const [page, setPage] = useState(pageFromURL);
   const limit = limitFromURL;
   const [totalPages, setTotalPages] = useState(1);
-  const [dealToDelete, setDealToDelete] = useState<number | null>(null);
 
-  const fetchData = async (pageNum = 1, status = statusFilter) => {
+  const STATUSES = ["Ongoing", "New", "Finished"];
+
+  const formatDateForAPI = (date: Date | null) => formatLocalYMD(date);
+
+  const fetchData = async (pageNum = 1) => {
     setLoading(true);
     try {
       let res;
-      if (status) {
-        res = await getDealsByStatus(status, pageNum, limit);
-        console.log("🔍 Đang lọc theo status:", status);
+      if (statusFilter || startDate || endDate) {
+        res = await getDealsFiltered(
+          statusFilter || undefined,
+          formatDateForAPI(startDate),
+          formatDateForAPI(endDate),
+          pageNum,
+          limit
+        );
       } else {
         res = await getDealList(pageNum, limit);
       }
-
-      console.log("📦 Data sau lọc (res.items):", res.items);
-      console.log("📄 Tổng số trang:", res.totalPages);
 
       setDeals(res.items || []);
       setTotalPages(res.totalPages || 1);
@@ -61,18 +94,23 @@ export default function RatePage() {
       page: String(page),
       limit: String(limit),
     };
-    if (statusFilter) {
-      params.status = statusFilter;
-    }
+    if (statusFilter) params.status = statusFilter;
+
+    const startStr = formatDateForAPI(startDate);
+    const endStr = formatDateForAPI(endDate);
+    if (startStr) params.startDate = startStr;
+    if (endStr) params.endDate = endStr;
+
     setSearchParams(params);
-    fetchData(page, statusFilter);
-  }, [statusFilter, page]);
+    fetchData(page);
+
+  }, [statusFilter, startDate, endDate, page]);
 
   const handleAdd = async (data: Partial<Deal>) => {
     try {
       await createDeal(data);
       setPage(1);
-      await fetchData(1, statusFilter);
+      await fetchData(1);
       setShowAddForm(false);
     } catch (err) {
       console.error("Error when adding deal:", err);
@@ -83,7 +121,7 @@ export default function RatePage() {
     if (!editingDeal) return;
     try {
       await updateDeal(editingDeal.deal_id, data);
-      await fetchData(page, statusFilter);
+      await fetchData(page);
       setShowEditForm(false);
       setEditingDeal(null);
     } catch (err) {
@@ -97,9 +135,9 @@ export default function RatePage() {
       if (deals.length === 1 && page > 1) {
         const newPage = page - 1;
         setPage(newPage);
-        await fetchData(newPage, statusFilter);
+        await fetchData(newPage);
       } else {
-        await fetchData(page, statusFilter);
+        await fetchData(page);
       }
     } catch (err) {
       console.error("Error when deleting deal:", err);
@@ -111,8 +149,6 @@ export default function RatePage() {
     setStatusFilter(newFilter);
     setPage(1);
   };
-
-  const STATUSES = ["Ongoing", "New", "Finished"]
 
   const renderStatusButton = (label: string) => {
     const isActive = statusFilter === label;
@@ -134,64 +170,99 @@ export default function RatePage() {
   };
 
   return (
-      <div className="space-y-4 bg-adminLayout-grey-40 w-full h-full">
-        <div className="px-4 flex items-center justify-between">
-          <div className="space-x-2">
-            {STATUSES.map(renderStatusButton)}
+    <div className="space-y-4 bg-adminLayout-grey-40 w-full h-full">
+      {/* Filter controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_auto] gap-x-2 gap-y-2 items-center">
+        <div className="flex flex-wrap gap-2">{STATUSES.map(renderStatusButton)}</div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1 items-center">
+          <div className="flex items-center gap-2">
+            <label className="text-sm">Start Date:</label>
+            <DatePicker
+              selected={startDate}
+              onChange={(date) => {
+                setStartDate(date);
+                setPage(1);
+              }}
+              dateFormat="dd/MM/yyyy"
+              placeholderText="dd/mm/yyyy"
+              className="w-full border rounded px-3 py-2"
+              isClearable
+            />
           </div>
-          <button
-            onClick={() => setShowAddForm(true)}
-            className="w-[89px] h-[36px] rounded bg-blue-600 text-white"
-          >
-            Add deal
-          </button>
+
+          <div className="flex items-center gap-2">
+            <label className="text-sm">End Date:</label>
+            <DatePicker
+              selected={endDate}
+              onChange={(date) => {
+                setEndDate(date);
+                setPage(1);
+              }}
+              dateFormat="dd/MM/yyyy"
+              placeholderText="dd/mm/yyyy"
+              className="w-full border rounded px-3 py-2"
+              isClearable
+            />
+          </div>
+
         </div>
 
-        {loading ? (
-          <p>Loading...</p>
-        ) : deals.length === 0 ? (
-          <p>No deals available.</p>
-        ) : (
-          <DealTable
-            items={deals}
-            onEdit={(deal) => {
-              setEditingDeal(deal)
-              setShowEditForm(true)
-            }}
-            onDelete={(id) => setDealToDelete(id)}
-            currentPage={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-          />
-        )}
-
-        <AddDealDialog
-          open={showAddForm}
-          onClose={() => setShowAddForm(false)}
-          onSubmit={handleAdd}
-        />
-
-        <EditDealDialog
-          open={showEditForm}
-          onClose={() => {
-            setShowEditForm(false)
-            setEditingDeal(null)
-          }}
-          onSubmit={handleEdit}
-          deal={editingDeal}
-        />
-        <ConfirmDeleteDialog
-          open={dealToDelete !== null}
-          onConfirm={async () => {
-            if (dealToDelete !== null) {
-              await handleDelete(dealToDelete);
-              setDealToDelete(null);
-            }
-          }}
-          onCancel={() => setDealToDelete(null)}
-          title="Delete Deal"
-          description="Are you sure you want to delete this deal? This action cannot be undone."
-        />
+        <Button
+          onClick={() => setShowAddForm(true)}
+          className="bg-blue-600 text-white"
+        >
+          Add deal
+        </Button>
       </div>
-    );
+
+      {loading ? (
+        <p className="px-4">Loading...</p>
+      ) : deals.length === 0 ? (
+        <p className="px-4">No deals available.</p>
+      ) : (
+        <DealTable
+          items={deals}
+          onEdit={(deal) => {
+            setEditingDeal(deal);
+            setShowEditForm(true);
+          }}
+          onDelete={(id) => setDealToDelete(id)}
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        />
+      )}
+
+      {/* Dialogs */}
+      <AddDealDialog
+        open={showAddForm}
+        onClose={() => setShowAddForm(false)}
+        onSubmit={handleAdd}
+      />
+
+      <EditDealDialog
+        open={showEditForm}
+        onClose={() => {
+          setShowEditForm(false);
+          setEditingDeal(null);
+        }}
+        onSubmit={handleEdit}
+        deal={editingDeal}
+      />
+
+      <ConfirmDeleteDialog
+        open={dealToDelete !== null}
+        onConfirm={async () => {
+          if (dealToDelete !== null) {
+            await handleDelete(dealToDelete);
+            setDealToDelete(null);
+          }
+        }}
+        onCancel={() => setDealToDelete(null)}
+        title="Delete Deal"
+        description="Are you sure you want to delete this deal? This action cannot be undone."
+      />
+    </div>
+  );
 }

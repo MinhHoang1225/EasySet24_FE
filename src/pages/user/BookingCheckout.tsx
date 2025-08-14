@@ -36,12 +36,35 @@ const BookingSchema = z.object({
   middleName: z.string().optional(),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email'),
-  phone: z.string().min(1, 'Phone number is required'),
-  mainGuest: z.enum(['self', 'someoneElse']),
-  assistance: z.string().optional(),
-  cardName: z.string().min(2, 'Card name required'),
-  cardNumber: z.string().regex(/^\d{13,19}$/, 'Card number invalid'),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/([0-9]{2})$/, 'Use MM/YY format'),
+  phone: z.string()
+    .regex(/^\d+$/, 'Phone number must contain digits only')
+    .min(10, 'Phone number must be at least 10 digits')
+    .max(11, 'Phone number must be at most 11 digits'),
+  cardName: z
+    .string()
+    .min(2, 'Card name required')
+    .regex(/^[^0-9]*$/, 'Card name cannot contain numbers'),
+
+  cardNumber: z.string().regex(/^\d{16}$/, 'Card number must be 16 digits and only digits'),
+  expiryDate: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Use MM/YY format') 
+    .refine(
+      (val) => {
+        const [monthStr, yearStr] = val.split('/');
+        const month = parseInt(monthStr, 10);
+        const year = parseInt('20' + yearStr, 10); 
+
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+
+        return year > currentYear || (year === currentYear && month >= currentMonth);
+      },
+      {
+        message: 'Card has expired. Please use another card!',
+      }
+    ),
   paymentMethod: z.nativeEnum(PaymentMethod),
 });
 
@@ -70,13 +93,14 @@ export default function BookingCheckoutPage() {
       email: stored?.formData?.email || user?.email || '',
       phone: stored?.formData?.phone || user?.phone || '',
       middleName: stored?.formData?.middleName || '',
-      mainGuest: stored?.formData?.mainGuest || 'self',
-      assistance: stored?.formData?.assistance || '',
+      // mainGuest: stored?.formData?.mainGuest || 'self',
+      // assistance: stored?.formData?.assistance || '',
       cardName: stored?.formData?.cardName || '',
       cardNumber: stored?.formData?.cardNumber || '',
       expiryDate: stored?.formData?.expiryDate || '',
       paymentMethod: stored?.formData?.paymentMethod || PaymentMethod.Visa,
     },
+    mode: 'onChange',
   });
 
   useEffect(() => {
@@ -146,9 +170,10 @@ export default function BookingCheckoutPage() {
       <Form {...form}>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col lg:flex-row gap-6 px-6 py-10 mx-auto"
+          className="w-full max-w-screen-xl mx-auto flex flex-col gap-6 px-10 py-10"
         >
-          <div className="flex gap-5">
+          <div className="flex flex-col lg:flex-row gap-5 w-full">
+            {/* Left column */}
             <div className="w-full lg:w-[519px]">
               <HotelInformationCard room={room} showAll={showAll} setShowAll={setShowAll} />
               <PaymentDetailsCard
@@ -157,11 +182,13 @@ export default function BookingCheckoutPage() {
                 checkOutDate={checkOutDate}
               />
             </div>
+
+            {/* Right column */}
             <div className="w-full lg:flex-1 space-y-6">
               <GuestInfoCard form={form} />
               <PaymentMethodCard control={form.control} />
               <BookingDetailsCard />
-              <Card className="flex flex-col items-end relative">
+              <Card className="flex flex-col items-center lg:items-end relative">
                 <BankCard form={form} />
                 <Button
                   type="submit"

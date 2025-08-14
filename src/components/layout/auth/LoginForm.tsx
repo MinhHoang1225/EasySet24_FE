@@ -1,4 +1,3 @@
-// src/components/auth/LoginForm.tsx
 import {
   Form,
   FormField,
@@ -17,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { UserRole } from "@/constants/role";
 import { setAuthStorage } from "@/utils/storage";
+import { useToast } from '@/hooks/use-toast';
 import { Link } from "react-router-dom";
 
 const loginSchema = z.object({
@@ -26,6 +26,7 @@ const loginSchema = z.object({
 });
 
 export default function LoginForm() {
+  const toast = useToast();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -54,8 +55,10 @@ export default function LoginForm() {
       setAuthStorage(token, user,refreshToken, data.rememberMe ?? false);
 
       if (user.role === UserRole.ADMIN) {
+        toast.dismiss();
         navigate("/admin/dashboard");
       } else {
+        toast.dismiss();
         navigate("/");
       }
     } catch (error: any) {

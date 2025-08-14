@@ -42,6 +42,7 @@ export interface BookingDetail {
     unit_price: number;
     discounted_unit_price: number;
     deal_discount_rate: number;
+    deal_name: string
     price_per_unit: string;
   }[];
 }

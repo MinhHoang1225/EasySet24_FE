@@ -1,13 +1,13 @@
-import * as React from "react"
-import { z } from "zod"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import DatePicker from "react-datepicker"
-import "react-datepicker/dist/react-datepicker.css"
+import * as React from "react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
-import { Deal } from "@/types/deal"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Deal } from "@/types/deal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Form,
   FormField,
@@ -15,13 +15,13 @@ import {
   FormLabel,
   FormControl,
   FormMessage
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 
 type Props = {
-  initialData?: Partial<Deal>
-  onSave: (data: Partial<Deal>) => void
-  onCancel: () => void
-}
+  initialData?: Partial<Deal>;
+  onSave: (data: Partial<Deal>) => void;
+  onCancel: () => void;
+};
 
 const formSchema = z.object({
   deal_name: z.string().min(1, "Deal name is required"),
@@ -30,12 +30,11 @@ const formSchema = z.object({
   discount_rate_input: z.string().optional(),
   discount_rate: z.number().min(0).max(1).optional(),
   status: z.string().optional(),
-})
+});
 
 export default function DealForm({ initialData, onSave, onCancel }: Props) {
-  const today = new Date()
-
-  const safeData = initialData || {}
+  const today = new Date();
+  const safeData = initialData || {};
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -54,28 +53,42 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
           : "New"
         : "New",
     },
-  })
+  });
 
   // Cập nhật status khi đổi start_date
   React.useEffect(() => {
-    const start = form.watch("start_date")
-    if (start) {
-      const status = start <= today ? "Ongoing" : "New"
-      form.setValue("status", status)
-    }
-  }, [form.watch("start_date")])
+    const subscription = form.watch((value, { name }) => {
+      if (name === "start_date") {
+        const start = value.start_date;
+        if (start) {
+          const status = start <= today ? "Ongoing" : "New";
+          form.setValue("status", status);
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form, today]);
+
+  // Format ngày theo local YYYY-MM-DD để tránh UTC shift
+  const formatLocalYMD = (date: Date | null | undefined) => {
+    if (!date) return "";
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    const discountValue = values.discount_rate ?? 0
+    const discountValue = values.discount_rate ?? 0;
     onSave({
       ...safeData,
       deal_name: values.deal_name,
-      start_date: values.start_date.toISOString().split("T")[0],
-      end_date: values.end_date.toISOString().split("T")[0],
+      start_date: formatLocalYMD(values.start_date),
+      end_date: formatLocalYMD(values.end_date),
       discount_rate: discountValue,
       status: values.status,
-    })
-  }
+    });
+  };
 
   return (
     <Form {...form}>
@@ -91,7 +104,12 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
             <FormItem>
               <FormLabel>Deal Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter deal name (50)" {...field} maxLength={50} className="text-sm"/>
+                <Input
+                  placeholder="Enter deal name (50)"
+                  {...field}
+                  maxLength={50}
+                  className="text-sm"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -114,52 +132,63 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
           </FormControl>
         </FormItem>
 
-        {/* Start Date */}
-        <FormField
-          control={form.control}
-          name="start_date"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Start Date</FormLabel>
-              <FormControl className="relative">
-                <DatePicker
-                  selected={field.value}
-                  onChange={(date) => date && field.onChange(date)}
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="dd/mm/yyyy"
-                  minDate={today}
-                  maxDate={form.watch("end_date") || undefined}
-                  className="w-full border rounded px-[17px] py-2 text-sm"
-                  dropdownMode="select"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {/* Start & End Date */}
+        <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Start Date */}
+          <FormField
+            control={form.control}
+            name="start_date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Start Date</FormLabel>
+                <FormControl className="relative">
+                  <DatePicker
+                    selected={field.value}
+                    onChange={(date) => date && field.onChange(date)}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="dd/mm/yyyy"
+                    minDate={today}
+                    maxDate={form.watch("end_date") || undefined}
+                    className="w-full border rounded px-[17px] py-2 text-sm"
+                    dropdownMode="select"
+                    popperContainer={({ children }) => (
+                      <div className="absolute z-50">{children}</div>
+                    )}
+                    popperPlacement="bottom-start"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        {/* End Date */}
-        <FormField
-          control={form.control}
-          name="end_date"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>End Date</FormLabel>
-              <FormControl>
-                <DatePicker
-                  selected={field.value}
-                  onChange={(date) => date && field.onChange(date)}
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="dd/mm/yyyy"
-                  minDate={form.watch("start_date") || today}
-                  className="w-full border rounded px-[17px] py-2 text-sm"
-                  dropdownMode="select"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+          {/* End Date */}
+          <FormField
+            control={form.control}
+            name="end_date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>End Date</FormLabel>
+                <FormControl className="relative">
+                  <DatePicker
+                    selected={field.value}
+                    onChange={(date) => date && field.onChange(date)}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="dd/mm/yyyy"
+                    minDate={form.watch("start_date") || today}
+                    className="w-full border rounded px-[17px] py-2 text-sm"
+                    dropdownMode="select"
+                    popperContainer={({ children }) => (
+                      <div className="absolute z-50">{children}</div>
+                    )}
+                    popperPlacement="bottom-start"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
         {/* Discount */}
         <FormField
@@ -176,18 +205,20 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
                   placeholder="Enter discount"
                   className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none px-3 py-2"
                   onChange={(e) => {
-                    let cleaned = e.target.value.replace(/[^0-9.]/g, "")
-                    const parts = cleaned.split(".")
+                    let cleaned = e.target.value.replace(/[^0-9.]/g, "");
+                    const parts = cleaned.split(".");
                     if (parts.length > 2) {
-                      cleaned = parts[0] + "." + parts.slice(1).join("")
+                      cleaned = parts[0] + "." + parts.slice(1).join("");
                     }
-                    let num = parseFloat(cleaned)
-                    if (!isNaN(num) && num > 100) cleaned = "100"
-                    form.setValue("discount_rate_input", cleaned)
+                    let num = parseFloat(cleaned);
+                    if (!isNaN(num) && num > 100) cleaned = "100";
+                    form.setValue("discount_rate_input", cleaned);
                     form.setValue(
                       "discount_rate",
-                      cleaned ? Math.round((parseFloat(cleaned) / 100) * 10000) / 10000 : undefined
-                    )
+                      cleaned
+                        ? Math.round((parseFloat(cleaned) / 100) * 10000) / 10000
+                        : undefined
+                    );
                   }}
                 />
               </FormControl>
@@ -205,5 +236,5 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
         </div>
       </form>
     </Form>
-  )
+  );
 }

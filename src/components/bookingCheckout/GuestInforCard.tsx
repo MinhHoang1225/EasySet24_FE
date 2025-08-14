@@ -21,25 +21,28 @@ import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { fetchUser } from '@/redux/userSlice';
 import { API_URL } from '@/constants/api';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@radix-ui/react-tooltip';
+import { getInputClass, getLabelClass } from '@/utils/formStyles';
 
 interface GuestInfoCardProps {
   form: UseFormReturn<BookingFormValues>;
 }
 export default function GuestInfoCard({ form }: GuestInfoCardProps) {
+  const { errors } = form.formState;
   const navigate = useNavigate();
 
-  const mainGuestOptions = [
-    {
-      value: 'self',
-      id: 'mainGuestSelf',
-      label: 'I am the main guest',
-    },
-    {
-      value: 'someoneElse',
-      id: 'mainGuestOther',
-      label: 'Booking is for someone else',
-    },
-  ];
+  // const mainGuestOptions = [
+  //   {
+  //     value: 'self',
+  //     id: 'mainGuestSelf',
+  //     label: 'I am the main guest',
+  //   },
+  //   {
+  //     value: 'someoneElse',
+  //     id: 'mainGuestOther',
+  //     label: 'Booking is for someone else',
+  //   },
+  // ];
   const dispatch = useAppDispatch();
   const { data: user, loading } = useAppSelector((state) => state.user);
   const token = getAccessToken();
@@ -72,8 +75,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
             />
             <div>
               <p className="text-sm font-medium">
-                {' '}
-                {user.first_name} {user.last_name}
+                {user?.first_name} {user?.last_name}
               </p>
               <p className="text-xs text-muted-foreground line-clamp-1">{user?.email}</p>
             </div>
@@ -91,7 +93,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
             </span>
           </Button>
         </div>
-        <FormField
+        {/* <FormField
           control={form.control}
           name="mainGuest"
           render={({ field }) => (
@@ -120,17 +122,40 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               <FormMessage />
             </FormItem>
           )}
-        />
-        <div className="mt-4 relative">
+        /> */}
+        <div className="mt-2 relative">
           <h2 className="text-lg font-bold">Edit your Information</h2>
-          <p className="text-md">Make sure the information in your profile below is correct.</p>
+          <span className="flex justify-between items-center">
+            <p className="text-md">Make sure the information in your profile below is correct.</p>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('info-user');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className=" hover:text-blue-500 transition-colors border-none"
+                    aria-label="Edit information"
+                  >
+                    <Pencil size={18} className="text-root-primary-500 cursor-pointer" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit Information</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </span>
         </div>
       </Card>
 
       <Card>
-        <CardContent className="space-y-4 pt-4">
+        <CardContent className="space-y-4 p-4" id="info-user">
           <div>
-            <Label className="font-medium">Full Name</Label>
+            <Label className={getLabelClass(!!errors.firstName)}>Full Name</Label>
             <div className="flex gap-4">
               <FormField
                 control={form.control}
@@ -138,7 +163,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 render={({ field }) => (
                   <FormItem className="flex-1">
                     <FormControl>
-                      <Input type="text" placeholder="First name*" {...field} />
+                      <Input type="text" placeholder="First name*" {...field} className={getInputClass(!!errors.firstName)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -150,7 +175,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 render={({ field }) => (
                   <FormItem className="flex-1">
                     <FormControl>
-                      <Input type="text" placeholder="Middle name" {...field} />
+                      <Input type="text" placeholder="Middle name" {...field} className={getInputClass(!!errors.middleName)} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -161,7 +186,7 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
                 render={({ field }) => (
                   <FormItem className="flex-2">
                     <FormControl>
-                      <Input type="text" placeholder="Last name*" {...field} />
+                      <Input type="text" placeholder="Last name*" {...field} className={getInputClass(!!errors.lastName)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -176,9 +201,9 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               name="email"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel className="font-medium">Email Address</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.email)}>Email Address</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="Enter email" {...field} />
+                    <Input type="email" placeholder="Enter email" {...field} className={getInputClass(!!errors.email)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -189,9 +214,9 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               name="phone"
               render={({ field }) => (
                 <FormItem className="flex-2">
-                  <FormLabel className="font-medium">Phone Number</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.phone)}>Phone Number</FormLabel>
                   <FormControl>
-                    <Input type="text" placeholder="764378888888" {...field} />
+                    <Input type="text" placeholder="764378888888" {...field} className={getInputClass(!!errors.phone)} maxLength={11}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
