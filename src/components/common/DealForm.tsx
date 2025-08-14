@@ -27,8 +27,14 @@ const formSchema = z.object({
   deal_name: z.string().min(1, "Deal name is required"),
   start_date: z.date({ required_error: "Start date is required" }),
   end_date: z.date({ required_error: "End date is required" }),
-  discount_rate_input: z.string().optional(),
-  discount_rate: z.number().min(0).max(1).optional(),
+  discount_rate_input: z
+    .string()
+    .min(1, "Discount is required")
+    .refine((val) => {
+      const num = parseFloat(val);
+      return !isNaN(num) && num >= 1 && num <= 100;
+    }, { message: "Discount must be between 1% and 100%" }),
+  discount_rate: z.number().min(0.01).max(1).optional(),
   status: z.string().optional(),
 });
 
@@ -47,11 +53,10 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
           ? (safeData.discount_rate * 100).toString()
           : "",
       discount_rate: safeData.discount_rate ?? undefined,
-      status: safeData.start_date
-        ? new Date(safeData.start_date) <= today
+      status:
+        (safeData.start_date ? new Date(safeData.start_date) : today) <= today
           ? "Ongoing"
-          : "New"
-        : "New",
+          : "New",
     },
   });
 
@@ -79,7 +84,7 @@ export default function DealForm({ initialData, onSave, onCancel }: Props) {
   };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    const discountValue = values.discount_rate ?? 0;
+    const discountValue = values.discount_rate ?? 0.01;
     onSave({
       ...safeData,
       deal_name: values.deal_name,
