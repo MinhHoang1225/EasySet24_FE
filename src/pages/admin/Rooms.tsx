@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useState as useDropdownState } from 'react';
+import { Toaster } from '@/components/ui/toaster';
+import { useToast } from '@/hooks/use-toast';
 import AddRoomForm, { FormValues } from '@/components/common/AddRoomForm';
 import Pagination from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Room } from '@/types/room';
+import ConfirmDeleteDialog from '@/components/common/ConfirmDeleteDialog';
 import {
   getAllRooms,
   createRoom,
   updateRoom,
-  deleteRoom,
   getAllDeals,
   assignDealToRoom,
   removeDealFromRoom,
@@ -26,16 +27,44 @@ const itemsPerPage = 8;
 const formatUSD = (value: number | string) => {
   const num = Number(value);
   if (isNaN(num)) return '$0';
-  
-  return new Intl.NumberFormat('en-US', { 
-    style: 'currency', 
-    currency: 'USD' 
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   })
     .format(num)
-    .replace(/\.00$/, ''); 
+    .replace(/\.00$/, '');
 };
 
 export default function Rooms() {
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [dealToRemove, setDealToRemove] = useState<{ roomId: number; dealName: string } | null>(
+    null
+  );
+
+  const openConfirmDialog = (roomId: number, dealName: string) => {
+    setDealToRemove({ roomId, dealName });
+    setConfirmDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!dealToRemove) return;
+    try {
+      await removeDealFromRoom(dealToRemove.roomId);
+      toast({
+        title: 'Success',
+        description: 'Deal removed successfully!',
+      });
+      await fetchRooms(currentPage, filter);
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'Failed to remove deal!',
+        variant: 'destructive',
+      });
+    }
+    setConfirmDialogOpen(false);
+  };
+  const { toast } = useToast();
   const [statusCounts, setStatusCounts] = useState<Record<string, number>>({
     available: 0,
     occupied: 0,
@@ -56,25 +85,34 @@ export default function Rooms() {
           totalPages = res.totalPages || 1;
           page++;
         } while (page <= totalPages);
+
         const counts: Record<string, number> = {
           available: 0,
           occupied: 0,
           maintenance: 0,
           all: allRooms.length,
         };
+
         allRooms.forEach((room: Room) => {
           if (room.status) {
             const key = room.status.toLowerCase();
             if (counts[key] !== undefined) counts[key]++;
           }
         });
+
         setStatusCounts(counts);
       } catch (error) {
         setStatusCounts({ available: 0, occupied: 0, maintenance: 0, all: 0 });
+        toast({
+          title: 'Error',
+          description: 'Failed to fetch room status counts!',
+          variant: 'destructive',
+        });
       }
     };
     fetchStatusCounts();
   }, []);
+
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
     const d = new Date(dateStr);
@@ -84,8 +122,8 @@ export default function Rooms() {
     const year = d.getFullYear();
     return `${day}/${month}/${year}`;
   };
+
   const [selectedDealMap, setSelectedDealMap] = useState<Record<number, any | null>>({});
-  const [showDropdownMap, setShowDropdownMap] = useState<Record<number, boolean>>({});
   const [deals, setDeals] = useState<any[]>([]);
 
   useEffect(() => {
@@ -94,7 +132,11 @@ export default function Rooms() {
         const res = await getAllDeals();
         setDeals(res.data.items || []);
       } catch (error) {
-        console.error('Failed to fetch deals:', error);
+        toast({
+          title: 'Error',
+          description: 'Failed to fetch deals!',
+          variant: 'destructive',
+        });
       }
     };
     fetchDeals();
@@ -105,10 +147,10 @@ export default function Rooms() {
     total: 0,
     totalPages: 1,
   });
+
   const [filter, setFilter] = useState<'All' | Room['status']>('All');
   const [showForm, setShowForm] = useState(false);
   const [editRoom, setEditRoom] = useState<Room | null>(null);
-  const [viewRoom, setViewRoom] = useState<Room | null>(null);
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const menuRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -136,7 +178,11 @@ export default function Rooms() {
         });
       }
     } catch (error) {
-      console.error('Failed to fetch rooms:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch rooms!',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -163,51 +209,49 @@ export default function Rooms() {
   const pageRooms = rooms.data;
 
   const handleAddRoom = async (newRoom: FormValues) => {
-    const payload = {
-      ...newRoom,
-      amenities: Array.isArray(newRoom.amenities) ? newRoom.amenities : [],
-      image_urls: newRoom.image_urls || [],
-    };
-
     try {
-      await createRoom(payload);
+      await createRoom({
+        ...newRoom,
+        amenities: Array.isArray(newRoom.amenities) ? newRoom.amenities : [],
+        image_urls: newRoom.image_urls || [],
+      });
       setShowForm(false);
+      toast({
+        title: 'Success',
+        description: 'Room added successfully!',
+      });
       await fetchRooms(currentPage, filter);
-      alert('Room added successfully!');
-    } catch (error) {
-      throw error;
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'Failed to add room!',
+        variant: 'destructive',
+      });
     }
   };
 
   const handleEditRoom = async (updated: FormValues) => {
+    if (!editRoom?.room_id) return;
     try {
-      if (!editRoom || !editRoom.room_id) return;
-      const payload = {
+      await updateRoom(editRoom.room_id, {
         ...updated,
         amenities: Array.isArray(updated.amenities) ? updated.amenities : [],
         image_urls: updated.image_urls || [],
-      };
-      await updateRoom(editRoom.room_id, payload);
+      });
       setEditRoom(null);
-      alert('Room updated successfully!');
+      toast({
+        title: 'Success',
+        description: 'Room updated successfully!',
+      });
       fetchRooms(currentPage, filter);
-    } catch (error) {
-      alert('Failed to update room.');
-      console.error(error);
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'Failed to update room!',
+        variant: 'destructive',
+      });
     }
   };
-  // const handleDeleteRoom = async (room_id: number) => {
-  //   const confirmed = window.confirm('Are you sure you want to delete this room?');
-  //   if (!confirmed) return;
-
-  //   try {
-  //     await deleteRoom(room_id);
-  //     fetchRooms(currentPage, filter);
-  //   } catch (error) {
-  //     alert('Failed to delete room.');
-  //     console.error(error);
-  //   }
-  // };
 
   const mapRoomToFormValues = (room: Room): FormValues => ({
     name: room.name,
@@ -243,10 +287,8 @@ export default function Rooms() {
 
       <div className="flex justify-between items-center mb-6">
         <div className="space-x-2">
-          {['All', 'Available', 'Occupied', 'Maintenance'].map((value) => {
-            let count = 0;
-            if (value === 'All') count = statusCounts.all;
-            else count = statusCounts[value.toLowerCase()] || 0;
+          {['All', 'Available', 'Occupied'].map((value) => {
+            let count = value === 'All' ? statusCounts.all : statusCounts[value.toLowerCase()] || 0;
             return (
               <Button
                 key={value}
@@ -312,7 +354,7 @@ export default function Rooms() {
                           .join(', ')
                       : '-'}
                   </td>
-                  <td className="p-3">{formatUSD(room.room_type_price)}</td>
+                  <td className="p-3">{formatUSD(room.total_price)}</td>
                   <td className="p-3">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${statusClasses[room.status]}`}
@@ -328,12 +370,24 @@ export default function Rooms() {
                         onChange={async (e) => {
                           const selectedId = Number(e.target.value);
                           const selectedDeal = deals.find((d) => d.deal_id === selectedId) || null;
-                          setSelectedDealMap((prev) => ({ ...prev, [room.room_id]: selectedDeal }));
+                          setSelectedDealMap((prev) => ({
+                            ...prev,
+                            [room.room_id]: selectedDeal,
+                          }));
+
                           try {
                             await assignDealToRoom(room.room_id, selectedId);
+                            toast({
+                              title: 'Success',
+                              description: `Deal "${selectedDeal?.deal_name || ''}" assigned successfully!`,
+                            });
                             fetchRooms(currentPage, filter);
-                          } catch (err) {
-                            alert('Assign deal failed!');
+                          } catch {
+                            toast({
+                              title: 'Error',
+                              description: 'Failed to assign deal!',
+                              variant: 'destructive',
+                            });
                           }
                         }}
                       >
@@ -350,14 +404,9 @@ export default function Rooms() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={async () => {
-                            try {
-                              await removeDealFromRoom(room.room_id);
-                              await fetchRooms(currentPage, filter);
-                            } catch (err) {
-                              alert('Remove deal failed!');
-                            }
-                          }}
+                          onClick={() =>
+                            openConfirmDialog(room.room_id, room.deal?.deal_name || '')
+                          }
                         >
                           <Trash2 className="w-4 h-4 text-red-500" />
                         </Button>
@@ -367,7 +416,9 @@ export default function Rooms() {
                     {room.deal && (
                       <div className="mt-1 ml-3 text-xs font-semibold text-blue-600">
                         {room.deal.start_date && room.deal.end_date
-                          ? `${formatDate(room.deal.start_date)} - ${formatDate(room.deal.end_date)}`
+                          ? `${formatDate(room.deal.start_date)} - ${formatDate(
+                              room.deal.end_date
+                            )}`
                           : ''}
                       </div>
                     )}
@@ -378,15 +429,6 @@ export default function Rooms() {
                       <Button variant="ghost" size="icon" onClick={() => setEditRoom(room)}>
                         <Pencil className="w-3 h-3 text-black" />
                       </Button>
-                      {/* {room.status === 'available' && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDeleteRoom(room.room_id)}
-                        >
-                          <Trash2 className="w-3 h-3 text-black" />
-                        </Button>
-                      )} */}
                     </div>
                   </td>
                 </tr>
@@ -397,6 +439,16 @@ export default function Rooms() {
       )}
 
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+
+      <ConfirmDeleteDialog
+        open={confirmDialogOpen}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmDialogOpen(false)}
+        title="Remove Deal Confirmation"
+        description={`Are you sure you want to remove the deal "${dealToRemove?.dealName}" from this room? This action cannot be undone.`}
+      />
+
+      <Toaster />
     </div>
   );
 }
