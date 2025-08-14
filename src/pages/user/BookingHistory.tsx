@@ -6,6 +6,7 @@ import { getUserBookings } from '@/services/bookingService';
 import { BookingDetail } from '@/types/booking';
 import { useEffect, useState } from 'react';
 import { API_URL } from '@/lib/axios';
+import { useToast } from '@/hooks/use-toast';
 
 export default function BookingHistory() {
   const [bookings, setBookings] = useState<BookingDetail[]>([]);
@@ -14,6 +15,7 @@ export default function BookingHistory() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [loading, setLoading] = useState(false);
   const limit = 5;
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchBookings = async () => {
@@ -41,6 +43,14 @@ export default function BookingHistory() {
     setFilterStatus(value);
     setPage(1);
   };
+
+  const handleFeedbackBlocked = () => {
+  toast({
+    variant: "destructive",
+    title: "Cannot Leave Feedback Yet",
+    description: "You can only leave feedback after your stay",
+  });
+};
 
   return (
     <Card className="p-5 space-y-6">
@@ -91,12 +101,14 @@ export default function BookingHistory() {
               roomName={room.room_name}
               bookingDetailId={room.booking_detail_id}
               deal={deal}
+              onFeedbackClick={handleFeedbackBlocked}
             />
           );
         })
       )}
-
-      <AdminPagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      {totalPages > 0 && !loading && bookings.length > 0 && (
+          <AdminPagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+      )}
     </Card>
   );
 }

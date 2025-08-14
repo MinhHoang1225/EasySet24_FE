@@ -7,6 +7,7 @@ import { getIdBookings} from '@/services/bookingService'; // đổi từ getUser
 import type { BookingDetail } from '@/types/booking';
 import { formatDate } from '@/utils/formatDate';
 import { useToast } from '@/hooks/use-toast';
+import { formatCurrency } from '@/utils/currency';
 
 const PaymentConfirmed = () => {
   const [booking, setBooking] = useState<BookingDetail | null>(null);
@@ -101,7 +102,7 @@ const PaymentConfirmed = () => {
                   <div className="py-2 border-r font-bold">{detail.room_type || '--'}</div>
                   <div className="py-2 border-r font-bold">{detail.room_level || '--'}</div>
                   <div className="py-2 font-bold">
-                    ${booking.total_discounted_price?.toFixed(2) || booking.total_price?.toFixed(2)}
+                    {formatCurrency(booking.total_discounted_price) || formatCurrency(booking.total_price)}
                   </div>
                 </div>
               ))

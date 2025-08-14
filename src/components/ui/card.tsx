@@ -35,6 +35,8 @@ const Card = React.forwardRef<
     roomDescription: string;
     onRemove?: () => void;
     onAdd?: () => void;
+    handleTokenCheck?: () => boolean;
+    onFeedbackClick?: () => void;
     amenities?: {
       room_id?: number;
       amenity_id: number;
@@ -69,8 +71,10 @@ const Card = React.forwardRef<
       bookingDetailId,
       onRemove,
       onAdd,
+      handleTokenCheck = () => true,
       amenities = [],
       hasFeedback,
+      onFeedbackClick,
       bookingstatus,
       checkInDate,
       checkOutDate,
@@ -96,7 +100,14 @@ const Card = React.forwardRef<
 
     const handleHeartClick = async (e: React.MouseEvent) => {
       e.stopPropagation();
+
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      if (!token) {
+        if (handleTokenCheck) return handleTokenCheck();
+      }
+
       if (alwaysLiked) return;
+
       const newState = !isLiked;
       setIsLiked(newState);
 
@@ -369,7 +380,9 @@ const Card = React.forwardRef<
                 {statusConfig.text}
               </div>
               {deal && deal.discount_rate > 0 && (
-                <button className={`absolute bottom-0 rounded w-full px-3 py-1.5 font-medium text-sm bg-root-primary-500`}>
+                <button
+                  className={`absolute bottom-0 rounded w-full px-3 py-1.5 font-medium text-sm bg-root-primary-500`}
+                >
                   <div className="mt-1 text-sm text-white font-medium">
                     <span className="font-semibold">Applied deal: {deal.deal_name}</span> (
                     {(deal.discount_rate * 100).toFixed(0)}% off)
@@ -447,12 +460,19 @@ const Card = React.forwardRef<
                   <Dialog>
                     <DialogTrigger asChild>
                       {bookingstatus === 'checked_out' && !hasFeedback ? (
-                        <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500">
+                        <button className="flex items-center gap-2 px-4 py-2 text-white rounded-lg bg-root-primary-500 hover:bg-root-primary-600">
                           <MessageSquare size={18} />
                           <span className="font-medium">Add Feedback</span>
                         </button>
                       ) : (
-                        <button className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onFeedbackClick?.();
+                          }}
+                          className="flex items-center gap-2 px-4 py-2 text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed"
+                        >
                           <MessageSquare size={18} />
                           <span className="font-medium">Your Feedback</span>
                         </button>

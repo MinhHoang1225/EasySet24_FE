@@ -29,19 +29,26 @@ export const getDealByRoomTypeId = async (roomTypeId: number): Promise<Deals[]> 
   return res.data;
 };
 
-export const getDealsByStatus = async (
-  status: string,
+export const getDealsFiltered = async (
+  status?: string,
+  startDate?: string,
+  endDate?: string,
   page = 1,
   limit = 10
 ): Promise<PaginatedDealResponse> => {
   const query = new URLSearchParams({
     page: String(page),
     limit: String(limit),
-  }).toString();
+  });
 
-  const res = await api.get(`/api/deals/status/${status}?${query}`);
+  if (status) query.append("status", status);
+  if (startDate) query.append("startDate", startDate);
+  if (endDate) query.append("endDate", endDate);
 
-  console.log("GET deals res =", res);
+  const res = await api.get(`/api/deals/filter?${query.toString()}`);
+
+  // 📜 Log toàn bộ dữ liệu API trả về
+  console.log("📦 API getDealsFiltered response:", res);
 
   return {
     items: res.items,
@@ -51,6 +58,8 @@ export const getDealsByStatus = async (
     limit: res.limit,
   };
 };
+
+
 
 export const createDeal = async (dealData: Partial<Deal>): Promise<Deal> => {
   const res = await api.post('/api/deals', dealData);
