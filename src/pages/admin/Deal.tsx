@@ -15,6 +15,7 @@ import {
 import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { toast } from "@/hooks/use-toast";
 
 export default function RatePage() {
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -106,28 +107,28 @@ export default function RatePage() {
 
   }, [statusFilter, startDate, endDate, page]);
 
-  const handleAdd = async (data: Partial<Deal>) => {
-    try {
-      await createDeal(data);
-      setPage(1);
-      await fetchData(1);
-      setShowAddForm(false);
-    } catch (err) {
-      console.error("Error when adding deal:", err);
-    }
-  };
+const handleAdd = async (data: Partial<Deal>) => {
+    await createDeal(data);
+    setPage(1);
+    await fetchData(1);
+    setShowAddForm(false);
+    toast({
+      title: "Success",
+      description: "Deal has been added successfully.",
+    });
+};
 
-  const handleEdit = async (data: Partial<Deal>) => {
-    if (!editingDeal) return;
-    try {
-      await updateDeal(editingDeal.deal_id, data);
-      await fetchData(page);
-      setShowEditForm(false);
-      setEditingDeal(null);
-    } catch (err) {
-      console.error("Error when updating deal:", err);
-    }
-  };
+const handleEdit = async (data: Partial<Deal>) => {
+  if (!editingDeal) return;
+    await updateDeal(editingDeal.deal_id, data);
+    await fetchData(page);
+    setShowEditForm(false);
+    setEditingDeal(null);
+    toast({
+      title: "Success",
+      description: "Deal has been updated successfully.",
+    });
+};
 
   const handleDelete = async (deal_id: number) => {
     try {
@@ -170,69 +171,71 @@ export default function RatePage() {
   };
 
   return (
-    <div className="space-y-4 bg-adminLayout-grey-40 w-full h-full">
-      {/* Filter controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_auto] gap-x-2 gap-y-2 items-center">
-        <div className="flex flex-wrap gap-2">{STATUSES.map(renderStatusButton)}</div>
+      <div className="space-y-4 bg-adminLayout-grey-40 w-full h-full">
+        {/* Filter controls */}
+        <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] gap-x-24 gap-y-2 items-center p-[16px]">
+          {/* Status buttons */}
+          <div className="flex flex-wrap gap-2">{STATUSES.map(renderStatusButton)}</div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1 items-center">
-          <div className="flex items-center gap-2">
-            <label className="text-sm">Start Date:</label>
-            <DatePicker
-              selected={startDate}
-              onChange={(date) => {
-                setStartDate(date);
-                setPage(1);
-              }}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="dd/mm/yyyy"
-              className="w-full border rounded px-3 py-2"
-              isClearable
-            />
+          {/* Date range */}
+          <div className="grid grid-cols-1 sm:grid-cols-2">
+            <div className="flex items-center w-full">
+              <label className="text-sm whitespace-nowrap">Start Date:</label>
+              <DatePicker
+                selected={startDate}
+                onChange={(date) => {
+                  setStartDate(date);
+                  setPage(1);
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="dd/mm/yyyy"
+                className="w-full border rounded px-3 py-2"
+                isClearable
+              />
+            </div>
+
+            <div className="flex items-center w-full">
+              <label className="text-sm whitespace-nowrap">End Date:</label>
+              <DatePicker
+                selected={endDate}
+                onChange={(date) => {
+                  setEndDate(date);
+                  setPage(1);
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="dd/mm/yyyy"
+                className="w-full border rounded px-3 py-2"
+                isClearable
+              />
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label className="text-sm">End Date:</label>
-            <DatePicker
-              selected={endDate}
-              onChange={(date) => {
-                setEndDate(date);
-                setPage(1);
-              }}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="dd/mm/yyyy"
-              className="w-full border rounded px-3 py-2"
-              isClearable
-            />
-          </div>
-
+          {/* Add button */}
+          <Button
+            onClick={() => setShowAddForm(true)}
+            className="bg-blue-600 text-white h-[42px] px-4"
+          >
+            Add deal
+          </Button>
         </div>
 
-        <Button
-          onClick={() => setShowAddForm(true)}
-          className="bg-blue-600 text-white"
-        >
-          Add deal
-        </Button>
-      </div>
-
-      {loading ? (
-        <p className="px-4">Loading...</p>
-      ) : deals.length === 0 ? (
-        <p className="px-4">No deals available.</p>
-      ) : (
-        <DealTable
-          items={deals}
-          onEdit={(deal) => {
-            setEditingDeal(deal);
-            setShowEditForm(true);
-          }}
-          onDelete={(id) => setDealToDelete(id)}
-          currentPage={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-        />
-      )}
+        {loading ? (
+          <p className="px-4">Loading...</p>
+        ) : deals.length === 0 ? (
+          <p className="px-4">No deals available.</p>
+        ) : (
+          <DealTable
+            items={deals}
+            onEdit={(deal) => {
+              setEditingDeal(deal);
+              setShowEditForm(true);
+            }}
+            onDelete={(id) => setDealToDelete(id)}
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        )}
 
       {/* Dialogs */}
       <AddDealDialog
