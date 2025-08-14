@@ -32,13 +32,13 @@ const itemsPerPage = 10;
 const formatUSD = (value: number | string) => {
   const num = Number(value);
   if (isNaN(num)) return '$0';
-  
-  return new Intl.NumberFormat('en-US', { 
-    style: 'currency', 
-    currency: 'USD' 
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   })
     .format(num)
-    .replace(/\.00$/, ''); 
+    .replace(/\.00$/, '');
 };
 
 export default function BookingPage() {
@@ -229,7 +229,9 @@ export default function BookingPage() {
                       </svg>
                     </span>
                     <div className="text-xs text-gray-400">Total</div>
-                    <div className="font-medium text-gray-700">{formatUSD(selectedBooking.totalAmount)}</div>
+                    <div className="font-medium text-gray-700">
+                      {formatUSD(selectedBooking.totalAmount)}
+                    </div>
                   </div>
                 </div>
               </div>

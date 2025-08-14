@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RoomStatus, ROOM_TYPES, ROOM_LEVEL, Amenity, FLOORS } from '@/constants/rooms';
+import { ROOM_TYPES, ROOM_LEVEL, Amenity, FLOORS } from '@/constants/rooms';
 import { z } from 'zod';
 
 const formSchema = z.object({
@@ -205,28 +205,28 @@ export default function AddRoomForm({ open, onClose, onSave, initialValues }: Pr
                               onBlur={() => setAmenitiesOpen(false)}
                               tabIndex={-1}
                             >
-                              {Object.values(Amenity).map((amenity) => (
-                                <label
-                                  key={amenity}
-                                  className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-gray-50"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    value={amenity}
-                                    checked={selected.includes(amenity)}
-                                    onChange={(e) => {
-                                      let newValue = [...selected];
-                                      if (e.target.checked) {
-                                        if (!newValue.includes(amenity)) newValue.push(amenity);
+                              {Object.values(Amenity).map((amenity) => {
+                                const isSelected = selected.includes(amenity);
+                                return (
+                                  <div
+                                    key={amenity}
+                                    className={`px-3 py-2 cursor-pointer ${
+                                      isSelected ? ' text-blue-700' : 'hover:bg-gray-50'
+                                    }`}
+                                    onClick={() => {
+                                      let newValue;
+                                      if (isSelected) {
+                                        newValue = selected.filter((a) => a !== amenity);
                                       } else {
-                                        newValue = newValue.filter((a) => a !== amenity);
+                                        newValue = [...selected, amenity];
                                       }
                                       field.onChange(newValue);
                                     }}
-                                  />
-                                  <span>{amenity}</span>
-                                </label>
-                              ))}
+                                  >
+                                    {amenity}
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
