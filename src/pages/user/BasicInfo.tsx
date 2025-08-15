@@ -21,7 +21,7 @@ export type BasicInfoData = {
   gender: string
   mobile: string
   email: string
-  avatar: string | File
+  avatar: string | File | null
 }
 
 const BasicInfo = () => {
@@ -44,6 +44,7 @@ const BasicInfo = () => {
         const userId = parsed.user_id || parsed.id
 
         const res = await getUser(userId)
+        console.log(res)
         setUser(res)
         setFormData({
           firstName: res.first_name || "",
@@ -52,7 +53,7 @@ const BasicInfo = () => {
           dob: res.date_of_birth ? res.date_of_birth.split("T")[0] : "",
           gender: res.gender || "",
           email: res.email || "",
-          avatar: res.avatar_url || "/default-avatar.jpg",
+          avatar: res.avatar_url ? res.avatar_url : null,
         })
       } catch (err) {
         console.error("Failed to fetch user", err)

@@ -24,7 +24,7 @@ const navItems = [
   { icon: <Heart size={16} />, text: "Favourite Rooms", to: "/user/favouriteRooms" },
   { icon: <Sliders size={16} />, text: "Preferences", to: "/user/preferences" },
   { icon: <Star size={16} />, text: "Feedback", to: "/user/feedback" },
-  { icon: <Settings size={16} />, text: "Setting", to: "/user/setting" },
+  { icon: <Settings size={16} />, text: "Settings", to: "/user/setting" },
 ];
 
 type Props = {

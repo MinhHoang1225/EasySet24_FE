@@ -34,6 +34,9 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
     if (key === "mobile" && !/^\d{11}$/.test(value)) {
       error = "Mobile number must be exactly 11 digits"
     }
+    if (key === "mobile" && !value.trim()) {
+      error = "Phone Number is required"
+    }
     setErrors((prev) => ({ ...prev, [key]: error }))
   }
 
@@ -195,7 +198,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
                 ? previewAvatar
                 : typeof data.avatar === "string"
                 ? `${API_URL}${data.avatar}`
-                : "/default-avatar.png"
+                : "/assets/images/avatar.png"
             }
             alt="avatar"
             className="w-28 h-28 rounded-full border object-cover"
