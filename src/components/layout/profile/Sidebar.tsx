@@ -79,7 +79,7 @@ const Sidebar: FC<Props> = ({ currentPath }) => {
             className={`flex items-center justify-between gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white
               ${
                 currentPath === item.to
-                  ? "text-[#07689F] font-medium"
+                  ? "text-root-primary-500 font-medium"
                   : "hover:bg-gray-100 text-gray-700"
               }`}
           >
@@ -93,9 +93,9 @@ const Sidebar: FC<Props> = ({ currentPath }) => {
       </nav>
 
       <button
-        onClick={() => setLogoutDialogOpen(true)}
-        className="flex items-center gap-3 px-4 py-2 font-bold bg-white border border-gray-200 rounded-lg hover:bg-gray-100 text-root-primary-500"
-      >
+          onClick={() => setLogoutDialogOpen(true)}
+          className="flex items-center gap-3 px-4 py-2 font-bold bg-white border border-gray-200 rounded-lg hover:bg-gray-100 text-root-primary-500"
+        >
         Sign Out
       </button>
 
