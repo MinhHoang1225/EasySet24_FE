@@ -5,6 +5,7 @@ import { removeAuthData, getCurrentUser } from "@/lib/auth";
 import { UserData } from "@/types/auth";
 import Sidebar from "./profile/Sidebar";
 import { logout } from "@/services/auth";
+import { Toaster } from '@/components/ui/toaster';
 
 const ProfileLayout: React.FC = () => {
   const [user, setUser] = useState<UserData | null>(null);
@@ -56,6 +57,7 @@ const ProfileLayout: React.FC = () => {
       <main className="flex-1 p-6 mr-[100px]">
         <Outlet context={{ user, setUser }} />
       </main>
+      <Toaster />
     </div>
   );
 };

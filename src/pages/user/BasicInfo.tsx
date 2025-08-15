@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/hooks/use-toast";
 
 export type BasicInfoData = {
   firstName: string
@@ -72,17 +73,14 @@ const BasicInfo = () => {
     if (!user || !formData) return
 
     if (!formData.firstName.trim()) {
-      showDialog("Validation Error", "First name is required")
       return
     }
 
     if (!formData.lastName.trim()) {
-      showDialog("Validation Error", "Last name is required")
       return
     }
 
     if (!/^\d{11}$/.test(formData.mobile)) {
-      showDialog("Validation Error", "Phone number must be exactly 11 digits")
       return
     }
 
@@ -121,10 +119,16 @@ const BasicInfo = () => {
       })
 
       setIsEditing(false)
-      showDialog("Success", "Profile updated successfully!")
+      toast({
+        title: "Success",
+        description: "Profile has been updated successfully.",
+      });
     } catch (err) {
       console.error("Update failed", err)
-      showDialog("Error", "Failed to update profile. Please try again.")
+      toast({
+        title: "Failed",
+        description: "Falied to update profile.",
+      });
     } finally {
       setLoading(false)
     }
