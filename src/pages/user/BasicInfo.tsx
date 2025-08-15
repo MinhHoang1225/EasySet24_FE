@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { toast } from "@/hooks/use-toast";
 
 export type BasicInfoData = {
   firstName: string
@@ -20,7 +21,7 @@ export type BasicInfoData = {
   gender: string
   mobile: string
   email: string
-  avatar: string | File
+  avatar: string | File | null
 }
 
 const BasicInfo = () => {
@@ -43,6 +44,7 @@ const BasicInfo = () => {
         const userId = parsed.user_id || parsed.id
 
         const res = await getUser(userId)
+        console.log(res)
         setUser(res)
         setFormData({
           firstName: res.first_name || "",
@@ -51,7 +53,7 @@ const BasicInfo = () => {
           dob: res.date_of_birth ? res.date_of_birth.split("T")[0] : "",
           gender: res.gender || "",
           email: res.email || "",
-          avatar: res.avatar_url || "/default-avatar.jpg",
+          avatar: res.avatar_url ? res.avatar_url : null,
         })
       } catch (err) {
         console.error("Failed to fetch user", err)
@@ -72,17 +74,14 @@ const BasicInfo = () => {
     if (!user || !formData) return
 
     if (!formData.firstName.trim()) {
-      showDialog("Validation Error", "First name is required")
       return
     }
 
     if (!formData.lastName.trim()) {
-      showDialog("Validation Error", "Last name is required")
       return
     }
 
     if (!/^\d{11}$/.test(formData.mobile)) {
-      showDialog("Validation Error", "Phone number must be exactly 11 digits")
       return
     }
 
@@ -121,10 +120,16 @@ const BasicInfo = () => {
       })
 
       setIsEditing(false)
-      showDialog("Success", "Profile updated successfully!")
+      toast({
+        title: "Success",
+        description: "Profile has been updated successfully.",
+      });
     } catch (err) {
       console.error("Update failed", err)
-      showDialog("Error", "Failed to update profile. Please try again.")
+      toast({
+        title: "Failed",
+        description: "Falied to update profile.",
+      });
     } finally {
       setLoading(false)
     }
