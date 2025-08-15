@@ -107,7 +107,7 @@ export default function RoomDetailPage() {
               <motion.div
                 key={idx}
                 className={idx === 0 ? 'col-span-2 row-span-2 overflow-hidden' : 'overflow-hidden'}
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.01 }}
                 transition={{ type: 'spring', stiffness: 200 }}
               >
                 <img

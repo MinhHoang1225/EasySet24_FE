@@ -63,7 +63,6 @@ export default function FavoriteRoom() {
         <div className="text-2xl font-bold">Favorite Rooms</div>
         <div className="text-sm font-normal">{totalRoom} rooms in your favorites list</div>
       </div>
-
       <div className="grid grid-cols-2 gap-3 pl-3 md:grid-cols-2 lg:grid-cols-2">
         {loading ? (
           <div className="text-center text-gray-400 col-span-full">
@@ -87,12 +86,13 @@ export default function FavoriteRoom() {
           ))
         )}
       </div>
-
-      <AdminPagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
+      {favoriteRoom.length > 0 && (
+        <AdminPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }

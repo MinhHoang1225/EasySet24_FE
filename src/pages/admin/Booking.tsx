@@ -53,12 +53,13 @@ export default function BookingPage() {
     setLoading(true);
 
     const fetchData = async () => {
+      setLoading(true);
       try {
+        let res;
         if (tab === 'Check in') {
-          const res = await fetchCheckInStatus();
+          res = await fetchCheckInStatus();
           const checkinUsers = res.data?.users || [];
-
-          const guests = checkinUsers.flatMap((user: any) =>
+          const guestsMapped = checkinUsers.flatMap((user: any) =>
             user.bookings.flatMap((booking: any) =>
               booking.booking_details.map((detail: any) => ({
                 reservationId: booking.booking_id?.toString() || '',
@@ -70,19 +71,20 @@ export default function BookingPage() {
                 status: booking.status || 'checked_in',
                 checkInDate: detail.check_in_date || '',
                 checkOutDate: detail.check_out_date || '',
-                pricePerUnit: detail.price_per_unit || '',
                 bookedDate: booking.created_at || '',
               }))
             )
           );
 
-          setGuests(guests);
+          // Sắp xếp theo reservationId giảm dần
+          guestsMapped.sort((a, b) => Number(a.reservationId) - Number(b.reservationId));
+
+          setGuests(guestsMapped);
           setTotalPages(res.data?.pagination?.totalPages || 1);
         } else if (tab === 'Check out') {
-          const res = await fetchCheckOutStatus();
+          res = await fetchCheckOutStatus();
           const checkoutUsers = res.data?.users || [];
-
-          const guests = checkoutUsers.flatMap((user: any) =>
+          const guestsMapped = checkoutUsers.flatMap((user: any) =>
             user.bookings.flatMap((booking: any) =>
               booking.booking_details.map((detail: any) => ({
                 reservationId: booking.booking_id?.toString() || '',
@@ -94,23 +96,25 @@ export default function BookingPage() {
                 status: booking.status || 'checked_out',
                 checkInDate: detail.check_in_date || '',
                 checkOutDate: detail.check_out_date || '',
-                pricePerUnit: detail.price_per_unit || '',
                 bookedDate: booking.created_at || '',
               }))
             )
           );
 
-          setGuests(guests);
+          // Sắp xếp theo reservationId giảm dần
+          guestsMapped.sort((a, b) => Number(a.reservationId) - Number(b.reservationId));
+
+          setGuests(guestsMapped);
           setTotalPages(res.data?.pagination?.totalPages || 1);
         } else {
-          const res = await fetchUserList({ page: currentPage, perpage: itemsPerPage });
+          res = await fetchUserList({ page: currentPage, perpage: itemsPerPage });
           const users = res.data?.users || [];
-          const guests: Guest[] = [];
+          const guestsMapped: Guest[] = [];
 
           users.forEach((user: any) => {
             (user.bookings || []).forEach((booking: any) => {
               (booking.booking_details || []).forEach((detail: any) => {
-                guests.push({
+                guestsMapped.push({
                   reservationId: booking.booking_id?.toString() || '',
                   name: user.name || user.email,
                   email: user.email,
@@ -126,7 +130,10 @@ export default function BookingPage() {
             });
           });
 
-          setGuests(guests);
+          // Sắp xếp theo reservationId giảm dần
+          guestsMapped.sort((a, b) => Number(a.reservationId) - Number(b.reservationId));
+
+          setGuests(guestsMapped);
           setTotalPages(res.data?.pagination?.totalPages || 1);
         }
       } catch (error) {

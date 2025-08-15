@@ -19,12 +19,24 @@ import { getCurrentUser } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import Loading from '@/components/common/Loading';
+import { getInputClass, getLabelClass } from '@/utils/formStyles';
+
+const passwordRegex = /^\S*$/;
 
 const schema = z
   .object({
-    currentPassword: z.string().min(6, 'Current password must be at least 6 characters'),
-    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
-    confirmPassword: z.string().min(6, 'Confirm password must be at least 6 characters'),
+    currentPassword: z
+      .string()
+      .regex(passwordRegex, 'Current password cannot contain spaces')
+      .min(6, 'Current password must be at least 6 characters'),
+    newPassword: z
+      .string()
+      .regex(passwordRegex, 'New password cannot contain spaces')
+      .min(6, 'New password must be at least 6 characters'),
+    confirmPassword: z
+      .string()
+      .regex(passwordRegex, 'Confirm password cannot contain spaces')
+      .min(6, 'Confirm password must be at least 6 characters'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -45,7 +57,9 @@ interface PasswordSettingModalProps {
 export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModalProps) => {
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
   });
+  const { errors } = form.formState;
 
   const [isloading, setIsLoading] = useState(false);
   const user = getCurrentUser();
@@ -81,15 +95,15 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5 mt-4">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4 space-y-5">
             <FormField
               control={form.control}
               name="currentPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current Password</FormLabel>
+                  <FormLabel  className={getLabelClass(!!errors.currentPassword)}>Current Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************" />
+                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.currentPassword)}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -101,9 +115,9 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Password</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.newPassword)} >New Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************" />
+                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.newPassword)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -115,16 +129,16 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.confirmPassword)} >Confirm Password</FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="*******************" />
+                    <Input type="password" {...field} placeholder="*******************" className={getInputClass(!!errors.confirmPassword)} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <div className="flex justify-end space-x-2 pt-2">
+            <div className="flex justify-end pt-2 space-x-2">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>

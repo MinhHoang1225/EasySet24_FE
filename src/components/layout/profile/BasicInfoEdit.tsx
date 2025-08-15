@@ -101,13 +101,13 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-4">
           {/* First Name */}
           <div>
-            <label className="text-sm font-bold">First name</label>
+            <label className="text-sm font-bold">First Name</label>
             <input
-              className="w-full border rounded px-3 py-2"
+              className="w-full px-3 py-2 border rounded"
               value={data.firstName}
               onChange={(e) => handleChange("firstName", e.target.value)}
               maxLength={10}
@@ -120,9 +120,9 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
 
           {/* Last Name */}
           <div>
-            <label className="text-sm font-bold">Last name</label>
+            <label className="text-sm font-bold">Last Name</label>
             <input
-              className="w-full border rounded px-3 py-2"
+              className="w-full px-3 py-2 border rounded"
               value={data.lastName}
               onChange={(e) => handleChange("lastName", e.target.value)}
               maxLength={10}
@@ -135,13 +135,13 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
 
           {/* Mobile */}
           <div>
-            <label className="text-sm font-bold">Mobile number</label>
+            <label className="text-sm font-bold">Mobile Number</label>
             <input
               type="text"
               inputMode="numeric"
               maxLength={11}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full px-3 py-2 border rounded"
               value={data.mobile}
               onChange={handleMobileChange}
               onPaste={handleMobilePaste}
@@ -153,13 +153,13 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
 
           {/* DOB */}
           <div className="flex flex-col">
-            <label className="text-sm font-bold">Date of birth</label>
+            <label className="text-sm font-bold">Date of Birth</label>
             <DatePicker
               selected={selectedDob}
               onChange={handleDateChange}
               dateFormat="dd/MM/yyyy"
               placeholderText="dd/mm/yyyy"
-              className="w-full border rounded px-3 py-2"
+              className="w-full px-3 py-2 border rounded"
               maxDate={new Date()}
               dropdownMode="select"
             />
@@ -201,11 +201,11 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
                 : "/assets/images/avatar.png"
             }
             alt="avatar"
-            className="w-28 h-28 rounded-full border object-cover"
+            className="object-cover border rounded-full w-28 h-28"
           />
           <Button
             type="button"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-root-primary-500 rounded"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded bg-root-primary-500"
             onClick={handleFileClick}
           >
             <span className="flex items-center gap-2">
@@ -229,7 +229,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
           Cancel
         </Button>
         <Button
-          className="bg-root-primary-500 text-white w-1/2"
+          className="w-1/2 text-white bg-root-primary-500"
           onClick={onSave}
           disabled={loading}
         >
