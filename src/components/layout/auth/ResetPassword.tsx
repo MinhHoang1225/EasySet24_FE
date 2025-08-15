@@ -17,11 +17,20 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { resetPasswordWithToken } from '@/services/auth';
+import { getInputClass, getLabelClass } from '@/utils/formStyles';
+
+const passwordRegex = /^\S*$/;
 
 const resetSchema = z
   .object({
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string(),
+    password: z
+      .string()
+      .regex(passwordRegex, 'New password cannot contain spaces')
+      .min(6, 'Password must be at least 6 characters'),
+    confirmPassword: z
+      .string()
+      .regex(passwordRegex, 'Confirm password cannot contain spaces')
+      .min(6, 'Confirm password must be at least 6 characters'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -36,7 +45,10 @@ export default function ResetPassword() {
   const form = useForm<z.infer<typeof resetSchema>>({
     resolver: zodResolver(resetSchema),
     defaultValues: { password: '', confirmPassword: '' },
+    mode: 'onChange',
   });
+  const { errors } = form.formState;
+  
 
   const onSubmit = async (data: z.infer<typeof resetSchema>) => {
     try {
@@ -81,9 +93,9 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-center px-10">
-      <h1 className="text-xl font-bold mb-4">Update Password</h1>
-      <p className="text-sm mb-4">
+    <div className="flex flex-col justify-center flex-1 px-10">
+      <h1 className="mb-4 text-xl font-bold">Update Password</h1>
+      <p className="mb-4 text-sm">
         Please create a new password for your account. Make sure it's strong and secure.
       </p>
 
@@ -94,9 +106,14 @@ export default function ResetPassword() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>New Password</FormLabel>
+                <FormLabel className={getLabelClass(!!errors.password)}>New Password</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Enter new password" {...field} />
+                  <Input
+                    type="password"
+                    placeholder="Enter new password"
+                    {...field}
+                    className={getInputClass(!!errors.password)}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -108,9 +125,16 @@ export default function ResetPassword() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Confirm New Password</FormLabel>
+                <FormLabel className={getLabelClass(!!errors.confirmPassword)}>
+                  Confirm New Password
+                </FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Confirm new password" {...field} />
+                  <Input
+                    type="password"
+                    placeholder="Confirm new password"
+                    {...field}
+                    className={getInputClass(!!errors.confirmPassword)}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

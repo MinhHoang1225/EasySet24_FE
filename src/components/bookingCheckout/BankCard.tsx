@@ -16,10 +16,10 @@ export default function BankCard({ form }: Props) {
   const { errors } = form.formState;
 
   return (
-    <Card className="mt-4 border-none shadow-none p-0">
-      <CardHeader className="text-lg font-semibold p-4 pt-0">Bank Card Information</CardHeader>
+    <Card className="p-0 mt-4 border-none shadow-none">
+      <CardHeader className="p-4 pt-0 text-lg font-semibold">Bank Card Information</CardHeader>
       <CardContent className="flex flex-col gap-4 pl-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:grid-cols-3">
           <FormField
             control={form.control}
             name="cardName"
