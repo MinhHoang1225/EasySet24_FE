@@ -285,7 +285,7 @@ export default function Rooms() {
         />
       )}
 
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex items-center justify-between mb-6">
         <div className="space-x-2">
           {['All', 'Available', 'Occupied'].map((value) => {
             let count = value === 'All' ? statusCounts.all : statusCounts[value.toLowerCase()] || 0;
@@ -315,7 +315,7 @@ export default function Rooms() {
           })}
         </div>
         <Button
-          className="bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600 text-white px-6 py-2 rounded-md"
+          className="px-6 py-2 text-white rounded-md bg-adminLayout-primary-500 hover:bg-adminLayout-primary-600"
           onClick={() => setShowForm(true)}
         >
           Add Room
@@ -323,11 +323,11 @@ export default function Rooms() {
       </div>
 
       {rooms.data.length === 0 ? (
-        <div className="text-center text-adminLayout-grey-40 py-8">No rooms found.</div>
+        <div className="py-8 text-center text-adminLayout-grey-40">No rooms found.</div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-adminLayout-grey-200">
-          <table className="w-full text-left text-sm bg-white">
-            <thead className="bg-adminLayout-grey-10 text-adminLayout-grey-20 border">
+        <div className="overflow-hidden border rounded-xl border-adminLayout-grey-200">
+          <table className="w-full text-sm text-left bg-white">
+            <thead className="border bg-adminLayout-grey-10 text-adminLayout-grey-20">
               <tr>
                 <th className="p-3 font-medium">Room Name</th>
                 <th className="p-3 font-medium">Room Type</th>
@@ -365,7 +365,7 @@ export default function Rooms() {
                   <td className="p-3">
                     <div className="flex items-center gap-2">
                       <select
-                        className="w-full border rounded px-1 py-2 bg-white"
+                        className="w-full px-1 py-2 bg-white border rounded"
                         value={room.deal?.deal_id || ''}
                         onChange={async (e) => {
                           const selectedId = Number(e.target.value);
@@ -395,7 +395,7 @@ export default function Rooms() {
                         {deals.map((deal) => (
                           <option key={deal.deal_id} value={deal.deal_id}>
                             {deal.deal_name}
-                            {deal.discount_rate ? ` (${deal.discount_rate * 100}% Off)` : ''}
+                            {` (${Number((deal.discount_rate * 100).toFixed(2))}% Off)`}
                           </option>
                         ))}
                       </select>
