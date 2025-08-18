@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { GuestList } from '@/types/admin';
 import { getGuestList, updateUserStatus } from '@/services/admin';
 import AdminPagination from '@/components/ui/admin-pagination';
-import { Select,
+import {
+  Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue, } from '@/components/ui/select';
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
 export default function User() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -14,6 +17,7 @@ export default function User() {
   const [loading, setLoading] = useState(false);
   const [guests, setGuests] = useState<GuestList[]>([]);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const { toast } = useToast();
 
   const perPage = 10;
 
@@ -25,6 +29,11 @@ export default function User() {
       setTotalPages(res.pagination.totalPages);
     } catch (error) {
       console.error('Failed to fetch guest list:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to load guest list. Please try again.',
+      });
     } finally {
       setLoading(false);
     }
@@ -35,23 +44,31 @@ export default function User() {
   }, [currentPage]);
 
   const handleToggleStatus = async (guestId: number, selectedStatus: string) => {
-  const newStatus = selectedStatus.toLowerCase();
-  try {
-    setUpdatingId(guestId);
-    await updateUserStatus(guestId, newStatus); 
+    const newStatus = selectedStatus.toLowerCase();
+    try {
+      setUpdatingId(guestId);
+      await updateUserStatus(guestId, newStatus);
 
-    const updatedGuests = guests.map((guest) =>
-      guest.guest_number === guestId
-        ? { ...guest, status: selectedStatus } 
-        : guest
-    );
-    setGuests(updatedGuests);
-  } catch (error) {
-    console.error('Failed to update user status:', error);
-  } finally {
-    setUpdatingId(null);
-  }
-};
+      const updatedGuests = guests.map((guest) =>
+        guest.guest_number === guestId ? { ...guest, status: selectedStatus } : guest
+      );
+      setGuests(updatedGuests);
+
+      toast({
+        title: 'Success',
+        description: `Guest status updated to "${selectedStatus}".`,
+      });
+    } catch (error) {
+      console.error('Failed to update user status:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update status. Please try again.',
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   return (
     <div className="p-4 bg-white">
@@ -96,7 +113,7 @@ export default function User() {
                     >
                       <SelectTrigger
                         className={`w-[120px] text-xs rounded-full font-medium items_center justify-center gap-3 pt-3
- ${guest.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
+                         ${guest.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
                       >
                         <SelectValue placeholder="Select status" />
                       </SelectTrigger>

@@ -26,7 +26,8 @@ const months = [
   'December',
 ].map((label, index) => ({ label, value: (index + 1).toString() }));
 
-const years = Array.from({ length: 10 }, (_, i) => (dayjs().year() - i).toString());
+const currentYear = dayjs().year();
+const years = Array.from({ length: 6 }, (_, i) => (currentYear + i).toString());
 
 const formatUSD = (value: number | string) => {
   const num = Number(value);
@@ -60,7 +61,7 @@ export default function RateAdmin() {
         setLoading(true);
         const res = await getRate(currentPage, perPage, month, Number(year));
         setRate(res.rate);
-        setBestSeller(res.best_seller_room || '');
+        setBestSeller(res.best_seller_room || 'No room');
         setTotalPages(res.pagination?.totalPages || 1);
         setTotalRoom(res.total_room || 0);
         setTotalRevenue(res.total_renevue || 0);
@@ -134,6 +135,7 @@ export default function RateAdmin() {
               <th className="p-3">Room Type</th>
               <th className="p-3">Room Level</th>
               <th className="p-3">Original Price</th>
+              <th className="p-3">Deal Name</th>
               <th className="p-3">Number of Booking</th>
               <th className="p-3">Total Revenue</th>
             </tr>
@@ -152,6 +154,7 @@ export default function RateAdmin() {
                   <td className="p-3">{item.room_type}</td>
                   <td className="p-3">{item.room_level}</td>
                   <td className="p-3">{formatUSD(item.original_price)}</td>
+                  <td className="p-3">{item.deal_name || 'No deal'}</td>
                   <td className="p-3">{item.number_of_booking}</td>
                   <td className="p-3">{formatUSD(item.total_revenue)}</td>
                 </tr>
