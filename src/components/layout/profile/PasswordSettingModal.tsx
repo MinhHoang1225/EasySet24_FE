@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/form';
 
 import { changePassword } from '@/services/auth';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, logout } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import Loading from '@/components/common/Loading';
@@ -75,13 +75,20 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
 
       toast({
         title: 'Password updated',
-        description: 'Your password has been updated successfully.',
+        description: 'Your password has been updated successfully. Please log in again.',
+        variant: 'success',
       });
-      onOpenChange(false);
+
       setTimeout(() => {
-        form.reset();
-      }, 100);
-    } catch (err) {
+        logout();
+      }, 2000);
+    } catch (err: any) {
+      toast({
+        title: 'Update failed',
+        description:
+          err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +98,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold">Password Settings </DialogTitle>
+          <DialogTitle className="text-lg font-bold">Password Settings</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -101,9 +108,16 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               name="currentPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel  className={getLabelClass(!!errors.currentPassword)}>Current Password</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.currentPassword)}>
+                    Current Password
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.currentPassword)}/>
+                    <Input
+                      type="password"
+                      {...field}
+                      placeholder="******************"
+                      className={getInputClass(!!errors.currentPassword)}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -115,9 +129,16 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={getLabelClass(!!errors.newPassword)} >New Password</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.newPassword)}>
+                    New Password
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.newPassword)} />
+                    <Input
+                      type="password"
+                      {...field}
+                      placeholder="******************"
+                      className={getInputClass(!!errors.newPassword)}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -129,9 +150,16 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={getLabelClass(!!errors.confirmPassword)} >Confirm Password</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.confirmPassword)}>
+                    Confirm Password
+                  </FormLabel>
                   <FormControl>
-                    <Input type="password" {...field} placeholder="*******************" className={getInputClass(!!errors.confirmPassword)} />
+                    <Input
+                      type="password"
+                      {...field}
+                      placeholder="*******************"
+                      className={getInputClass(!!errors.confirmPassword)}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -143,7 +171,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
                 Cancel
               </Button>
               <Button type="submit" disabled={isloading}>
-                {isloading ? <Loading variant="spinner" size="md"></Loading> : 'Save'}
+                {isloading ? <Loading variant="spinner" size="md" /> : 'Save'}
               </Button>
             </div>
           </form>

@@ -20,7 +20,6 @@ const GanttChart: React.FC = () => {
     }
   };
 
-  // Tính vị trí dòng "Today"
   const todayOffset = Math.floor(
     (today.getTime() - currentStartDate.getTime()) / (1000 * 60 * 60 * 24)
   );

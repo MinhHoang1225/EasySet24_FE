@@ -27,6 +27,7 @@ export default function BankCard({ form }: Props) {
               <FormItem>
                 <FormLabel className={getLabelClass(!!errors.cardName)}>
                   Full Name on Card
+                  <span className="ml-1 text-xs text-red-500">*</span>
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -45,7 +46,9 @@ export default function BankCard({ form }: Props) {
             name="cardNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={getLabelClass(!!errors.cardNumber)}>Card Number</FormLabel>
+                <FormLabel className={getLabelClass(!!errors.cardNumber)}>
+                  Card Number <span className="ml-1 text-xs text-red-500">*</span>
+                </FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -64,7 +67,9 @@ export default function BankCard({ form }: Props) {
             name="expiryDate"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={getLabelClass(!!errors.expiryDate)}>Expiry Date</FormLabel>
+                <FormLabel className={getLabelClass(!!errors.expiryDate)}>
+                  Expiry Date <span className="ml-1 text-xs text-red-500">*</span>
+                </FormLabel>
                 <FormControl>
                   <Input
                     {...field}

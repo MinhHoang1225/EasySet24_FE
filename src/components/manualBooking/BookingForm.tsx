@@ -11,13 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/btn';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from '@/components/ui/select';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { CalendarIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -26,10 +19,20 @@ import { API_URL } from '@/constants/api';
 const formSchema = z.object({
   check_in: z.date(),
   check_out: z.date(),
-  name: z.string().min(1, 'Name is required'),
-  phone: z.string().min(1, 'Phone is required'),
+  firstName: z
+    .string()
+    .min(1, 'First Name is required')
+    .regex(/^[^\s]+$/, 'First name must contain only letters'),
+  lastName: z
+    .string()
+    .min(1, 'Last Name is required')
+    .regex(/^[^\s]+$/, 'Last name must contain only letters'),
+  phone: z
+    .string()
+    .min(1, 'Phone is required')
+    .regex(/^[0-9]{11}$/, 'Phone number must be exactly 11 digits'),
   email: z.string().email('Invalid email'),
-  status: z.enum(['booked', 'checked_in']),
+  status: z.enum(['booked']),
 });
 
 type BookingFormValues = z.infer<typeof formSchema>;
@@ -40,7 +43,8 @@ interface BookingFormModalProps {
   defaultRoomNumber: string;
   selectedRoom: {
     id: number;
-    name: string;
+    firstName: string;
+    lastName: string;
     floor: number;
     amenities: { name: string; icon: string }[];
     price: number;
@@ -76,7 +80,8 @@ export default function BookingFormModal({
     defaultValues: {
       check_in: checkInParam ? new Date(checkInParam) : new Date(),
       check_out: checkOutParam ? new Date(checkOutParam) : new Date(),
-      name: '',
+      firstName: '',
+      lastName: '',
       phone: '',
       email: '',
       status: 'booked',
@@ -87,7 +92,8 @@ export default function BookingFormModal({
     reset({
       check_in: roomDataById?.check_in || (checkInParam ? new Date(checkInParam) : new Date()),
       check_out: roomDataById?.check_out || (checkOutParam ? new Date(checkOutParam) : new Date()),
-      name: roomDataById?.name || '',
+      firstName: roomDataById?.firstName || '',
+      lastName: roomDataById?.lastName || '',
       phone: roomDataById?.phone || '',
       email: roomDataById?.email || '',
       status: roomDataById?.status || 'booked',
@@ -199,13 +205,24 @@ export default function BookingFormModal({
               </div>
             ))}
           </div>
-
           <div className="grid grid-cols-2 gap-6">
-            <div>
-              <Label>Name</Label>
-              <Input {...register('name')} placeholder="Enter guest name" />
-              {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <Label>Last Name</Label>
+                <Input {...register('lastName')} placeholder="Enter guest last name" />
+                {errors.lastName && (
+                  <p className="text-xs text-red-500">{errors.lastName.message}</p>
+                )}
+              </div>
+              <div>
+                <Label>First Name</Label>
+                <Input {...register('firstName')} placeholder="Enter guest first name" />
+                {errors.firstName && (
+                  <p className="text-xs text-red-500">{errors.firstName.message}</p>
+                )}
+              </div>
             </div>
+
             <div>
               <Label>Room number</Label>
               <Input value={selectedRoom?.name || defaultRoomNumber} disabled />
@@ -220,11 +237,7 @@ export default function BookingFormModal({
             </div>
             <div>
               <Label>Status</Label>
-              <Input
-                value="Booked"
-                disabled
-                className="border shadow-none"
-              />
+              <Input value="Booked" disabled className="border shadow-none" />
             </div>
             <div>
               <Label>Email</Label>

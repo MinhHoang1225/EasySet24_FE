@@ -19,7 +19,7 @@ import { z } from 'zod';
 const formSchema = z.object({
   name: z.string().min(1, 'Room number is required'),
   status: z.string({ required_error: 'Select status' }),
-  description: z.string().max(500).optional(),
+  description: z.string().optional(),
   amenities: z.array(z.string()).optional(),
   room_type_id: z.string().min(1, 'Select room type'),
   room_level_id: z.string().min(1, 'Select room level'),
