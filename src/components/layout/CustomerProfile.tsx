@@ -41,7 +41,7 @@ const menuItems: MenuItemProps[] = [
 const MenuItem: React.FC<MenuItemProps> = ({ icon: Icon, label, href }) => (
   <Link
     to={href}
-    className="flex items-center justify-between w-full px-4 py-3 text-black border-b hover:bg-root-primary-500 hover:text-white transition-colors duration-200 text-sm"
+    className="flex items-center justify-between w-full px-4 py-3 text-sm text-black transition-colors duration-200 border-b hover:bg-root-primary-500 hover:text-white"
   >
     <span className="flex items-center gap-3">
       <Icon className="w-5 h-5" />
@@ -103,7 +103,7 @@ export default function CustomerProfile() {
           >
             {user?.email
               ? user.email.length > 19
-                ? user.email.slice(0, 17) + "..."
+                ? user.email.slice(0, 16) + "..."
                 : user.email
               : "No email"}
           </p>
@@ -123,7 +123,7 @@ export default function CustomerProfile() {
         {/* Nút mở dialog logout */}
         <button
           onClick={() => setLogoutDialogOpen(true)}
-          className="w-full px-4 py-3 text-root-primary-500 hover:text-white flex items-center gap-3 text-sm font-semibold transition-colors duration-200"
+          className="flex items-center w-full gap-3 px-4 py-3 text-sm font-semibold transition-colors duration-200 text-root-primary-500 hover:text-white hover:bg-root-primary-500"
           type="button"
         >
           <LogOut className="w-5 h-5" />

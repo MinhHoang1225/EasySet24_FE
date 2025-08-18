@@ -5,23 +5,27 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { login } from "@/services/auth";
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { UserRole } from "@/constants/role";
-import { setAuthStorage } from "@/utils/storage";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { login } from '@/services/auth';
+import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { UserRole } from '@/constants/role';
+import { setAuthStorage } from '@/utils/storage';
 import { useToast } from '@/hooks/use-toast';
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
+const passwordRegex = /^\S*$/;
 const loginSchema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().email('Invalid email'),
+  password: z
+    .string()
+    .regex(passwordRegex, 'Current password cannot contain spaces')
+    .min(6, 'Password must be at least 6 characters'),
   rememberMe: z.boolean().optional(),
 });
 
@@ -30,42 +34,41 @@ export default function LoginForm() {
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
       rememberMe: false,
     },
+    mode:'onChange'
   });
 
   const [loading, setLoading] = useState(false);
-  const [generalError, setGeneralError] = useState("");
+  const [generalError, setGeneralError] = useState('');
   const navigate = useNavigate();
 
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
     try {
       setLoading(true);
-      setGeneralError("");
+      setGeneralError('');
 
       const res = await login(data);
       const { user, accessToken: token, refreshToken } = res;
 
       if (!user || !token) {
-        throw new Error("Invalid login response from server");
+        throw new Error('Invalid login response from server');
       }
 
-      setAuthStorage(token, user,refreshToken, data.rememberMe ?? false);
+      setAuthStorage(token, user, refreshToken, data.rememberMe ?? false);
 
       if (user.role === UserRole.ADMIN) {
         toast.dismiss();
-        navigate("/admin/dashboard");
+        navigate('/admin/dashboard');
       } else {
         toast.dismiss();
-        navigate("/");
+        navigate('/');
       }
     } catch (error: any) {
-      console.log("❌ Error:", error);
-      setGeneralError(
-        error?.response?.data?.message || error?.message || "Invalid credentials"
-      );
+      console.log('❌ Error:', error);
+      setGeneralError(error?.response?.data?.message || error?.message || 'Invalid credentials');
     } finally {
       setLoading(false);
     }
@@ -75,9 +78,7 @@ export default function LoginForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="pt-16 space-y-6 w-96">
         <h1 className="text-xl font-bold text-black">Login</h1>
-        <p className="text-xs text-black">
-          Login to access your EasySet24 account
-        </p>
+        <p className="text-xs text-black">Login to access your EasySet24 account</p>
 
         {generalError && <p className="text-sm text-red-500">{generalError}</p>}
 
@@ -123,32 +124,32 @@ export default function LoginForm() {
             control={form.control}
             name="rememberMe"
             render={({ field }) => (
-              <FormItem className="flex items-center space-x-2 pb-2">
+              <FormItem className="flex items-center pb-2 space-x-2">
                 <FormControl>
                   <input
                     type="checkbox"
                     checked={field.value}
                     onChange={(e) => field.onChange(e.target.checked)}
-                    className="w-5 h-5 border border-gray-300 flex items-center justify-center mt-2"
+                    className="flex items-center justify-center w-5 h-5 mt-2 border border-gray-300"
                   />
                 </FormControl>
-                <FormLabel className="text-sm font-normal m-0 ">Remember me</FormLabel>
+                <FormLabel className="m-0 text-sm font-normal ">Remember me</FormLabel>
                 <FormMessage />
               </FormItem>
             )}
-          /> 
+          />
 
           <Link to="/forgot-password" className="text-root-primary-500 hover:underline">
             Forgot Password?
           </Link>
         </div>
 
-        <Button type="submit" className="w-full rounded text-base" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
+        <Button type="submit" className="w-full text-base rounded" disabled={loading}>
+          {loading ? 'Logging in...' : 'Login'}
         </Button>
 
-        <p className="mt-4 text-center text-black w-400 text-xs">
-          Don't have an account in EasySet24 yet?{" "}
+        <p className="mt-4 text-xs text-center text-black w-400">
+          Don't have an account in EasySet24 yet?{' '}
           <a href="/register" className="text-root-primary-500 hover:underline">
             Register
           </a>

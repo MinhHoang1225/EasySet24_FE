@@ -15,6 +15,8 @@ import { register as registerApi } from '@/services/auth';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
+const passwordRegex = /^\S*$/;
+
 const registerSchema = z
   .object({
     firstName: z
@@ -28,8 +30,14 @@ const registerSchema = z
       .max(50, 'Last name must be less than 50 characters')
       .regex(/^[a-zA-Z]+$/, 'Last name must contain only letters'),
     email: z.string().email('Invalid email'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string().min(6, 'Confirm password is required'),
+    password: z
+      .string()
+      .regex(passwordRegex, 'password cannot contain spaces')
+      .min(6, 'Password must be at least 6 characters'),
+    confirmPassword: z
+      .string()
+      .regex(passwordRegex, 'confirm password cannot contain spaces')
+      .min(6, 'Confirm password is required'),
     agreeTerms: z.literal(true, {
       errorMap: () => ({
         message: 'You must agree to the Terms and Privacy Policies',
@@ -52,7 +60,9 @@ export default function RegisterForm() {
       confirmPassword: '',
       agreeTerms: false,
     },
+    mode:'onChange'
   });
+  const { errors } = form.formState;
 
   const [loading, setLoading] = useState(false);
   const [generalError, setGeneralError] = useState('');

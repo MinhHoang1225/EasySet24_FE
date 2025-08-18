@@ -24,7 +24,7 @@ const navItems = [
   { icon: <Heart size={16} />, text: "Favourite Rooms", to: "/user/favouriteRooms" },
   { icon: <Sliders size={16} />, text: "Preferences", to: "/user/preferences" },
   { icon: <Star size={16} />, text: "Feedback", to: "/user/feedback" },
-  { icon: <Settings size={16} />, text: "Setting", to: "/user/setting" },
+  { icon: <Settings size={16} />, text: "Settings", to: "/user/setting" },
 ];
 
 type Props = {
@@ -55,18 +55,18 @@ const Sidebar: FC<Props> = ({ currentPath }) => {
 
   return (
     <aside className="w-[420px] bg-[#F9F9F9] p-6 flex flex-col gap-6 ml-[100px]">
-      <div className="bg-white rounded-lg shadow-sm p-4">
+      <div className="p-4 bg-white rounded-lg shadow-sm">
         <p className="font-semibold text-[#000]">
-          HI, <span>{user.name}</span>
+          Hi, <span>{user.name}</span>
         </p>
         <p className="text-[#000] truncate" title={user.email.toLowerCase()}>
           {user.email.length <= 20
             ? user.email
-            : user.email.slice(0, 20) + "..."}
+            : user.email.slice(0, 30) + "..."}
         </p>
       </div>
 
-      <p className="text-sm text-gray-500 mb-4">
+      <p className="mb-4 text-sm text-gray-500">
         Manage your profile, rewards, and preferences for all our brands in one
         place.
       </p>
@@ -79,7 +79,7 @@ const Sidebar: FC<Props> = ({ currentPath }) => {
             className={`flex items-center justify-between gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white
               ${
                 currentPath === item.to
-                  ? "text-[#07689F] font-medium"
+                  ? "text-root-primary-500 font-medium"
                   : "hover:bg-gray-100 text-gray-700"
               }`}
           >
@@ -93,9 +93,9 @@ const Sidebar: FC<Props> = ({ currentPath }) => {
       </nav>
 
       <button
-        onClick={() => setLogoutDialogOpen(true)}
-        className="flex items-center gap-3 px-4 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-root-primary-500 font-bold"
-      >
+          onClick={() => setLogoutDialogOpen(true)}
+          className="flex items-center gap-3 px-4 py-2 font-bold bg-white border border-gray-200 rounded-lg hover:bg-gray-100 text-root-primary-500"
+        >
         Sign Out
       </button>
 
