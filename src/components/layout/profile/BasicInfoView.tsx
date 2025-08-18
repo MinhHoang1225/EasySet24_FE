@@ -1,19 +1,19 @@
-import { BasicInfoData } from "@/pages/user/BasicInfo"
+import { BasicInfoData } from '@/pages/user/BasicInfo';
 
 type Props = {
-  data: BasicInfoData
-  onEdit: () => void
-}
+  data: BasicInfoData;
+  onEdit: () => void;
+};
 
 const BasicInfoView = ({ data, onEdit }: Props) => {
   const formatDate = (isoDate: string) => {
-    if (!isoDate) return ""
-    const date = new Date(isoDate)
-    const day = String(date.getDate()).padStart(2, "0")
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const year = date.getFullYear()
-    return `${day}/${month}/${year}`
-  }
+    if (!isoDate) return '';
+    const date = new Date(isoDate);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
 
   return (
     <div className="space-y-8">
@@ -40,13 +40,13 @@ const BasicInfoView = ({ data, onEdit }: Props) => {
         </div>
         <div>
           <p className="font-bold text-l">Date of Birth</p>
-          <p className="text-base font-medium text-root-gray-600">
-            {formatDate(data.dob)}
-          </p>
+          <p className="text-base font-medium text-root-gray-600">{formatDate(data.dob)}</p>
         </div>
         <div>
           <p className="font-bold text-l">Gender</p>
-          <p className="text-base font-medium text-root-gray-600">{data.gender}</p>
+          <p className="text-base font-medium text-root-gray-600">
+            {data.gender.charAt(0).toUpperCase() + data.gender.slice(1)}
+          </p>
         </div>
       </div>
 
@@ -64,13 +64,13 @@ const BasicInfoView = ({ data, onEdit }: Props) => {
           <div>
             <p className="font-bold text-l">Email</p>
             <p className="text-base font-medium text-root-gray-600 " title={data?.email}>
-              {data.email.length > 35 ? data.email.slice(0, 30 ) + "..." : data.email}
+              {data.email.length > 35 ? data.email.slice(0, 30) + '...' : data.email}
             </p>
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default BasicInfoView
+export default BasicInfoView;

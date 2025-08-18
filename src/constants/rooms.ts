@@ -53,10 +53,10 @@ export const FACILITIES = [
 export const FLOORS = [1, 2];
 
 export const GUEST_RATINGS = [
-  { id: '5', label: 'Outstanding 9+' },
-  { id: '4', label: 'Very Good 8+' },
-  { id: '3', label: 'Good 7+' },
-  { id: '2', label: 'Excellent' },
+  { id: '5', label: 'Excellent' },
+  { id: '4', label: 'Very good' },
+  { id: '3', label: 'Good' },
+  { id: '2', label: 'Fair' },
   { id: '1', label: 'Poor' },
 ];
 

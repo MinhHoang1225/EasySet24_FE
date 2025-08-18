@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import { Calendar, Heart, MapPin, MessageSquare, Star } from 'lucide-react';
+import { Calendar, Heart, MessageSquare, Star } from 'lucide-react';
 import { isRoomLiked } from '@/lib/room';
 import { formatDateRange } from '@/utils/formatDate';
 import { Dialog, DialogTrigger, DialogContent } from '@/components/ui/dialog';
 import RoomFeedbackForm from '@/components/layout/profile/RoomFeedbackForm';
+import { formatCurrency } from '@/utils/currency';
 import { API_URL } from '@/lib/axios';
 
 const Card = React.forwardRef<
@@ -242,10 +243,12 @@ const Card = React.forwardRef<
                   </div>
                   <div className="flex flex-col items-start">
                     {deal && deal.discount_rate > 0 && (
-                      <p className="text-xs text-gray-400 line-through">${price}</p>
+                      <p className="text-xs text-gray-400 line-through">
+                        {formatCurrency(Number(price))}
+                      </p>
                     )}
                     <p className="text-sm font-bold text-root-state-Success_Dark">
-                      ${finalPrice ?? price}
+                      {formatCurrency(Number(finalPrice ?? price))}
                     </p>
                     <p className="text-xs text-root-gray-500">Per night</p>
                   </div>
@@ -383,7 +386,7 @@ const Card = React.forwardRef<
                 <button
                   className={`absolute bottom-0 rounded w-full px-3 py-1.5 font-medium text-sm bg-root-primary-500`}
                 >
-                  <div className="mt-1 text-sm text-white font-medium">
+                  <div className="mt-1 text-sm font-medium text-white">
                     <span className="font-semibold">Applied deal: {deal.deal_name}</span> (
                     {(deal.discount_rate * 100).toFixed(0)}% off)
                   </div>
@@ -406,7 +409,7 @@ const Card = React.forwardRef<
                     <div className="text-right">
                       <p className="mb-1 text-sm text-gray-600">Total Paid</p>
                       <p className="text-3xl font-bold text-root-primary-500">
-                        ${finalPrice ?? price}
+                        {formatCurrency(Number(finalPrice ?? price))}
                       </p>
                     </div>
                   </div>

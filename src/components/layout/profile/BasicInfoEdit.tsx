@@ -1,97 +1,97 @@
-import { useRef, useState, useEffect } from "react"
-import { BasicInfoData } from "@/pages/user/BasicInfo"
-import { Button } from "@/components/ui/button"
-import { CameraIcon } from "lucide-react"
-import { API_URL } from "@/constants/api"
-import DatePicker from "react-datepicker"
-import "react-datepicker/dist/react-datepicker.css"
-import dayjs from "dayjs"
+import { useRef, useState, useEffect } from 'react';
+import { BasicInfoData } from '@/pages/user/BasicInfo';
+import { Button } from '@/components/ui/button';
+import { CameraIcon } from 'lucide-react';
+import { API_URL } from '@/constants/api';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import dayjs from 'dayjs';
 
 type Props = {
-  data: BasicInfoData
-  setData: (data: BasicInfoData) => void
-  onSave: () => void
-  onCancel: () => void
-  loading: boolean
-}
+  data: BasicInfoData;
+  setData: (data: BasicInfoData) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  loading: boolean;
+};
 
 const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [previewAvatar, setPreviewAvatar] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
 
-  const [errors, setErrors] = useState<Partial<Record<keyof BasicInfoData, string>>>({})
+  const [errors, setErrors] = useState<Partial<Record<keyof BasicInfoData, string>>>({});
 
-  const selectedDob = data.dob ? dayjs(data.dob, "YYYY-MM-DD").toDate() : null
+  const selectedDob = data.dob ? dayjs(data.dob, 'YYYY-MM-DD').toDate() : null;
 
   const validateField = (key: keyof BasicInfoData, value: string) => {
-    let error = ""
-    if (key === "firstName" && !value.trim()) {
-      error = "First name is required"
+    let error = '';
+    if (key === 'firstName' && !value.trim()) {
+      error = 'First name is required';
     }
-    if (key === "lastName" && !value.trim()) {
-      error = "Last name is required"
+    if (key === 'lastName' && !value.trim()) {
+      error = 'Last name is required';
     }
-    if (key === "mobile" && !/^\d{11}$/.test(value)) {
-      error = "Mobile number must be exactly 11 digits"
+    if (key === 'mobile' && !/^\d{11}$/.test(value)) {
+      error = 'Mobile number must be exactly 11 digits';
     }
-    if (key === "mobile" && !value.trim()) {
-      error = "Phone Number is required"
+    if (key === 'mobile' && !value.trim()) {
+      error = 'Phone Number is required';
     }
-    setErrors((prev) => ({ ...prev, [key]: error }))
-  }
+    setErrors((prev) => ({ ...prev, [key]: error }));
+  };
 
   const handleChange = (key: keyof BasicInfoData, value: string) => {
-    setData({ ...data, [key]: value })
-    validateField(key, value)
-  }
+    setData({ ...data, [key]: value });
+    validateField(key, value);
+  };
 
   const handleDateChange = (date: Date | null) => {
     if (date) {
-      const formatted = dayjs(date).format("YYYY-MM-DD")
-      handleChange("dob", formatted)
+      const formatted = dayjs(date).format('YYYY-MM-DD');
+      handleChange('dob', formatted);
     } else {
-      handleChange("dob", "")
+      handleChange('dob', '');
     }
-  }
+  };
 
   const handleFileClick = () => {
-    fileInputRef.current?.click()
-  }
+    fileInputRef.current?.click();
+  };
 
   useEffect(() => {
     return () => {
       if (previewAvatar) {
-        URL.revokeObjectURL(previewAvatar)
+        URL.revokeObjectURL(previewAvatar);
       }
-    }
-  }, [previewAvatar])
+    };
+  }, [previewAvatar]);
 
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, "").slice(0, 11)
-    handleChange("mobile", value)
-  }
+    const value = e.target.value.replace(/\D/g, '').slice(0, 11);
+    handleChange('mobile', value);
+  };
 
   const handleMobilePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    let paste = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 11)
-    e.preventDefault()
-    handleChange("mobile", paste)
-  }
+    let paste = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 11);
+    e.preventDefault();
+    handleChange('mobile', paste);
+  };
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png"]
-    const maxSize = 2 * 1024 * 1024
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    const maxSize = 2 * 1024 * 1024;
 
     if (!allowedTypes.includes(file.type) || file.size > maxSize) {
-      e.target.value = ""
-      return
+      e.target.value = '';
+      return;
     }
 
-    setData({ ...data, avatar: file })
-    setPreviewAvatar(URL.createObjectURL(file))
-  }
+    setData({ ...data, avatar: file });
+    setPreviewAvatar(URL.createObjectURL(file));
+  };
 
   return (
     <div className="space-y-8">
@@ -109,13 +109,11 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
             <input
               className="w-full px-3 py-2 border rounded"
               value={data.firstName}
-              onChange={(e) => handleChange("firstName", e.target.value)}
-              maxLength={10}
+              onChange={(e) => handleChange('firstName', e.target.value)}
+              maxLength={20}
               required
             />
-            {errors.firstName && (
-              <p className="text-red-500 text-sm mt-1">{errors.firstName}</p>
-            )}
+            {errors.firstName && <p className="mt-1 text-sm text-red-500">{errors.firstName}</p>}
           </div>
 
           {/* Last Name */}
@@ -124,13 +122,11 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
             <input
               className="w-full px-3 py-2 border rounded"
               value={data.lastName}
-              onChange={(e) => handleChange("lastName", e.target.value)}
-              maxLength={10}
+              onChange={(e) => handleChange('lastName', e.target.value)}
+              maxLength={20}
               required
             />
-            {errors.lastName && (
-              <p className="text-red-500 text-sm mt-1">{errors.lastName}</p>
-            )}
+            {errors.lastName && <p className="mt-1 text-sm text-red-500">{errors.lastName}</p>}
           </div>
 
           {/* Mobile */}
@@ -146,9 +142,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
               onChange={handleMobileChange}
               onPaste={handleMobilePaste}
             />
-            {errors.mobile && (
-              <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>
-            )}
+            {errors.mobile && <p className="mt-1 text-sm text-red-500">{errors.mobile}</p>}
           </div>
 
           {/* DOB */}
@@ -172,16 +166,16 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
-                  checked={data.gender === "female"}
-                  onChange={() => handleChange("gender", "female")}
+                  checked={data.gender === 'female'}
+                  onChange={() => handleChange('gender', 'female')}
                 />
                 Female
               </label>
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
-                  checked={data.gender === "male"}
-                  onChange={() => handleChange("gender", "male")}
+                  checked={data.gender === 'male'}
+                  onChange={() => handleChange('gender', 'male')}
                 />
                 Male
               </label>
@@ -196,9 +190,9 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
             src={
               previewAvatar
                 ? previewAvatar
-                : typeof data.avatar === "string"
-                ? `${API_URL}${data.avatar}`
-                : "/assets/images/avatar.png"
+                : typeof data.avatar === 'string'
+                  ? `${API_URL}${data.avatar}`
+                  : '/assets/images/avatar.png'
             }
             alt="avatar"
             className="object-cover border rounded-full w-28 h-28"
@@ -237,7 +231,7 @@ const BasicInfoEdit = ({ data, setData, onSave, onCancel, loading }: Props) => {
         </Button>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default BasicInfoEdit
+export default BasicInfoEdit;
