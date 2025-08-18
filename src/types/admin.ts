@@ -53,5 +53,9 @@ export interface Rate {
   total_rooms: string;
   number_of_booking: string;
   total_revenue: string;
-  best_seller_room: boolean
+  best_seller_room: boolean;
+  booking_id: number;
+  date_of_stay: string;
+  number_of_days: number; 
+  price: number;
 }
