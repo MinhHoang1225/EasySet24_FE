@@ -45,6 +45,7 @@ export interface Pagination{
 
 export interface Rate {
   room_id: number;
+  deal_name: string;
   room_number: string;
   room_type: string;
   room_level: string;
