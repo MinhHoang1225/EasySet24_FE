@@ -4,6 +4,7 @@ import { Favorite } from '@/types/profile';
 import { useToast } from '@/hooks/use-toast';
 import { getFavoriteRoom, deleteFavoriteRoom } from '@/services/profile';
 import AdminPagination from '@/components/ui/admin-pagination';
+import { API_URL } from '@/lib/axios';
 
 export default function FavoriteRoom() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,7 +75,7 @@ export default function FavoriteRoom() {
             <Card
               key={index}
               variant="vertical"
-              imageUrl={room.image_url}
+              imageUrl={room.image_url? `${API_URL}${room.image_url}` : '/placeholder.jpg'}
               name={room.room_name}
               roomType={room.room_type}
               roomLevel={room.room_level}
