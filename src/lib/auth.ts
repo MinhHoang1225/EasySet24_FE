@@ -7,6 +7,7 @@ export function getCurrentUser() {
     return null;
   }
 }
+
 export const getAccessToken = (): string | null => {
   return localStorage.getItem('token') || sessionStorage.getItem('token');
 };
@@ -34,4 +35,9 @@ export const removeAuthData = () => {
   localStorage.removeItem('token');
   sessionStorage.removeItem('user');
   sessionStorage.removeItem('token');
+};
+
+export const logout = () => {
+  resetSession();
+  window.location.href = '/login';
 };

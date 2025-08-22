@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   Form,
@@ -14,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { verifyEmailChange } from '@/services/auth';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, logout } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import Loading from '@/components/common/Loading';
 import { CustomInputField } from '@/components/ui/customInputField';
@@ -29,64 +30,73 @@ type EmailVerifyDialogProps = {
   email: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onVerifySuccess: () => void;
+   onVerifySuccess?: () => void;
 };
 
 export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
   email,
   open,
   onOpenChange,
-  onVerifySuccess,
 }) => {
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
   });
 
   const user = getCurrentUser();
   const { toast } = useToast();
 
-  const [isloading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onSubmit = async (data: FormData) => {
+  const handleSubmit = async (data: FormData) => {
     setIsLoading(true);
-
     try {
       await verifyEmailChange({
         userId: user?.id,
         newEmail: email,
         otp: parseInt(data.code, 10),
       });
+
       toast({
         title: 'Email updated',
-        description: 'Your email has been successfully updated.',
+        description: 'Your email has been successfully updated. Please log in again.',
+        variant: 'success',
       });
 
-      onVerifySuccess();
-      onOpenChange(false);
-    } catch (error: any) {
-      console.error('Failed to verify email:', error);
+      setTimeout(() => {
+        logout();
+      }, 2000);
+    } catch (err: any) {
+      toast({
+        title: 'Verification failed',
+        description:
+          err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-bold flex justify-between items-end ">
+          <DialogTitle className="flex items-end justify-between font-bold">
             Email Settings
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               x
             </Button>
           </DialogTitle>
         </DialogHeader>
-        <p className="text-center font-bold text-sm">Check your Email</p>
-        <p className="text-center text-sm">
+
+        <p className="text-sm font-bold text-center">Check your Email</p>
+        <p className="text-sm text-center">
           We’ve sent a verification code to <strong>{email}</strong>
         </p>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 mt-4">
             <CustomInputField
               form={form}
               name="code"
@@ -95,7 +105,7 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
               required
             />
             <Button type="submit" className="w-full">
-              {isloading ? <Loading variant="spinner" size="md" /> : 'Verify Code'}
+              {isLoading ? <Loading variant="spinner" size="md" /> : 'Verify Code'}
             </Button>
           </form>
         </Form>

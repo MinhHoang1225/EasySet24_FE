@@ -37,7 +37,7 @@ const Dashboard: React.FC = () => {
     label: dayjs().month(i).format('MMMM'),
     value: (i + 1).toString(),
   }));
-  const years = Array.from({ length: 10 }, (_, i) => (currentYear - i).toString());
+  const years = Array.from({ length: 6 }, (_, i) => (currentYear + i).toString());
 
   useEffect(() => {
     const fetchStaticData = async () => {

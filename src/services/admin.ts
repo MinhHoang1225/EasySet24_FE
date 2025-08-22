@@ -88,3 +88,13 @@ export const getRate = async (
     total_renevue: res.data.total_nenevue
   };
 };
+
+export const getRateByRoomId = async (roomId: number, month: string, year: number): Promise<Rate[]> => {
+  const res = await api.get(`/api/admin/rate-detail/${roomId}`, {
+    params :{
+      month,
+      year,
+    },
+  });
+  return res.data;
+};

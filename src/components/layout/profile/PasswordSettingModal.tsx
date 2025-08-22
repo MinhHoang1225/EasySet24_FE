@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Form } from '@/components/ui/form';
 
 import { changePassword } from '@/services/auth';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, logout } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import Loading from '@/components/common/Loading';
@@ -67,13 +67,20 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
 
       toast({
         title: 'Password updated',
-        description: 'Your password has been updated successfully.',
+        description: 'Your password has been updated successfully. Please log in again.',
+        variant: 'success',
       });
-      onOpenChange(false);
+
       setTimeout(() => {
-        form.reset();
-      }, 100);
-    } catch (err) {
+        logout();
+      }, 2000);
+    } catch (err: any) {
+      toast({
+        title: 'Update failed',
+        description:
+          err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +90,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold">Password Settings </DialogTitle>
+          <DialogTitle className="text-lg font-bold">Password Settings</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -117,7 +124,7 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
                 Cancel
               </Button>
               <Button type="submit" disabled={isloading}>
-                {isloading ? <Loading variant="spinner" size="md"></Loading> : 'Save'}
+                {isloading ? <Loading variant="spinner" size="md" /> : 'Save'}
               </Button>
             </div>
           </form>

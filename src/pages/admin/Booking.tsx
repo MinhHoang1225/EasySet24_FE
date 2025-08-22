@@ -282,7 +282,7 @@ export default function BookingPage() {
                     <span
                       className={`inline-block px-4 py-2 rounded-full text-base font-semibold shadow-sm ${statusClasses[selectedBooking.status] || 'bg-gray-100 text-gray-500'}`}
                     >
-                      {selectedBooking.status}
+                      {selectedBooking.status.replace(/_/g, ' ')}
                       <svg
                         className="inline ml-1 -mt-1"
                         width="16"
@@ -384,7 +384,7 @@ export default function BookingPage() {
                         statusClasses[guest.status] || 'bg-gray-100 text-gray-500'
                       }`}
                     >
-                      {guest.status}
+                      {guest.status.replace(/_/g, ' ')}
                     </span>
                   </td>
                   <td className="p-3">
