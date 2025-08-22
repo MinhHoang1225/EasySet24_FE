@@ -16,7 +16,6 @@ import GuestInfoCard from '@/components/bookingCheckout/GuestInforCard';
 import HotelInformationCard from '@/components/bookingCheckout/HotelInformationCard';
 import PaymentDetailsCard from '@/components/bookingCheckout/PaymentDetailsCard';
 import BankCard from '@/components/bookingCheckout/BankCard';
-import PaymentMethodCard from '@/components/bookingCheckout/paymentMethod';
 import BookingDetailsCard from '@/components/bookingCheckout/BookingDetailCard';
 
 import { Card } from '@/components/ui/card';
@@ -30,6 +29,7 @@ import { createBooking, getIdBookings, getUserBookings } from '@/services/bookin
 import { CreatePaymentDTO } from '@/types';
 import Loading from '@/components/common/Loading';
 import { clearRoomDetailFromLocalStorage, getRoomDetailFromLocalStorage } from '@/utils/storage';
+import PaymentMethodCard from '@/components/bookingCheckout/PaymentMethod';
 
 const BookingSchema = z.object({
   firstName: z.string().min(1, 'Full name is required'),

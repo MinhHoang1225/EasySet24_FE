@@ -70,3 +70,4 @@ export const addFavoriteRoom = async (room_id: string): Promise<FavoriteRoomResp
   const res = await api.post(`/api/profile/add-favorite-room/${room_id}`);
   return res.data;
 };
+

@@ -18,6 +18,7 @@ import { verifyEmailChange } from '@/services/auth';
 import { getCurrentUser, logout } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import Loading from '@/components/common/Loading';
+import { CustomInputField } from '@/components/ui/customInputField';
 
 const schema = z.object({
   code: z.string().length(6, 'Code must be 6 digits').regex(/^\d+$/, 'Code must be numeric'),
@@ -29,6 +30,7 @@ type EmailVerifyDialogProps = {
   email: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+   onVerifySuccess?: () => void;
 };
 
 export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
@@ -94,22 +96,15 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
         </p>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4 space-y-4">
-            <FormField
-              control={form.control}
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 mt-4">
+            <CustomInputField
+              form={form}
               name="code"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Verification Code</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter 6-digit code" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Verification Code"
+              placeholder="Enter 6-digit code"
+              required
             />
-
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full">
               {isLoading ? <Loading variant="spinner" size="md" /> : 'Verify Code'}
             </Button>
           </form>

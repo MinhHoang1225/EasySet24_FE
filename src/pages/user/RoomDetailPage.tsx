@@ -115,7 +115,7 @@ export default function RoomDetailPage() {
                   alt={`room-img-${idx}`}
                   className="object-cover w-full h-full rounded-md"
                 />
-              </motion.div>
+               </motion.div>
             ))}
           </section>
         </div>
@@ -167,10 +167,8 @@ export default function RoomDetailPage() {
               <div>
                 {(room?.discount_rate ?? 0) > 0 && (
                   <>
-                    <span className="text-sm text-red-500">
-                      {((room.discount_rate ?? 0) * 100).toFixed(0)}% off
-                    </span>
-                    <span className="ml-3 line-through text-md text-root-gray-500">
+                    <span className="text-red-500 text-sm">{((room.discount_rate ?? 0) * 100).toFixed(1)}% off</span> 
+                    <span className="ml-3 text-md text-root-gray-500 line-through">
                       {formatCurrency(room.price)}
                     </span>
                     <span className="ml-1">/night</span>

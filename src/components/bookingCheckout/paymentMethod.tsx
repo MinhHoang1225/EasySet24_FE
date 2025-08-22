@@ -38,20 +38,6 @@ const PaymentMethodCard = ({ control }: PaymentMethodCardProps) => {
               )}
             />
           </div>
-{/* 
-          <Controller
-            name="purpose"
-            control={control}
-            defaultValue="work"
-            render={({ field }) => (
-              <RadioGroup {...field} className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="work" id="work" className={customRadioClass} />
-                  <Label htmlFor="work">Booking For Work</Label>
-                </div>
-              </RadioGroup>
-            )}
-          /> */}
         </CardContent>
       </Card>
   );
