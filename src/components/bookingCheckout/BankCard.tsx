@@ -2,79 +2,41 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader } from '../ui/card';
-import { Input } from '../ui/input';
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { UseFormReturn } from 'react-hook-form';
 import { BookingFormValues } from '@/pages/user/BookingCheckout';
-import { getInputClass, getLabelClass } from '@/utils/formStyles';
+import { CustomInputField } from '@/components/ui/customInputField';
 
 type Props = {
   form: UseFormReturn<BookingFormValues>;
 };
 
 export default function BankCard({ form }: Props) {
-  const { errors } = form.formState;
-
   return (
     <Card className="p-0 mt-4 border-none shadow-none">
       <CardHeader className="p-4 pt-0 text-lg font-semibold">Bank Card Information</CardHeader>
       <CardContent className="flex flex-col gap-4 pl-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:grid-cols-3">
-          <FormField
-            control={form.control}
+          <CustomInputField
+            form={form}
             name="cardName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className={getLabelClass(!!errors.cardName)}>
-                  Full Name on Card
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="Full Name"
-                    className={getInputClass(!!errors.cardName)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Full Name on Card"
+            placeholder="Full Name"
+            required
           />
-
-          <FormField
-            control={form.control}
+          <CustomInputField
+            form={form}
             name="cardNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className={getLabelClass(!!errors.cardNumber)}>Card Number</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="*******************"
-                    maxLength={16}
-                    className={getInputClass(!!errors.cardNumber)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Card Number"
+            placeholder="*******************"
+            maxLength={16}
+            required
           />
-
-          <FormField
-            control={form.control}
+          <CustomInputField
+            form={form}
             name="expiryDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className={getLabelClass(!!errors.expiryDate)}>Expiry Date</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="MM/YY"
-                    className={getInputClass(!!errors.expiryDate)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            label="Expiry Date"
+            placeholder="MM/YY"
+            required
           />
         </div>
       </CardContent>

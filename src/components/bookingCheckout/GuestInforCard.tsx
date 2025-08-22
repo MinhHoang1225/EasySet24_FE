@@ -155,7 +155,9 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
       <Card>
         <CardContent className="p-4 space-y-4" id="info-user">
           <div>
-            <Label className={getLabelClass(!!errors.firstName)}>Full Name</Label>
+            <Label className={getLabelClass(!!errors.firstName)}>
+              Full Name <span className="text-red-500 ml-1 text-xs">*</span>
+            </Label>
             <div className="flex gap-4">
               <FormField
                 control={form.control}
@@ -211,7 +213,9 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               name="email"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel className={getLabelClass(!!errors.email)}>Email Address</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.email)}>
+                    Email Address <span className="text-red-500 ml-1 text-xs">*</span>
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -229,7 +233,10 @@ export default function GuestInfoCard({ form }: GuestInfoCardProps) {
               name="phone"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel className={getLabelClass(!!errors.phone)}>Phone Number</FormLabel>
+                  <FormLabel className={getLabelClass(!!errors.phone)}>
+                    Phone Number
+                    <span className="text-red-500 ml-1 text-xs">*</span>
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="text"

@@ -1,4 +1,4 @@
-import { StatusFilterDropdown } from '@/components/layout/profile/statusFilter';
+import { StatusFilterDropdown } from '@/components/layout/profile/StatusFilter';
 import AdminPagination from '@/components/ui/admin-pagination';
 import { Card } from '@/components/ui/card';
 import { getCurrentUser } from '@/lib/auth';

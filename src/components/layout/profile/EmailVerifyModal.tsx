@@ -17,6 +17,7 @@ import { verifyEmailChange } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import Loading from '@/components/common/Loading';
+import { CustomInputField } from '@/components/ui/customInputField';
 
 const schema = z.object({
   code: z.string().length(6, 'Code must be 6 digits').regex(/^\d+$/, 'Code must be numeric'),
@@ -86,18 +87,12 @@ export const EmailVerifyModal: React.FC<EmailVerifyDialogProps> = ({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
-            <FormField
-              control={form.control}
+            <CustomInputField
+              form={form}
               name="code"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Verification Code</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter 6-digit code" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Verification Code"
+              placeholder="Enter 6-digit code"
+              required
             />
             <Button type="submit" className="w-full">
               {isloading ? <Loading variant="spinner" size="md" /> : 'Verify Code'}

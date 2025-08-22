@@ -129,6 +129,27 @@ export interface HomepageResponse {
   data: HomepageData;
 }
 
+export interface HotelFeedback {
+  hotel_feedback_id: number;
+  user_id: number;
+  rating: number;
+  comment: string;
+  submitted_at: string;
+  avatar_url: string;
+  full_name: string;
+}
+
+export interface HomepageData {
+  rooms: RoomWithDetails[];
+  topAmenities: Amenity[];
+  topFeedbacks: HotelFeedback[];
+}
+
+export interface HomepageResponse {
+  message: string;
+  data: HomepageData;
+}
+
 export interface RoomListResponse {
   data: {
     rooms: RoomWithDetails[];

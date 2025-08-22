@@ -42,7 +42,7 @@ const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
         <div className="flex justify-between border-b border-gray-300">
           <div>
             <span>Room Discount </span>
-            <span className="text-root-gray-500">{(room?.discount_rate || 0) * 100}%</span>
+            <span className="text-root-gray-500">{((room?.discount_rate ?? 0) * 100).toFixed(1)}% off</span>
           </div>
           <span className="text-red-500">- {formatCurrency(discount)}</span>
         </div>

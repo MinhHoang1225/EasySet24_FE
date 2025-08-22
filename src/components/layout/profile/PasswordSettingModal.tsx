@@ -2,24 +2,16 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form } from '@/components/ui/form';
 
 import { changePassword } from '@/services/auth';
 import { getCurrentUser } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import Loading from '@/components/common/Loading';
-import { getInputClass, getLabelClass } from '@/utils/formStyles';
+import { CustomInputField } from '@/components/ui/customInputField';
 
 const passwordRegex = /^\S*$/;
 
@@ -96,46 +88,28 @@ export const PasswordSettingModal = ({ open, onOpenChange }: PasswordSettingModa
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4 space-y-5">
-            <FormField
-              control={form.control}
+            <CustomInputField
+              form={form}
               name="currentPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel  className={getLabelClass(!!errors.currentPassword)}>Current Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.currentPassword)}/>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Current Password"
+              placeholder="****************"
+              required
             />
 
-            <FormField
-              control={form.control}
+            <CustomInputField
+              form={form}
               name="newPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={getLabelClass(!!errors.newPassword)} >New Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" {...field} placeholder="******************" className={getInputClass(!!errors.newPassword)} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="New Password"
+              placeholder="****************"
+              required
             />
 
-            <FormField
-              control={form.control}
+            <CustomInputField
+              form={form}
               name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={getLabelClass(!!errors.confirmPassword)} >Confirm Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" {...field} placeholder="*******************" className={getInputClass(!!errors.confirmPassword)} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              label="Confirm Password"
+              placeholder="****************"
+              required
             />
 
             <div className="flex justify-end pt-2 space-x-2">
